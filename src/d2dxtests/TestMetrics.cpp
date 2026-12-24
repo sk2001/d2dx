@@ -120,4 +120,66 @@ namespace d2dxtests
 			}
 		}
 	};
+
+	TEST_CLASS(TestScalingModes)
+	{
+	public:
+		TEST_METHOD(TestStretchFillsTheDisplay)
+		{
+			auto rect = d2dx::Metrics::GetRenderRectForMode({ 640, 480 }, { 1920, 1040 }, ScalingMode::Stretch, true);
+			Assert::AreEqual(0, rect.offset.x);
+			Assert::AreEqual(0, rect.offset.y);
+			Assert::AreEqual(1920, rect.size.width);
+			Assert::AreEqual(1040, rect.size.height);
+		}
+
+		TEST_METHOD(TestIntegerUsesTheLargestIntegerFactor)
+		{
+			auto rect = d2dx::Metrics::GetRenderRectForMode({ 640, 480 }, { 1920, 1080 }, ScalingMode::Integer, true);
+			Assert::AreEqual(1280, rect.size.width);
+			Assert::AreEqual(960, rect.size.height);
+			Assert::AreEqual(320, rect.offset.x);
+			Assert::AreEqual(60, rect.offset.y);
+		}
+
+		TEST_METHOD(TestIntegerFallsBackWhenTheGameIsLargerThanTheDisplay)
+		{
+			auto rect = d2dx::Metrics::GetRenderRectForMode({ 1920, 1080 }, { 1280, 720 }, ScalingMode::Integer, true);
+			Assert::IsTrue(rect.size.width > 0 && rect.size.height > 0);
+			Assert::IsTrue(rect.offset.x >= 0 && rect.offset.y >= 0);
+			Assert::IsTrue(rect.offset.x + rect.size.width <= 1280);
+			Assert::IsTrue(rect.offset.y + rect.size.height <= 720);
+		}
+
+		TEST_METHOD(TestProportionalKeepsTheAspectRatio)
+		{
+			auto rect = d2dx::Metrics::GetRenderRectForMode({ 640, 480 }, { 1920, 1080 }, ScalingMode::Proportional, true);
+			Assert::AreEqual(1440, rect.size.width);
+			Assert::AreEqual(1080, rect.size.height);
+			Assert::AreEqual(240, rect.offset.x);
+			Assert::AreEqual(0, rect.offset.y);
+		}
+
+		TEST_METHOD(TestAllModesStayInsideTheDisplay)
+		{
+			const Size games[] = { { 640, 480 }, { 960, 540 }, { 1280, 720 }, { 1068, 600 } };
+			for (const Size& game : games)
+			{
+				for (int32_t w = 200; w < 2600; w += 37)
+				{
+					for (int32_t h = 150; h < 1500; h += 41)
+					{
+						for (int32_t m = 0; m < (int32_t)ScalingMode::Count; ++m)
+						{
+							auto rect = d2dx::Metrics::GetRenderRectForMode(game, { w, h }, (ScalingMode)m, true);
+							Assert::IsTrue(rect.size.width > 0 && rect.size.height > 0);
+							Assert::IsTrue(rect.offset.x >= 0 && rect.offset.y >= 0);
+							Assert::IsTrue(rect.offset.x + rect.size.width <= w);
+							Assert::IsTrue(rect.offset.y + rect.size.height <= h);
+						}
+					}
+				}
+			}
+		}
+	};
 }

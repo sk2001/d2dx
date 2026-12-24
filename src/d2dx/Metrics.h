@@ -16,6 +16,13 @@ namespace d2dx
 			_In_ Size desktopSize,
 			_In_ bool wide) noexcept;
 		
+		/* Like GetRenderRect, but with an explicit scaling mode. */
+		Rect GetRenderRectForMode(
+			_In_ Size gameSize,
+			_In_ Size displaySize,
+			_In_ ScalingMode mode,
+			_In_ bool wide) noexcept;
+
 		Buffer<Size> GetStandardDesktopSizes() noexcept;
 	}
 }

@@ -254,6 +254,56 @@ Rect d2dx::Metrics::GetRenderRect(
 	return rect;
 }
 
+_Use_decl_annotations_
+Rect d2dx::Metrics::GetRenderRectForMode(
+	Size gameSize,
+	Size displaySize,
+	ScalingMode mode,
+	bool wide) noexcept
+{
+	if (mode == ScalingMode::Stretch)
+	{
+		return { 0, 0, displaySize.width, displaySize.height };
+	}
+
+	if (mode == ScalingMode::Integer)
+	{
+		const int32_t scaleFactor = min(displaySize.width / gameSize.width, displaySize.height / gameSize.height);
+
+		if (scaleFactor >= 1)
+		{
+			const int32_t width = gameSize.width * scaleFactor;
+			const int32_t height = gameSize.height * scaleFactor;
+			return { (displaySize.width - width) / 2, (displaySize.height - height) / 2, width, height };
+		}
+
+		/* The game is larger than the display: an integer scale is impossible, fit it instead. */
+		mode = ScalingMode::Proportional;
+	}
+
+	if (mode == ScalingMode::Proportional)
+	{
+		const float scale = min((float)displaySize.width / gameSize.width, (float)displaySize.height / gameSize.height);
+		int32_t width = min(displaySize.width, max(1, (int32_t)(gameSize.width * scale)));
+		int32_t height = min(displaySize.height, max(1, (int32_t)(gameSize.height * scale)));
+
+		/* Keep the margins symmetric: same parity as the display size. */
+		if (((displaySize.width - width) & 1) && width < displaySize.width)
+		{
+			++width;
+		}
+
+		if (((displaySize.height - height) & 1) && height < displaySize.height)
+		{
+			++height;
+		}
+
+		return { (displaySize.width - width) / 2, (displaySize.height - height) / 2, width, height };
+	}
+
+	return GetRenderRect(gameSize, displaySize, wide);
+}
+
 Buffer<Size> d2dx::Metrics::GetStandardDesktopSizes() noexcept
 {
 	Buffer<Size> standardDesktopSizes(ARRAYSIZE(metricsTable));

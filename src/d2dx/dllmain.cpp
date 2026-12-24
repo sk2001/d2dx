@@ -18,6 +18,7 @@
 */
 #include "pch.h"
 #include "Detours.h"
+#include "Utils.h"
 
 #pragma comment(lib, "comctl32.lib")
 #pragma comment(lib, "dxgi.lib")
@@ -38,6 +39,7 @@ BOOL APIENTRY DllMain(
 	case DLL_PROCESS_ATTACH:
 		SetProcessDPIAware();
 		AttachDetours();
+		InstallCrashHandler();
 		break;
 	case DLL_THREAD_ATTACH:
 		break;

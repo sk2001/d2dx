@@ -20,6 +20,7 @@
 #include "Batch.h"
 #include "D2DXContextFactory.h"
 #include "RenderContext.h"
+#include "Version.h"
 #include "../../thirdparty/stb_image/stb_image_write.h"
 #include "Metrics.h"
 #include "TextureCache.h"
@@ -73,7 +74,7 @@ RenderContext::RenderContext(
 
 	_gameSize = gameSize;
 	_windowSize = windowSize;
-	_renderRect = Metrics::GetRenderRect(
+	_renderRect = ComputeRenderRect(
 		gameSize,
 		_screenMode == ScreenMode::FullscreenDefault ? _desktopSize : _windowSize,
 		!_d2dxContext->GetOptions().GetFlag(OptionsFlag::NoWide));
@@ -275,6 +276,14 @@ RenderContext::RenderContext(
 	_vbCapacity = 4 * 1024 * 1024;
 
 	SetSizes(_gameSize, _windowSize);
+
+	SetCrashDiagnosticProvider(
+		[](void* context, char* buffer, size_t bufferSize)
+		{
+			const std::string text = ((RenderContext*)context)->GetDiagnosticText();
+			strncpy_s(buffer, bufferSize, text.c_str(), _TRUNCATE);
+		},
+		this);
 
 	_overlay = std::make_unique<Overlay>(_hWnd, _device.Get(), _deviceContext.Get(), _d2dxContext, this);
 
@@ -508,9 +517,21 @@ void RenderContext::Present()
 		break;
 	}
 
-	if (_d2dxContext->GetOptions().GetFpsLimit() > 0)
 	{
-		LimitFrameRate(_d2dxContext->GetOptions().GetFpsLimit());
+		const Options& options = _d2dxContext->GetOptions();
+
+		int32_t fpsLimit = options.GetFpsLimit();
+		const int32_t backgroundFpsLimit = options.GetBackgroundFpsLimit();
+
+		if (!_hasFocus && backgroundFpsLimit > 0)
+		{
+			fpsLimit = fpsLimit > 0 ? min(fpsLimit, backgroundFpsLimit) : backgroundFpsLimit;
+		}
+
+		if (fpsLimit > 0)
+		{
+			LimitFrameRate(fpsLimit);
+		}
 	}
 
 	double curTime = TimeEndMs(_timeStart);
@@ -691,6 +712,7 @@ void RenderContext::UpdateViewport(
 	_constants.invScreenSize[1] = 1.0f / _constants.screenSize[1];
 	_constants.flags[0] = _d2dxContext->GetOptions().GetFlag(OptionsFlag::NoAntiAliasing) ? 0 : 1;
 	_constants.flags[1] = 0;
+	_constants.effects[0] = _d2dxContext->GetOptions().GetScanlines() / 100.0f;
 	{
 		const float brightness = _d2dxContext->GetOptions().GetBrightness() / 100.0f;
 		const float contrast = _d2dxContext->GetOptions().GetContrast() / 100.0f;
@@ -754,6 +776,8 @@ static LRESULT CALLBACK d2dxSubclassWndProc(
 
 	if (uMsg == WM_ACTIVATEAPP)
 	{
+		renderContext->SetHasFocus(wParam != 0);
+
 		if (wParam)
 		{
 			renderContext->ClipCursor();
@@ -799,11 +823,11 @@ static LRESULT CALLBACK d2dxSubclassWndProc(
 		Rect renderRect;
 		Size desktopSize;
 		renderContext->GetCurrentMetrics(&gameSize, &renderRect, &desktopSize);
-		const float scale = (float)renderRect.size.height / gameSize.height;
-		const float mouseOffsetX = (float)renderRect.offset.x;
+		const float scaleX = (float)renderRect.size.width / gameSize.width;
+		const float scaleY = (float)renderRect.size.height / gameSize.height;
 
-		mousePos.x = (int32_t)(max(0, mousePos.x - mouseOffsetX) / scale);
-		mousePos.y = (int32_t)(mousePos.y / scale);
+		mousePos.x = (int32_t)(max(0.0f, mousePos.x - (float)renderRect.offset.x) / scaleX);
+		mousePos.y = (int32_t)(max(0.0f, mousePos.y - (float)renderRect.offset.y) / scaleY);
 
 		lParam = mousePos.x;
 		lParam |= mousePos.y << 16;
@@ -918,7 +942,7 @@ void RenderContext::SetSizes(
 
 	auto displaySize = _screenMode == ScreenMode::FullscreenDefault ? _desktopSize : _windowSize;
 
-	_renderRect = Metrics::GetRenderRect(
+	_renderRect = ComputeRenderRect(
 		_gameSize,
 		displaySize,
 		!_d2dxContext->GetOptions().GetFlag(OptionsFlag::NoWide));
@@ -968,7 +992,7 @@ void RenderContext::SetSizes(
 
 		const Size borderlessSize{ workArea.right - workArea.left, workArea.bottom - workArea.top };
 
-		_renderRect = Metrics::GetRenderRect(
+		_renderRect = ComputeRenderRect(
 			_gameSize,
 			borderlessSize,
 			!_d2dxContext->GetOptions().GetFlag(OptionsFlag::NoWide));
@@ -1006,7 +1030,7 @@ void RenderContext::SetSizes(
 			_windowSize.height = maxWindowSize.height;
 			_windowSize.width = (int32_t)(_windowSize.height * aspectRatio);
 
-			_renderRect = Metrics::GetRenderRect(
+			_renderRect = ComputeRenderRect(
 				_gameSize,
 				_windowSize,
 				!_d2dxContext->GetOptions().GetFlag(OptionsFlag::NoWide));
@@ -1160,6 +1184,11 @@ void RenderContext::ApplyPendingWindowUpdate()
 		_pendingWindowMode = -1;
 	}
 
+	if (_d2dxContext->GetOptions().GetMonitor() != _appliedMonitor)
+	{
+		ApplyMonitorChange();
+	}
+
 	const int32_t scale = _d2dxContext->GetOptions().GetWindowScale();
 	Size baseWindowSize = (_gameSize.width == 640 && _gameSize.height == 480) ? Size{ 640, 480 } : _gameSize;
 
@@ -1200,8 +1229,9 @@ std::string RenderContext::GetDiagnosticText() const
 
 	const WindowsVersion windowsVersion = GetWindowsVersion();
 
-	char text[1536];
+	char text[1600];
 	sprintf_s(text,
+		"D2DX %s\r\n"
 		"Windows: %u.%u (build %u)\r\n"
 		"GPU: %s\r\n"
 		"Feature level: 0x%x\r\n"
@@ -1213,6 +1243,7 @@ std::string RenderContext::GetDiagnosticText() const
 		"Swap strategy: %i\r\n"
 		"Sync strategy: %i\r\n"
 		"Tearing supported: %i\r\n",
+		D2DX_VERSION_STR,
 		windowsVersion.major, windowsVersion.minor, windowsVersion.build,
 		adapterName,
 		(uint32_t)_featureLevel,
@@ -1226,6 +1257,41 @@ std::string RenderContext::GetDiagnosticText() const
 		_dxgiAllowTearingFlagSupported ? 1 : 0);
 
 	return text;
+}
+
+void RenderContext::SetHasFocus(
+	_In_ bool hasFocus)
+{
+	_hasFocus = hasFocus;
+}
+
+_Use_decl_annotations_
+Rect RenderContext::ComputeRenderRect(
+	Size gameSize,
+	Size displaySize,
+	bool wide) const
+{
+	return Metrics::GetRenderRectForMode(gameSize, displaySize, _d2dxContext->GetOptions().GetScaling(), wide);
+}
+
+/* Moves the display to another monitor: the swap chain buffers must match the size of the new monitor. */
+void RenderContext::ApplyMonitorChange()
+{
+	SelectMonitor();
+
+	if (!_swapChain1 || !_resources)
+	{
+		return;
+	}
+
+	SetRenderTargets(nullptr, nullptr);
+	_backbufferRtv = nullptr;
+
+	D2DX_CHECK_HR(_swapChain1->ResizeBuffers(0, _desktopSize.width, _desktopSize.height, DXGI_FORMAT_UNKNOWN, _swapChainCreateFlags));
+
+	ComPtr<ID3D11Texture2D> backbuffer;
+	D2DX_CHECK_HR(_swapChain1->GetBuffer(0, IID_PPV_ARGS(&backbuffer)));
+	D2DX_CHECK_HR(_device->CreateRenderTargetView(backbuffer.Get(), nullptr, &_backbufferRtv));
 }
 
 void RenderContext::RequestScreenshot()
@@ -1417,6 +1483,7 @@ void RenderContext::SelectMonitor()
 	_hasForcedMonitor = false;
 
 	const int32_t wantedMonitor = _d2dxContext->GetOptions().GetMonitor();
+	_appliedMonitor = wantedMonitor;
 
 	if (wantedMonitor <= 0)
 	{

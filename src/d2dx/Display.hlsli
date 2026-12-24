@@ -32,3 +32,14 @@ struct DisplayVSOutput
 };
 
 typedef DisplayVSOutput DisplayPSInput;
+
+// Darkens the gaps between rows of game pixels. Skipped when a game pixel is covered by fewer than 2 output pixels.
+float4 ApplyScanlines(float4 c, DisplayPSInput ps_in)
+{
+	float row = ps_in.tc.y * ps_in.textureSize_invTextureSize.y;
+	float dy = abs(ddy(row));
+	float d = abs(frac(row) - 0.5) * 2.0;
+	float k = (effects.x > 0.0 && dy <= 0.5) ? (1.0 - effects.x * d * d) : 1.0;
+	c.rgb *= k;
+	return c;
+}

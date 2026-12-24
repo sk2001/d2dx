@@ -236,6 +236,24 @@ void Options::ApplyCfg(
 			_filtering = (FilteringOption)filtering.u.i;
 		}
 
+		auto scaling = toml_int_in(game, "scaling");
+		if (scaling.ok)
+		{
+			SetScaling((ScalingMode)scaling.u.i);
+		}
+
+		auto scanlines = toml_int_in(game, "scanlines");
+		if (scanlines.ok)
+		{
+			SetScanlines((int32_t)scanlines.u.i);
+		}
+
+		auto backgroundFpsLimit = toml_int_in(game, "backgroundfpslimit");
+		if (backgroundFpsLimit.ok)
+		{
+			SetBackgroundFpsLimit((int32_t)backgroundFpsLimit.u.i);
+		}
+
 		auto fpsLimit = toml_int_in(game, "fpslimit");
 		if (fpsLimit.ok)
 		{
@@ -340,6 +358,12 @@ void Options::ApplyCfg(
 
 	if (overlay)
 	{
+		auto uiScale = toml_int_in(overlay, "uiscale");
+		if (uiScale.ok)
+		{
+			SetUiScale((int32_t)uiScale.u.i);
+		}
+
 		auto showFps = toml_bool_in(overlay, "showfps");
 		if (showFps.ok)
 		{
@@ -461,6 +485,51 @@ std::string Options::GetHotkeyText(
 	_In_ HotkeyAction action) const
 {
 	return FormatHotkey(_hotkeys[(int32_t)action]);
+}
+
+ScalingMode Options::GetScaling() const
+{
+	return _scaling;
+}
+
+void Options::SetScaling(
+	_In_ ScalingMode scaling)
+{
+	_scaling = ((int32_t)scaling >= 0 && (int32_t)scaling < (int32_t)ScalingMode::Count) ? scaling : ScalingMode::Auto;
+}
+
+int32_t Options::GetScanlines() const
+{
+	return _scanlines;
+}
+
+void Options::SetScanlines(
+	_In_ int32_t scanlines)
+{
+	_scanlines = min(100, max(0, scanlines));
+}
+
+int32_t Options::GetBackgroundFpsLimit() const
+{
+	return _backgroundFpsLimit;
+}
+
+void Options::SetBackgroundFpsLimit(
+	_In_ int32_t fpsLimit)
+{
+	/* Below 30 the game logic itself would start to stall. */
+	_backgroundFpsLimit = fpsLimit <= 0 ? 0 : min(240, max(30, fpsLimit));
+}
+
+int32_t Options::GetUiScale() const
+{
+	return _uiScale;
+}
+
+void Options::SetUiScale(
+	_In_ int32_t uiScale)
+{
+	_uiScale = uiScale <= 0 ? 0 : min(400, max(50, uiScale));
 }
 
 int32_t Options::GetFpsLimit() const

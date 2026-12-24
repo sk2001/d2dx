@@ -1152,11 +1152,11 @@ Offset D2DXContext::OnSetCursorPos(
 		Size desktopSize;
 		_renderContext->GetCurrentMetrics(&gameSize, &renderRect, &desktopSize);
 
-		const float scale = (float)renderRect.size.height / gameSize.height;
-		const float mouseOffsetX = (float)renderRect.offset.x;
+		const float scaleX = (float)renderRect.size.width / gameSize.width;
+		const float scaleY = (float)renderRect.size.height / gameSize.height;
 
-		pos.x = (int32_t)(pos.x * scale + mouseOffsetX);
-		pos.y = (int32_t)(pos.y * scale);
+		pos.x = (int32_t)(pos.x * scaleX + renderRect.offset.x);
+		pos.y = (int32_t)(pos.y * scaleY + renderRect.offset.y);
 
 		ClientToScreen(hWnd, (LPPOINT)&pos);
 
@@ -1179,11 +1179,11 @@ Offset D2DXContext::OnMouseMoveMessage(
 	Size desktopSize;
 	_renderContext->GetCurrentMetrics(&gameSize, &renderRect, &desktopSize);
 
-	const float scale = (float)renderRect.size.height / gameSize.height;
-	const float mouseOffsetX = (float)renderRect.offset.x;
+	const float scaleX = (float)renderRect.size.width / gameSize.width;
+	const float scaleY = (float)renderRect.size.height / gameSize.height;
 
-	pos.x = (int32_t)(pos.x * scale + mouseOffsetX);
-	pos.y = (int32_t)(pos.y * scale);
+	pos.x = (int32_t)(pos.x * scaleX + renderRect.offset.x);
+	pos.y = (int32_t)(pos.y * scaleY + renderRect.offset.y);
 
 	return pos;
 }

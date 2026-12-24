@@ -66,6 +66,7 @@ namespace d2dx
 
 	private:
 		void Toggle();
+		float GetUiScale() const;
 		bool MatchesHotkey(
 			_In_ HotkeyAction action,
 			_In_ WPARAM wParam) const;

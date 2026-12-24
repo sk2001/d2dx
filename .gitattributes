@@ -14,3 +14,4 @@ thirdparty/imgui/** text eol=lf
 # New source files written with LF.
 src/d2dx/Overlay.* text eol=lf
 src/d2dxtests/TestOptions.cpp text eol=lf
+src/d2dxtests/TestCrashLog.cpp text eol=lf

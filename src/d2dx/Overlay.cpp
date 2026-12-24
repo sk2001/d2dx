@@ -116,13 +116,24 @@ void Overlay::ResetToDefaults()
 
 bool Overlay::ExportDiagnostic()
 {
-	std::string text = std::string("D2DX ") + D2DX_VERSION_STR + "\r\n";
-	text += "Game version: " + std::to_string((int32_t)_d2dxContext->GetGameVersion()) + "\r\n";
+	std::string text = "Game version: " + std::to_string((int32_t)_d2dxContext->GetGameVersion()) + "\r\n";
 	text += _renderContext->GetDiagnosticText();
 	text += "\r\n[cfg]\r\n";
 	text += BuildCfgText();
 
 	return WriteTextFile("d2dx-diagnostic.txt", text);
+}
+
+float Overlay::GetUiScale() const
+{
+	const int32_t percent = _d2dxContext->GetOptions().GetUiScale();
+
+	if (percent > 0)
+	{
+		return percent / 100.0f;
+	}
+
+	return max(1.0f, floorf(ImGui::GetIO().DisplaySize.y / 540.0f * 2.0f) / 2.0f);
 }
 
 void Overlay::Toggle()
@@ -350,7 +361,7 @@ void Overlay::DrawToast(
 	int64_t nowTicks)
 {
 	ImGuiIO& io = ImGui::GetIO();
-	const float uiScale = max(1.0f, floorf(io.DisplaySize.y / 540.0f * 2.0f) / 2.0f);
+	const float uiScale = GetUiScale();
 	ImGui::GetStyle().FontScaleMain = uiScale;
 
 	ImGui::SetNextWindowPos(ImVec2(8.0f * uiScale, io.DisplaySize.y - 8.0f * uiScale), ImGuiCond_Always, ImVec2(0.0f, 1.0f));
@@ -369,7 +380,7 @@ void Overlay::DrawToast(
 void Overlay::DrawFps()
 {
 	ImGuiIO& io = ImGui::GetIO();
-	const float uiScale = max(1.0f, floorf(io.DisplaySize.y / 540.0f * 2.0f) / 2.0f);
+	const float uiScale = GetUiScale();
 	ImGui::GetStyle().FontScaleMain = uiScale;
 
 	ImGui::SetNextWindowPos(ImVec2(8.0f * uiScale, 8.0f * uiScale));
@@ -390,7 +401,7 @@ void Overlay::DrawUi()
 	Options& options = _d2dxContext->GetMutableOptions();
 	ImGuiIO& io = ImGui::GetIO();
 
-	const float uiScale = max(1.0f, floorf(io.DisplaySize.y / 540.0f * 2.0f) / 2.0f);
+	const float uiScale = GetUiScale();
 	ImGui::GetStyle().FontScaleMain = uiScale;
 
 	ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x * 0.5f, io.DisplaySize.y * 0.5f), ImGuiCond_FirstUseEver, ImVec2(0.5f, 0.5f));
@@ -455,9 +466,10 @@ void Overlay::DrawUi()
 		}
 
 		int32_t monitor = options.GetMonitor();
-		if (ImGui::InputInt("Moniteur (0 = principal) *", &monitor))
+		if (ImGui::InputInt("Moniteur (0 = principal)", &monitor))
 		{
 			options.SetMonitor(monitor);
+			windowChanged = true;
 		}
 	}
 
@@ -475,6 +487,26 @@ void Overlay::DrawUi()
 		if (ImGui::SliderInt("Limite de FPS", &fpsLimit, 0, 360, fpsLimit == 0 ? "Illimité" : "%d"))
 		{
 			options.SetFpsLimit(fpsLimit);
+		}
+
+		int32_t backgroundFpsLimit = options.GetBackgroundFpsLimit();
+		if (ImGui::SliderInt("Limite de FPS en arrière-plan", &backgroundFpsLimit, 0, 120, backgroundFpsLimit == 0 ? "Désactivée" : "%d"))
+		{
+			options.SetBackgroundFpsLimit(backgroundFpsLimit);
+		}
+
+		const char* scalings[] = { "Automatique", "Entière (bandes noires)", "Proportionnelle", "Étirée (déforme l'image)" };
+		int32_t scaling = (int32_t)options.GetScaling();
+		if (ImGui::Combo("Mise à l'échelle", &scaling, scalings, IM_ARRAYSIZE(scalings)))
+		{
+			options.SetScaling((ScalingMode)scaling);
+			windowChanged = true;
+		}
+
+		int32_t scanlines = options.GetScanlines();
+		if (ImGui::SliderInt("Scanlines (%)", &scanlines, 0, 100))
+		{
+			options.SetScanlines(scanlines);
 		}
 
 		int32_t brightness = options.GetBrightness();
@@ -511,6 +543,12 @@ void Overlay::DrawUi()
 
 	if (ImGui::CollapsingHeader("Options avancées", ImGuiTreeNodeFlags_DefaultOpen))
 	{
+		int32_t uiScale = options.GetUiScale();
+		if (ImGui::SliderInt("Taille du menu (%)", &uiScale, 0, 300, uiScale == 0 ? "Auto" : "%d"))
+		{
+			options.SetUiScale(uiScale);
+		}
+
 		bool clipChanged = false;
 		flag("Garder la souris dans la fenêtre", OptionsFlag::NoClipCursor, true, false, &clipChanged);
 		if (clipChanged)
@@ -538,7 +576,6 @@ void Overlay::DrawUi()
 		options.GetFlag(OptionsFlag::NoLogo) != _initial.GetFlag(OptionsFlag::NoLogo) ||
 		options.GetFlag(OptionsFlag::NoMotionPrediction) != _initial.GetFlag(OptionsFlag::NoMotionPrediction) ||
 		options.GetFlag(OptionsFlag::NoCompatModeFix) != _initial.GetFlag(OptionsFlag::NoCompatModeFix) ||
-		options.GetMonitor() != _initial.GetMonitor() ||
 		options.GetUserSpecifiedGameSize().width != _initial.GetUserSpecifiedGameSize().width ||
 		options.GetUserSpecifiedGameSize().height != _initial.GetUserSpecifiedGameSize().height;
 
@@ -652,7 +689,7 @@ std::string Overlay::BuildCfgText() const
 	const Offset position = options.GetWindowPosition();
 	const Size gameSize = options.GetUserSpecifiedGameSize();
 
-	char text[3584];
+	char text[4096];
 	sprintf_s(text,
 		"#\r\n"
 		"# D2DX configuration, saved from the in-game settings menu (Ctrl+F1).\r\n"
@@ -673,6 +710,9 @@ std::string Overlay::BuildCfgText() const
 		"filtering=%d\r\n"
 		"oversize=%s\r\n"
 		"fpslimit=%d\r\n"
+		"backgroundfpslimit=%d\r\n"
+		"scaling=%d\r\n"
+		"scanlines=%d\r\n"
 		"brightness=%d\r\n"
 		"contrast=%d\r\n"
 		"\r\n"
@@ -682,6 +722,7 @@ std::string Overlay::BuildCfgText() const
 		"mouselock=\"%s\"\r\n"
 		"\r\n"
 		"[overlay]\r\n"
+		"uiscale=%d\r\n"
 		"showfps=%s\r\n"
 		"\r\n"
 		"[optouts]\r\n"
@@ -707,11 +748,15 @@ std::string Overlay::BuildCfgText() const
 		(int32_t)options.GetFiltering(),
 		Bool(options.GetFlag(OptionsFlag::AllowOversize)),
 		options.GetFpsLimit(),
+		options.GetBackgroundFpsLimit(),
+		(int32_t)options.GetScaling(),
+		options.GetScanlines(),
 		options.GetBrightness(),
 		options.GetContrast(),
 		options.GetHotkeyText(HotkeyAction::Menu).c_str(),
 		options.GetHotkeyText(HotkeyAction::Screenshot).c_str(),
 		options.GetHotkeyText(HotkeyAction::MouseLock).c_str(),
+		options.GetUiScale(),
 		Bool(options.GetFlag(OptionsFlag::ShowFps)),
 		Bool(options.GetFlag(OptionsFlag::NoClipCursor)),
 		Bool(options.GetFlag(OptionsFlag::NoFpsFix)),

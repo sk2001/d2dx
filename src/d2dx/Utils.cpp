@@ -222,6 +222,95 @@ void d2dx::detail::ThrowFromHRESULT(
     throw ComException(hr, func, line);
 }
 
+namespace
+{
+	void (*crashDiagnosticProvider)(void*, char*, size_t) = nullptr;
+	void* crashDiagnosticContext = nullptr;
+	LPTOP_LEVEL_EXCEPTION_FILTER previousExceptionFilter = nullptr;
+	volatile LONG crashLogInProgress = 0;
+
+	void FillCrashDetails(char* buffer, size_t bufferSize)
+	{
+		buffer[0] = 0;
+
+		if (!crashDiagnosticProvider)
+		{
+			return;
+		}
+
+		/* The state may be damaged at this point: never let the provider make things worse. */
+		__try
+		{
+			crashDiagnosticProvider(crashDiagnosticContext, buffer, bufferSize);
+		}
+		__except (EXCEPTION_EXECUTE_HANDLER)
+		{
+			buffer[0] = 0;
+		}
+	}
+
+	void WriteCrashLogWithDetails(const char* message)
+	{
+		static char details[4096];
+		FillCrashDetails(details, sizeof(details));
+		d2dx::WriteCrashLog("d2dx-crash.txt", message, details);
+	}
+
+	LONG WINAPI CrashExceptionFilter(EXCEPTION_POINTERS* exceptionInfo)
+	{
+		if (InterlockedCompareExchange(&crashLogInProgress, 1, 0) == 0)
+		{
+			char message[256];
+			const EXCEPTION_RECORD* record = exceptionInfo->ExceptionRecord;
+			sprintf_s(message, "Unhandled exception 0x%08lX at address 0x%p", record->ExceptionCode, record->ExceptionAddress);
+			WriteCrashLogWithDetails(message);
+		}
+
+		return previousExceptionFilter ? previousExceptionFilter(exceptionInfo) : EXCEPTION_CONTINUE_SEARCH;
+	}
+}
+
+_Use_decl_annotations_
+void d2dx::SetCrashDiagnosticProvider(
+	void (*provider)(void*, char*, size_t),
+	void* context)
+{
+	crashDiagnosticProvider = provider;
+	crashDiagnosticContext = context;
+}
+
+_Use_decl_annotations_
+bool d2dx::WriteCrashLog(
+	const char* path,
+	const char* message,
+	const char* details)
+{
+	FILE* file = nullptr;
+	if (fopen_s(&file, path, "wb") != 0 || !file)
+	{
+		return false;
+	}
+
+	SYSTEMTIME t;
+	GetLocalTime(&t);
+
+	fprintf(file, "D2DX crash log\r\n%04u-%02u-%02u %02u:%02u:%02u\r\n\r\n%s\r\n",
+		t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond, message);
+
+	if (details && details[0])
+	{
+		fprintf(file, "\r\n%s\r\n", details);
+	}
+
+	fclose(file);
+	return true;
+}
+
+void d2dx::InstallCrashHandler()
+{
+	previousExceptionFilter = SetUnhandledExceptionFilter(CrashExceptionFilter);
+}
+
 void d2dx::detail::FatalException() noexcept
 {
     try
@@ -231,6 +320,7 @@ void d2dx::detail::FatalException() noexcept
     catch (const std::exception& e)
     {
         D2DX_LOG("%s", e.what());
+        WriteCrashLogWithDetails(e.what());
         MessageBoxA(nullptr, e.what(), "D2DX Fatal Error", MB_OK | MB_ICONSTOP);
         TerminateProcess(GetCurrentProcess(), -1);
     }
@@ -241,6 +331,7 @@ void d2dx::detail::FatalError(
     const char* msg) noexcept
 {
     D2DX_LOG("%s", msg);
+    WriteCrashLogWithDetails(msg);
     MessageBoxA(nullptr, msg, "D2DX Fatal Error", MB_OK | MB_ICONSTOP);
     TerminateProcess(GetCurrentProcess(), -1);
 }

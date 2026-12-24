@@ -41,6 +41,15 @@ namespace d2dx
 		FullscreenDefault = 1,
 	};
 
+	enum class ScalingMode
+	{
+		Auto = 0,
+		Integer = 1,
+		Proportional = 2,
+		Stretch = 3,
+		Count = 4
+	};
+
 	enum class MajorGameState
 	{
 		Unknown = 0,

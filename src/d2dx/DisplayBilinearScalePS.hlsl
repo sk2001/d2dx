@@ -24,5 +24,5 @@ Texture2D sceneTexture : register(t0);
 float4 main(
 	in DisplayPSInput ps_in) : SV_TARGET
 {
-	return sceneTexture.Sample(BilinearSampler, ps_in.tc);
+	return ApplyScanlines(sceneTexture.Sample(BilinearSampler, ps_in.tc), ps_in);
 }

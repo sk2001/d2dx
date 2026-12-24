@@ -124,6 +124,29 @@ namespace d2dx
 		std::string GetHotkeyText(
 			_In_ HotkeyAction action) const;
 
+		ScalingMode GetScaling() const;
+
+		void SetScaling(
+			_In_ ScalingMode scaling);
+
+		/* Percent, 0 to 100. */
+		int32_t GetScanlines() const;
+
+		void SetScanlines(
+			_In_ int32_t scanlines);
+
+		/* 0 = disabled, otherwise 30 to 240. */
+		int32_t GetBackgroundFpsLimit() const;
+
+		void SetBackgroundFpsLimit(
+			_In_ int32_t fpsLimit);
+
+		/* Percent. 0 = automatic, otherwise 50 to 400. */
+		int32_t GetUiScale() const;
+
+		void SetUiScale(
+			_In_ int32_t uiScale);
+
 		int32_t GetFpsLimit() const;
 
 		void SetFpsLimit(
@@ -155,6 +178,10 @@ namespace d2dx
 		FilteringOption _filtering{ FilteringOption::HighQuality };
 		int32_t _monitor = 0;
 		int32_t _fpsLimit = 0;
+		ScalingMode _scaling = ScalingMode::Auto;
+		int32_t _scanlines = 0;
+		int32_t _backgroundFpsLimit = 0;
+		int32_t _uiScale = 0;
 		Hotkey _hotkeys[(int32_t)HotkeyAction::Count] =
 		{
 			{ true, false, false, VK_F1 },

@@ -21,6 +21,7 @@
 #include "IRenderContext.h"
 #include "ISimd.h"
 #include "Overlay.h"
+#include "Utils.h"
 #include "ITextureCache.h"
 #include "RenderContextResources.h"
 #include "Types.h"
@@ -61,7 +62,7 @@ namespace d2dx
 			_In_ ID2DXContext* d2dxContext,
 			_In_ const std::shared_ptr<ISimd>& simd);
 		
-		virtual ~RenderContext() noexcept {}
+		virtual ~RenderContext() noexcept { SetCrashDiagnosticProvider(nullptr, nullptr); }
 
 		virtual HWND GetHWnd() const override;
 
@@ -121,6 +122,9 @@ namespace d2dx
 		virtual std::string GetDiagnosticText() const override;
 
 		void ApplyPendingWindowUpdate();
+
+		void SetHasFocus(
+			_In_ bool hasFocus);
 
 		void OnWindowMoved();
 
@@ -183,9 +187,10 @@ namespace d2dx
 			float screenSize[2] = { 0.0f, 0.0f };
 			float invScreenSize[2] = { 0.0f, 0.0f };
 			uint32_t flags[4] = { 0, 0, 0, 0 };
+			float effects[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
 		};
 
-		static_assert(sizeof(Constants) == 8 * 4, "size of Constants");
+		static_assert(sizeof(Constants) == 12 * 4, "size of Constants");
 
 		struct DeviceContextState final
 		{
@@ -226,6 +231,15 @@ namespace d2dx
 		std::unique_ptr<Overlay> _overlay;
 
 		void SelectMonitor();
+		void ApplyMonitorChange();
+
+		Rect ComputeRenderRect(
+			_In_ Size gameSize,
+			_In_ Size displaySize,
+			_In_ bool wide) const;
+
+		bool _hasFocus = true;
+		int32_t _appliedMonitor = 0;
 		void SaveScreenshot();
 		void LimitFrameRate(
 			_In_ int32_t fps);

@@ -80,5 +80,5 @@ float4 SampleTextureCatmullRom(in Texture2D tex, in SamplerState linearSampler, 
 float4 main(
 	in DisplayPSInput ps_in) : SV_TARGET
 {
-	return SampleTextureCatmullRom(sceneTexture, BilinearSampler, ps_in.tc, ps_in.textureSize_invTextureSize);
+	return ApplyScanlines(SampleTextureCatmullRom(sceneTexture, BilinearSampler, ps_in.tc, ps_in.textureSize_invTextureSize), ps_in);
 }

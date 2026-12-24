@@ -59,6 +59,20 @@ namespace d2dx
 
 	WindowsVersion GetWindowsVersion();
 
+	/* Registers a function that fills a buffer with a description of the current state, used in crash logs. */
+	void SetCrashDiagnosticProvider(
+		_In_opt_ void (*provider)(void* context, char* buffer, size_t bufferSize),
+		_In_opt_ void* context);
+
+	/* Writes a crash log file. Returns false if the file could not be written. */
+	bool WriteCrashLog(
+		_In_z_ const char* path,
+		_In_z_ const char* message,
+		_In_opt_z_ const char* details);
+
+	/* Logs unhandled exceptions to d2dx-crash.txt before letting the usual handlers run. */
+	void InstallCrashHandler();
+
 	WindowsVersion GetActualWindowsVersion();
 
 	Buffer<char> ReadTextFile(

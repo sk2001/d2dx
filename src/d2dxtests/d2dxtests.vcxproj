@@ -110,6 +110,7 @@
     <ClCompile Include="TestBatch.cpp" />
     <ClCompile Include="TestMetrics.cpp" />
     <ClCompile Include="TestOptions.cpp" />
+    <ClCompile Include="TestCrashLog.cpp" />
     <ClCompile Include="TestTextureCache.cpp" />
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>

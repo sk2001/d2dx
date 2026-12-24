@@ -194,6 +194,51 @@ namespace d2dxtests
 			Assert::AreEqual(std::string("shift+m"), options.GetHotkeyText(HotkeyAction::MouseLock));
 		}
 
+		TEST_METHOD(TestNewSettings)
+		{
+			Options options;
+			Assert::IsTrue(options.GetScaling() == ScalingMode::Auto);
+			Assert::AreEqual(0, options.GetScanlines());
+			Assert::AreEqual(0, options.GetBackgroundFpsLimit());
+			Assert::AreEqual(0, options.GetUiScale());
+
+			options.SetScaling((ScalingMode)9);
+			Assert::IsTrue(options.GetScaling() == ScalingMode::Auto);
+			options.SetScaling(ScalingMode::Stretch);
+			Assert::IsTrue(options.GetScaling() == ScalingMode::Stretch);
+
+			options.SetScanlines(500);
+			Assert::AreEqual(100, options.GetScanlines());
+			options.SetScanlines(-4);
+			Assert::AreEqual(0, options.GetScanlines());
+
+			options.SetBackgroundFpsLimit(5);
+			Assert::AreEqual(30, options.GetBackgroundFpsLimit());
+			options.SetBackgroundFpsLimit(60);
+			Assert::AreEqual(60, options.GetBackgroundFpsLimit());
+			options.SetBackgroundFpsLimit(0);
+			Assert::AreEqual(0, options.GetBackgroundFpsLimit());
+			options.SetBackgroundFpsLimit(9999);
+			Assert::AreEqual(240, options.GetBackgroundFpsLimit());
+
+			options.SetUiScale(10);
+			Assert::AreEqual(50, options.GetUiScale());
+			options.SetUiScale(1000);
+			Assert::AreEqual(400, options.GetUiScale());
+			options.SetUiScale(-1);
+			Assert::AreEqual(0, options.GetUiScale());
+		}
+
+		TEST_METHOD(TestApplyCfgNewSettings)
+		{
+			Options options;
+			options.ApplyCfg("[game]\nscaling=2\nscanlines=40\nbackgroundfpslimit=45\n[overlay]\nuiscale=150\n");
+			Assert::IsTrue(options.GetScaling() == ScalingMode::Proportional);
+			Assert::AreEqual(40, options.GetScanlines());
+			Assert::AreEqual(45, options.GetBackgroundFpsLimit());
+			Assert::AreEqual(150, options.GetUiScale());
+		}
+
 		TEST_METHOD(TestApplyCommandLine)
 		{
 			Options options;

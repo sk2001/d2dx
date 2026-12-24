@@ -36,5 +36,5 @@ float2 nearestSampleUV_AA(float2 uv, float sharpness, float4 textureSize_invText
 float4 main(
 	in DisplayPSInput ps_in) : SV_TARGET
 {
-	return sceneTexture.Sample(BilinearSampler, nearestSampleUV_AA(ps_in.tc, 2.0, ps_in.textureSize_invTextureSize));
+	return ApplyScanlines(sceneTexture.Sample(BilinearSampler, nearestSampleUV_AA(ps_in.tc, 2.0, ps_in.textureSize_invTextureSize)), ps_in);
 }
