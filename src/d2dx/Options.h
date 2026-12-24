@@ -40,6 +40,7 @@ namespace d2dx
 		Frameless,
 		Windowed,
 		Borderless,
+		AllowOversize,
 
 		Count
 	};
@@ -49,7 +50,8 @@ namespace d2dx
 		HighQuality = 0,
 		Bilinear = 1,
 		CatmullRom = 2,
-		Count = 3
+		Auto = 3,
+		Count = 4
 	};
 
 	class Options final
@@ -88,11 +90,14 @@ namespace d2dx
 
 		FilteringOption GetFiltering() const;
 
+		int32_t GetMonitor() const;
+
 	private:
 		uint32_t _flags = 0;
 		int32_t _windowScale = 1;
 		Offset _windowPosition{ -1, -1 };
 		Size _userSpecifiedGameSize{ -1, -1 };
 		FilteringOption _filtering{ FilteringOption::HighQuality };
+		int32_t _monitor = 0;
 	};
 }

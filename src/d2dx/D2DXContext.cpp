@@ -1227,8 +1227,11 @@ Size D2DXContext::GetSuggestedCustomResolution()
 			Size desktopSize{ GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN) };
 
 			_suggestedGameSize = _options.GetUserSpecifiedGameSize();
-			_suggestedGameSize.width = min(_suggestedGameSize.width, desktopSize.width);
-			_suggestedGameSize.height = min(_suggestedGameSize.height, desktopSize.height);
+			if (!_options.GetFlag(OptionsFlag::AllowOversize))
+			{
+				_suggestedGameSize.width = min(_suggestedGameSize.width, desktopSize.width);
+				_suggestedGameSize.height = min(_suggestedGameSize.height, desktopSize.height);
+			}
 
 			if (_suggestedGameSize.width < 0 || _suggestedGameSize.height < 0)
 			{

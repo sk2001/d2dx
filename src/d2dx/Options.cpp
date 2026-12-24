@@ -104,6 +104,12 @@ void Options::ApplyCfg(
 		{
 			_filtering = (FilteringOption)filtering.u.i;
 		}
+
+		auto oversize = toml_bool_in(game, "oversize");
+		if (oversize.ok)
+		{
+			SetFlag(OptionsFlag::AllowOversize, oversize.u.b);
+		}
 	}
 
 	auto window = toml_table_in(root, "window");
@@ -132,6 +138,12 @@ void Options::ApplyCfg(
 		if (frameless.ok)
 		{
 			SetFlag(OptionsFlag::Frameless, frameless.u.b);
+		}
+
+		auto monitor = toml_int_in(window, "monitor");
+		if (monitor.ok)
+		{
+			_monitor = (int32_t)monitor.u.i;
 		}
 
 		auto windowed = toml_bool_in(window, "windowed");
@@ -235,6 +247,11 @@ void Options::SetUserSpecifiedGameSize(
 	_In_ Size size)
 {
 	_userSpecifiedGameSize = { max(-1, size.width), max(-1, size.height) };
+}
+
+int32_t Options::GetMonitor() const
+{
+	return _monitor;
 }
 
 FilteringOption Options::GetFiltering() const

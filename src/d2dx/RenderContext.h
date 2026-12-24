@@ -193,7 +193,13 @@ namespace d2dx
 		Rect _renderRect = { 0,0,0,0 };
 		Size _windowSize = { 0,0 };
 		Size _desktopSize = { 0,0 };
+		Offset _desktopOrigin = { 0,0 };
 		int32_t _desktopClientMaxHeight = 0;
+		bool _hasForcedMonitor = false;
+		RECT _forcedMonitorWorkArea = { 0,0,0,0 };
+		bool _borderless = false;
+
+		void SelectMonitor();
 		uint32_t _vbWriteIndex = 0;
 		uint32_t _vbCapacity = 0;
 		Constants _constants;

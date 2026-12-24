@@ -67,8 +67,8 @@ RenderContext::RenderContext(
 
 	memset(&_shadowState, 0, sizeof(_shadowState));
 
-	_desktopSize = { GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN) };
-	_desktopClientMaxHeight = GetSystemMetrics(SM_CYFULLSCREEN);
+	_borderless = _d2dxContext->GetOptions().GetFlag(OptionsFlag::Borderless);
+	SelectMonitor();
 
 	_gameSize = gameSize;
 	_windowSize = windowSize;
@@ -414,6 +414,11 @@ void RenderContext::Present()
 		break;
 	case FilteringOption::CatmullRom:
 		pixelShader = RenderContextPixelShader::DisplayCatmullRomScale;
+		break;
+	case FilteringOption::Auto:
+		pixelShader = IsIntegerScale() ?
+			RenderContextPixelShader::DisplayIntegerScale :
+			RenderContextPixelShader::DisplayCatmullRomScale;
 		break;
 	}
 
@@ -859,31 +864,36 @@ void RenderContext::SetSizes(
 	bool centerOnCurrentPosition = _hasAdjustedWindowPlacement;
 	_hasAdjustedWindowPlacement = true;
 
-	const int32_t desktopCenterX = _desktopSize.width / 2;
-	const int32_t desktopCenterY = _screenMode == ScreenMode::FullscreenDefault ? _desktopSize.height / 2 : _desktopClientMaxHeight / 2;
+	const int32_t desktopCenterX = _desktopOrigin.x + _desktopSize.width / 2;
+	const int32_t desktopCenterY = _desktopOrigin.y + (_screenMode == ScreenMode::FullscreenDefault ? _desktopSize.height / 2 : _desktopClientMaxHeight / 2);
 	const Offset preferredPosition = _d2dxContext->GetOptions().GetWindowPosition();
 	bool usePreferredPosition = preferredPosition.x >= 0 && preferredPosition.y >= 0;
 
-	if (_screenMode == ScreenMode::Windowed && _d2dxContext->GetOptions().GetFlag(OptionsFlag::Borderless))
+	if (_screenMode == ScreenMode::Windowed && _borderless)
 	{
-		/* Borderless window covering the work area of the monitor (the taskbar stays visible). */
+		/* Borderless window covering the work area of the monitor (the taskbar stays visible).
+		   _windowSize is left untouched so that the framed window size is kept for later. */
 		RECT workArea = { 0, 0, _desktopSize.width, _desktopSize.height };
 		MONITORINFO monitorInfo = { sizeof(MONITORINFO) };
 
-		if (GetMonitorInfo(MonitorFromWindow(_hWnd, MONITOR_DEFAULTTOPRIMARY), &monitorInfo))
+		if (_hasForcedMonitor)
+		{
+			workArea = _forcedMonitorWorkArea;
+		}
+		else if (GetMonitorInfo(MonitorFromWindow(_hWnd, MONITOR_DEFAULTTOPRIMARY), &monitorInfo))
 		{
 			workArea = monitorInfo.rcWork;
 		}
 
-		_windowSize = { workArea.right - workArea.left, workArea.bottom - workArea.top };
+		const Size borderlessSize{ workArea.right - workArea.left, workArea.bottom - workArea.top };
 
 		_renderRect = Metrics::GetRenderRect(
 			_gameSize,
-			_windowSize,
+			borderlessSize,
 			!_d2dxContext->GetOptions().GetFlag(OptionsFlag::NoWide));
 
 		SetWindowLongPtr(_hWnd, GWL_STYLE, WS_VISIBLE | WS_POPUP);
-		SetWindowPos_Real(_hWnd, HWND_TOP, workArea.left, workArea.top, _windowSize.width, _windowSize.height, SWP_SHOWWINDOW | SWP_NOSENDCHANGING | SWP_FRAMECHANGED);
+		SetWindowPos_Real(_hWnd, HWND_TOP, workArea.left, workArea.top, borderlessSize.width, borderlessSize.height, SWP_SHOWWINDOW | SWP_NOSENDCHANGING | SWP_FRAMECHANGED);
 	}
 	else if (_screenMode == ScreenMode::Windowed)
 	{
@@ -929,7 +939,7 @@ void RenderContext::SetSizes(
 		const int32_t newWindowCenterX = centerOnCurrentPosition ? oldWindowCenterX : desktopCenterX;
 		const int32_t newWindowCenterY = centerOnCurrentPosition ? oldWindowCenterY : desktopCenterY;
 		const int32_t newWindowX = usePreferredPosition ? preferredPosition.x : (newWindowCenterX - newWindowWidth / 2);
-		const int32_t newWindowY = max(0, usePreferredPosition ? preferredPosition.y : (newWindowCenterY - newWindowHeight / 2));
+		const int32_t newWindowY = max(_desktopOrigin.y, usePreferredPosition ? preferredPosition.y : (newWindowCenterY - newWindowHeight / 2));
 
 		SetWindowLongPtr(_hWnd, GWL_STYLE, windowStyle);
 		SetWindowPos_Real(_hWnd, HWND_TOP, newWindowX, newWindowY, newWindowWidth, newWindowHeight, SWP_SHOWWINDOW | SWP_NOSENDCHANGING | SWP_FRAMECHANGED);
@@ -944,7 +954,7 @@ void RenderContext::SetSizes(
 	else if (_screenMode == ScreenMode::FullscreenDefault)
 	{
 		SetWindowLongPtr(_hWnd, GWL_STYLE, WS_VISIBLE | WS_POPUP);
-		SetWindowPos_Real(_hWnd, HWND_TOP, 0, 0, _desktopSize.width, _desktopSize.height, SWP_SHOWWINDOW | SWP_NOSENDCHANGING | SWP_FRAMECHANGED);
+		SetWindowPos_Real(_hWnd, HWND_TOP, _desktopOrigin.x, _desktopOrigin.y, _desktopSize.width, _desktopSize.height, SWP_SHOWWINDOW | SWP_NOSENDCHANGING | SWP_FRAMECHANGED);
 	}
 
 	ClipCursor();
@@ -1009,18 +1019,82 @@ bool RenderContext::IsAllowTearingFlagSupported() const
 	return false;
 }
 
+/* Cycles through: framed window -> borderless window -> fullscreen -> framed window. */
 void RenderContext::ToggleFullscreen()
 {
 	if (_screenMode == ScreenMode::FullscreenDefault)
 	{
 		_screenMode = ScreenMode::Windowed;
-		SetSizes(_gameSize, _windowSize);
+		_borderless = false;
+	}
+	else if (!_borderless)
+	{
+		_screenMode = ScreenMode::Windowed;
+		_borderless = true;
 	}
 	else
 	{
 		_screenMode = ScreenMode::FullscreenDefault;
-		SetSizes(_gameSize, _windowSize);
 	}
+
+	SetSizes(_gameSize, _windowSize);
+}
+
+struct MonitorSearch final
+{
+	int32_t wanted = 0;
+	int32_t index = 0;
+	bool found = false;
+	MONITORINFO info = { sizeof(MONITORINFO) };
+};
+
+static BOOL CALLBACK EnumMonitorsProc(HMONITOR hMonitor, HDC, LPRECT, LPARAM lParam)
+{
+	MonitorSearch* search = (MonitorSearch*)lParam;
+
+	if (++search->index == search->wanted)
+	{
+		search->found = GetMonitorInfo(hMonitor, &search->info) != FALSE;
+		return FALSE;
+	}
+
+	return TRUE;
+}
+
+/* Picks the monitor to use. With the 'monitor' option at 0 (or invalid), the primary
+   monitor is used for fullscreen mode, as before. Otherwise the Nth monitor (in system enumeration order). */
+void RenderContext::SelectMonitor()
+{
+	_desktopSize = { GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN) };
+	_desktopOrigin = { 0, 0 };
+	_desktopClientMaxHeight = GetSystemMetrics(SM_CYFULLSCREEN);
+	_hasForcedMonitor = false;
+
+	const int32_t wantedMonitor = _d2dxContext->GetOptions().GetMonitor();
+
+	if (wantedMonitor <= 0)
+	{
+		return;
+	}
+
+	MonitorSearch search;
+	search.wanted = wantedMonitor;
+	EnumDisplayMonitors(NULL, NULL, EnumMonitorsProc, (LPARAM)&search);
+
+	if (!search.found)
+	{
+		D2DX_LOG("Monitor %i not found, using the primary monitor.", wantedMonitor);
+		return;
+	}
+
+	const RECT& rc = search.info.rcMonitor;
+	const RECT& work = search.info.rcWork;
+
+	_desktopSize = { rc.right - rc.left, rc.bottom - rc.top };
+	_desktopOrigin = { rc.left, rc.top };
+	_desktopClientMaxHeight = (work.bottom - work.top) - GetSystemMetrics(SM_CYCAPTION);
+	_hasForcedMonitor = true;
+	_forcedMonitorWorkArea = work;
 }
 
 _Use_decl_annotations_

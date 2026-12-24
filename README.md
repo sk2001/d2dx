@@ -53,7 +53,7 @@ To start the game with D2DX enabled, just provide -3dfx, e.g.
   ```
   Game.exe -3dfx
   ```
-Windowed/fullscreen mode can be switched at any time by pressing ALT-Enter. The normal -w command-line option works too. To start windowed from the cfg file use `windowed=true` (or `-dxwindowed`); with `borderless=true` (or `-dxborderless`) the window has no frame and fills the screen work area. To not confine the mouse cursor to the window use `noclipcursor=true` in the `[optouts]` section (or `-dxnoclipcursor`).
+Windowed/fullscreen mode can be switched at any time by pressing ALT-Enter. The normal -w command-line option works too. To start windowed from the cfg file use `windowed=true` (or `-dxwindowed`); with `borderless=true` (or `-dxborderless`) the window has no frame and fills the screen work area. ALT-Enter cycles through framed window, borderless window and fullscreen. `monitor=N` in `[window]` selects the Nth monitor (0 = primary). `filtering=3` in `[game]` uses sharp scaling at integer scales and catmull-rom otherwise, and `oversize=true` lifts the limit of the game size to the desktop size (experimental). To not confine the mouse cursor to the window use `noclipcursor=true` in the `[optouts]` section (or `-dxnoclipcursor`).
 
 Many of the default settings of D2DX can be changed. For a full list of command-line options and how to use a configuration file, see the [wiki](https://github.com/bolrog/d2dx/wiki/).
 
