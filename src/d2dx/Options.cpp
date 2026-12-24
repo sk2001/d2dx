@@ -21,6 +21,10 @@
 #include "Buffer.h"
 #include "Utils.h"
 
+#include <algorithm>
+#include <climits>
+#include <cstring>
+
 #include "../../thirdparty/toml/toml.h"
 
 using namespace d2dx;
@@ -164,6 +168,109 @@ Options::~Options() noexcept
 {
 }
 
+namespace
+{
+	/* Every setting stored in d2dx.cfg is described once, here. The table drives reading the file, writing it
+	   (ToCfgText) and the command line switches. */
+	enum class Kind
+	{
+		Flag,
+		Int,
+		Pair,
+		Hotkey,
+	};
+
+	struct OptionDesc final
+	{
+		const char* section;
+		const char* key;
+		Kind kind;
+
+		OptionsFlag flag;
+		int32_t (*getInt)(const Options&);
+		void (*setInt)(Options&, int32_t);
+		void (*getPair)(const Options&, int32_t*);
+		void (*setPair)(Options&, int32_t, int32_t);
+		HotkeyAction hotkey;
+
+		const char* commandLine; /* switch that sets the flag, or nullptr */
+		bool saved;              /* written by ToCfgText */
+	};
+
+#define FLAG_OPTION(section, key, flag, commandLine, saved) \
+	{ section, key, Kind::Flag, flag, nullptr, nullptr, nullptr, nullptr, HotkeyAction::Menu, commandLine, saved }
+
+#define INT_OPTION(section, key, getter, setter) \
+	{ section, key, Kind::Int, OptionsFlag::Count, \
+		[](const Options& o) -> int32_t { return (int32_t)(getter); }, \
+		[](Options& o, int32_t v) { setter; }, \
+		nullptr, nullptr, HotkeyAction::Menu, nullptr, true }
+
+#define PAIR_OPTION(section, key, getter, setter) \
+	{ section, key, Kind::Pair, OptionsFlag::Count, nullptr, nullptr, \
+		[](const Options& o, int32_t* v) { getter; }, \
+		[](Options& o, int32_t a, int32_t b) { setter; }, \
+		HotkeyAction::Menu, nullptr, true }
+
+#define HOTKEY_OPTION(key, action) \
+	{ "keys", key, Kind::Hotkey, OptionsFlag::Count, nullptr, nullptr, nullptr, nullptr, action, nullptr, true }
+
+	const OptionDesc optionTable[] =
+	{
+		INT_OPTION("window", "scale", o.GetWindowScale(), o.SetWindowScale(v)),
+		PAIR_OPTION("window", "position", { v[0] = o.GetWindowPosition().x; v[1] = o.GetWindowPosition().y; }, o.SetWindowPosition({ a, b })),
+		FLAG_OPTION("window", "frameless", OptionsFlag::Frameless, nullptr, true),
+		FLAG_OPTION("window", "windowed", OptionsFlag::Windowed, "-dxwindowed", true),
+		FLAG_OPTION("window", "borderless", OptionsFlag::Borderless, "-dxborderless", true),
+		INT_OPTION("window", "monitor", o.GetMonitor(), o.SetMonitor(v)),
+		FLAG_OPTION("window", "alwaysontop", OptionsFlag::AlwaysOnTop, nullptr, true),
+		FLAG_OPTION("window", "rememberposition", OptionsFlag::RememberPosition, nullptr, true),
+
+		PAIR_OPTION("game", "size", { v[0] = o.GetUserSpecifiedGameSize().width; v[1] = o.GetUserSpecifiedGameSize().height; }, o.SetUserSpecifiedGameSize({ a, b })),
+		INT_OPTION("game", "filtering", o.GetFiltering(), o.SetFiltering((FilteringOption)v)),
+		FLAG_OPTION("game", "oversize", OptionsFlag::AllowOversize, nullptr, true),
+		INT_OPTION("game", "fpslimit", o.GetFpsLimit(), o.SetFpsLimit(v)),
+		INT_OPTION("game", "backgroundfpslimit", o.GetBackgroundFpsLimit(), o.SetBackgroundFpsLimit(v)),
+		INT_OPTION("game", "scaling", o.GetScaling(), o.SetScaling((ScalingMode)v)),
+		INT_OPTION("game", "scanlines", o.GetScanlines(), o.SetScanlines(v)),
+		INT_OPTION("game", "brightness", o.GetBrightness(), o.SetBrightness(v)),
+		INT_OPTION("game", "contrast", o.GetContrast(), o.SetContrast(v)),
+
+		HOTKEY_OPTION("menu", HotkeyAction::Menu),
+		HOTKEY_OPTION("screenshot", HotkeyAction::Screenshot),
+		HOTKEY_OPTION("mouselock", HotkeyAction::MouseLock),
+
+		INT_OPTION("overlay", "uiscale", o.GetUiScale(), o.SetUiScale(v)),
+		FLAG_OPTION("overlay", "showfps", OptionsFlag::ShowFps, nullptr, true),
+
+		FLAG_OPTION("optouts", "noclipcursor", OptionsFlag::NoClipCursor, "-dxnoclipcursor", true),
+		FLAG_OPTION("optouts", "nofpsfix", OptionsFlag::NoFpsFix, "-dxnofpsfix", true),
+		FLAG_OPTION("optouts", "noresmod", OptionsFlag::NoResMod, "-dxnoresmod", true),
+		FLAG_OPTION("optouts", "nowide", OptionsFlag::NoWide, "-dxnowide", true),
+		FLAG_OPTION("optouts", "nologo", OptionsFlag::NoLogo, "-dxnologo", true),
+		FLAG_OPTION("optouts", "novsync", OptionsFlag::NoVSync, "-dxnovsync", true),
+		FLAG_OPTION("optouts", "noaa", OptionsFlag::NoAntiAliasing, "-dxnoaa", true),
+		FLAG_OPTION("optouts", "nocompatmodefix", OptionsFlag::NoCompatModeFix, "-dxnocompatmodefix", true),
+		FLAG_OPTION("optouts", "notitlechange", OptionsFlag::NoTitleChange, "-dxnotitlechange", true),
+		FLAG_OPTION("optouts", "nomotionprediction", OptionsFlag::NoMotionPrediction, "-dxnomop", true),
+
+		FLAG_OPTION("debug", "dumptextures", OptionsFlag::DbgDumpTextures, "-dxdbg_dump_textures", false),
+	};
+
+#undef FLAG_OPTION
+#undef INT_OPTION
+#undef PAIR_OPTION
+#undef HOTKEY_OPTION
+
+	/* Order in which the sections are written. */
+	const char* const sectionOrder[] = { "window", "game", "keys", "overlay", "optouts" };
+
+	int32_t ClampToInt32(int64_t value)
+	{
+		return (int32_t)min((int64_t)INT32_MAX, max((int64_t)INT32_MIN, value));
+	}
+}
+
 _Use_decl_annotations_
 void Options::ApplyCfg(
 	const char* cfg)
@@ -187,198 +294,60 @@ void Options::ApplyCfg(
 		return;
 	}
 
-	toml_table_t* optouts = toml_table_in(root, "optouts");
-
-	if (optouts)
+	for (const OptionDesc& desc : optionTable)
 	{
-		toml_datum_t datum;
+		toml_table_t* table = toml_table_in(root, desc.section);
 
-#define READ_OPTOUTS_FLAG(flag, cfgStringName) \
-	datum = toml_bool_in(optouts, cfgStringName); \
-	if (datum.ok) \
-	{ \
-		SetFlag(flag, datum.u.b); \
-	}
-
-		READ_OPTOUTS_FLAG(OptionsFlag::NoClipCursor, "noclipcursor");
-		READ_OPTOUTS_FLAG(OptionsFlag::NoFpsFix, "nofpsfix");
-		READ_OPTOUTS_FLAG(OptionsFlag::NoResMod, "noresmod");
-		READ_OPTOUTS_FLAG(OptionsFlag::NoWide, "nowide");
-		READ_OPTOUTS_FLAG(OptionsFlag::NoLogo, "nologo");
-		READ_OPTOUTS_FLAG(OptionsFlag::NoVSync, "novsync");
-		READ_OPTOUTS_FLAG(OptionsFlag::NoAntiAliasing, "noaa");
-		READ_OPTOUTS_FLAG(OptionsFlag::NoCompatModeFix, "nocompatmodefix");
-		READ_OPTOUTS_FLAG(OptionsFlag::NoTitleChange, "notitlechange");
-		READ_OPTOUTS_FLAG(OptionsFlag::NoMotionPrediction, "nomotionprediction");
-
-#undef READ_OPTOUTS_FLAG
-	}
-
-	auto game = toml_table_in(root, "game");
-
-	if (game)
-	{
-		auto gameSize = toml_array_in(game, "size");
-		if (gameSize)
+		if (!table)
 		{
-			auto w = toml_int_at(gameSize, 0);
-			auto h = toml_int_at(gameSize, 1);
-
-			if (w.ok && h.ok)
-			{
-				SetUserSpecifiedGameSize({ (int32_t)w.u.i, (int32_t)h.u.i });
-			}
+			continue;
 		}
 
-		auto filtering = toml_int_in(game, "filtering");
-		if (filtering.ok)
+		switch (desc.kind)
 		{
-			_filtering = (FilteringOption)filtering.u.i;
-		}
-
-		auto scaling = toml_int_in(game, "scaling");
-		if (scaling.ok)
+		case Kind::Flag:
 		{
-			SetScaling((ScalingMode)scaling.u.i);
-		}
-
-		auto scanlines = toml_int_in(game, "scanlines");
-		if (scanlines.ok)
-		{
-			SetScanlines((int32_t)scanlines.u.i);
-		}
-
-		auto backgroundFpsLimit = toml_int_in(game, "backgroundfpslimit");
-		if (backgroundFpsLimit.ok)
-		{
-			SetBackgroundFpsLimit((int32_t)backgroundFpsLimit.u.i);
-		}
-
-		auto fpsLimit = toml_int_in(game, "fpslimit");
-		if (fpsLimit.ok)
-		{
-			SetFpsLimit((int32_t)fpsLimit.u.i);
-		}
-
-		auto brightness = toml_int_in(game, "brightness");
-		if (brightness.ok)
-		{
-			SetBrightness((int32_t)brightness.u.i);
-		}
-
-		auto contrast = toml_int_in(game, "contrast");
-		if (contrast.ok)
-		{
-			SetContrast((int32_t)contrast.u.i);
-		}
-
-		auto oversize = toml_bool_in(game, "oversize");
-		if (oversize.ok)
-		{
-			SetFlag(OptionsFlag::AllowOversize, oversize.u.b);
-		}
-	}
-
-	auto window = toml_table_in(root, "window");
-
-	if (window)
-	{
-		auto windowScale = toml_int_in(window, "scale");
-		if (windowScale.ok)
-		{
-			SetWindowScale((int32_t)windowScale.u.i);
-		}
-
-		auto windowPosition = toml_array_in(window, "position");
-		if (windowPosition)
-		{
-			auto x = toml_int_at(windowPosition, 0);
-			auto y = toml_int_at(windowPosition, 1);
-			
-			if (x.ok && y.ok)
-			{
-				SetWindowPosition({ (int32_t)x.u.i, (int32_t)y.u.i });
-			}
-		}
-
-		auto frameless = toml_bool_in(window, "frameless");
-		if (frameless.ok)
-		{
-			SetFlag(OptionsFlag::Frameless, frameless.u.b);
-		}
-
-		auto monitor = toml_int_in(window, "monitor");
-		if (monitor.ok)
-		{
-			_monitor = (int32_t)monitor.u.i;
-		}
-
-		auto alwaysOnTop = toml_bool_in(window, "alwaysontop");
-		if (alwaysOnTop.ok)
-		{
-			SetFlag(OptionsFlag::AlwaysOnTop, alwaysOnTop.u.b);
-		}
-
-		auto rememberPosition = toml_bool_in(window, "rememberposition");
-		if (rememberPosition.ok)
-		{
-			SetFlag(OptionsFlag::RememberPosition, rememberPosition.u.b);
-		}
-
-		auto windowed = toml_bool_in(window, "windowed");
-		if (windowed.ok)
-		{
-			SetFlag(OptionsFlag::Windowed, windowed.u.b);
-		}
-
-		auto borderless = toml_bool_in(window, "borderless");
-		if (borderless.ok)
-		{
-			SetFlag(OptionsFlag::Borderless, borderless.u.b);
-		}
-	}
-
-	auto keys = toml_table_in(root, "keys");
-
-	if (keys)
-	{
-		const char* names[] = { "menu", "screenshot", "mouselock" };
-		for (int32_t i = 0; i < (int32_t)HotkeyAction::Count; ++i)
-		{
-			auto value = toml_string_in(keys, names[i]);
+			auto value = toml_bool_in(table, desc.key);
 			if (value.ok)
 			{
-				SetHotkey((HotkeyAction)i, value.u.s);
+				SetFlag(desc.flag, value.u.b != 0);
+			}
+			break;
+		}
+		case Kind::Int:
+		{
+			auto value = toml_int_in(table, desc.key);
+			if (value.ok)
+			{
+				desc.setInt(*this, ClampToInt32(value.u.i));
+			}
+			break;
+		}
+		case Kind::Pair:
+		{
+			auto array = toml_array_in(table, desc.key);
+			if (array)
+			{
+				auto a = toml_int_at(array, 0);
+				auto b = toml_int_at(array, 1);
+
+				if (a.ok && b.ok)
+				{
+					desc.setPair(*this, ClampToInt32(a.u.i), ClampToInt32(b.u.i));
+				}
+			}
+			break;
+		}
+		case Kind::Hotkey:
+		{
+			auto value = toml_string_in(table, desc.key);
+			if (value.ok)
+			{
+				SetHotkey(desc.hotkey, value.u.s);
 				free(value.u.s);
 			}
+			break;
 		}
-	}
-
-	auto overlay = toml_table_in(root, "overlay");
-
-	if (overlay)
-	{
-		auto uiScale = toml_int_in(overlay, "uiscale");
-		if (uiScale.ok)
-		{
-			SetUiScale((int32_t)uiScale.u.i);
-		}
-
-		auto showFps = toml_bool_in(overlay, "showfps");
-		if (showFps.ok)
-		{
-			SetFlag(OptionsFlag::ShowFps, showFps.u.b);
-		}
-	}
-
-	auto debug = toml_table_in(root, "debug");
-
-	if (debug)
-	{
-		auto dumpTextures = toml_bool_in(debug, "dumptextures");
-		if (dumpTextures.ok)
-		{
-			SetFlag(OptionsFlag::DbgDumpTextures, dumpTextures.u.b);
 		}
 	}
 
@@ -386,26 +355,83 @@ void Options::ApplyCfg(
 }
 
 _Use_decl_annotations_
+std::string Options::ToCfgText(
+	int32_t windowMode) const
+{
+	std::string text =
+		"#\r\n"
+		"# D2DX configuration, saved by D2DX (in-game menu, CTRL-F1 by default).\r\n"
+		"# See d2dx-defaults.cfg for a description of every setting.\r\n"
+		"#\r\n";
+
+	for (const char* section : sectionOrder)
+	{
+		text += std::string("\r\n[") + section + "]\r\n";
+
+		for (const OptionDesc& desc : optionTable)
+		{
+			if (!desc.saved || strcmp(desc.section, section) != 0)
+			{
+				continue;
+			}
+
+			text += std::string(desc.key) + "=";
+
+			switch (desc.kind)
+			{
+			case Kind::Flag:
+			{
+				bool value = GetFlag(desc.flag);
+
+				/* The window mode, when known, takes precedence over the start-up flags. */
+				if (windowMode >= 0 && desc.flag == OptionsFlag::Windowed)
+				{
+					value = windowMode != 2;
+				}
+				else if (windowMode >= 0 && desc.flag == OptionsFlag::Borderless && windowMode != 2)
+				{
+					value = windowMode == 1;
+				}
+
+				text += value ? "true" : "false";
+				break;
+			}
+			case Kind::Int:
+				text += std::to_string(desc.getInt(*this));
+				break;
+			case Kind::Pair:
+			{
+				int32_t value[2] = { 0, 0 };
+				desc.getPair(*this, value);
+				text += "[" + std::to_string(value[0]) + "," + std::to_string(value[1]) + "]";
+				break;
+			}
+			case Kind::Hotkey:
+				text += "\"" + GetHotkeyText(desc.hotkey) + "\"";
+				break;
+			}
+
+			text += "\r\n";
+		}
+	}
+
+	return text;
+}
+
+_Use_decl_annotations_
 void Options::ApplyCommandLine(
 	const char* cmdLine)
 {
-	if (strstr(cmdLine, "-dxnoclipcursor")) SetFlag(OptionsFlag::NoClipCursor, true);
-	if (strstr(cmdLine, "-dxnofpsfix")) SetFlag(OptionsFlag::NoFpsFix, true);
-	if (strstr(cmdLine, "-dxnoresmod")) SetFlag(OptionsFlag::NoResMod, true);
-	if (strstr(cmdLine, "-dxnowide")) SetFlag(OptionsFlag::NoWide, true);
-	if (strstr(cmdLine, "-dxnologo")) SetFlag(OptionsFlag::NoLogo, true);
-	if (strstr(cmdLine, "-dxnovsync")) SetFlag(OptionsFlag::NoVSync, true);
-	if (strstr(cmdLine, "-dxnoaa")) SetFlag(OptionsFlag::NoAntiAliasing, true);
-	if (strstr(cmdLine, "-dxnocompatmodefix")) SetFlag(OptionsFlag::NoCompatModeFix, true);
-	if (strstr(cmdLine, "-dxnotitlechange")) SetFlag(OptionsFlag::NoTitleChange, true);
-	if (strstr(cmdLine, "-dxnomop")) SetFlag(OptionsFlag::NoMotionPrediction, true);
-	if (strstr(cmdLine, "-dxwindowed")) SetFlag(OptionsFlag::Windowed, true);
-	if (strstr(cmdLine, "-dxborderless")) SetFlag(OptionsFlag::Borderless, true);
+	for (const OptionDesc& desc : optionTable)
+	{
+		if (desc.kind == Kind::Flag && desc.commandLine && strstr(cmdLine, desc.commandLine))
+		{
+			SetFlag(desc.flag, true);
+		}
+	}
 
 	if (strstr(cmdLine, "-dxscale3")) SetWindowScale(3);
 	else if (strstr(cmdLine, "-dxscale2")) SetWindowScale(2);
-
-	if (strstr(cmdLine, "-dxdbg_dump_textures")) SetFlag(OptionsFlag::DbgDumpTextures, true);
 }
 
 _Use_decl_annotations_

@@ -239,6 +239,113 @@ namespace d2dxtests
 			Assert::AreEqual(150, options.GetUiScale());
 		}
 
+		TEST_METHOD(TestCfgTextRoundTrip)
+		{
+			Options options;
+			options.SetWindowScale(2);
+			options.SetWindowPosition({ 120, 80 });
+			options.SetUserSpecifiedGameSize({ 1280, 720 });
+			options.SetMonitor(2);
+			options.SetFiltering(FilteringOption::Auto);
+			options.SetScaling(ScalingMode::Integer);
+			options.SetScanlines(35);
+			options.SetFpsLimit(144);
+			options.SetBackgroundFpsLimit(45);
+			options.SetBrightness(-12);
+			options.SetContrast(110);
+			options.SetUiScale(175);
+			options.SetHotkey(HotkeyAction::Menu, "alt+f9");
+			options.SetHotkey(HotkeyAction::Screenshot, "shift+p");
+			options.SetHotkey(HotkeyAction::MouseLock, "f7");
+
+			const OptionsFlag savedFlags[] =
+			{
+				OptionsFlag::Frameless, OptionsFlag::Windowed, OptionsFlag::Borderless, OptionsFlag::AlwaysOnTop,
+				OptionsFlag::RememberPosition, OptionsFlag::AllowOversize, OptionsFlag::ShowFps,
+				OptionsFlag::NoClipCursor, OptionsFlag::NoFpsFix, OptionsFlag::NoResMod, OptionsFlag::NoWide,
+				OptionsFlag::NoLogo, OptionsFlag::NoVSync, OptionsFlag::NoAntiAliasing, OptionsFlag::NoCompatModeFix,
+				OptionsFlag::NoTitleChange, OptionsFlag::NoMotionPrediction,
+			};
+
+			for (OptionsFlag flag : savedFlags)
+			{
+				options.SetFlag(flag, true);
+			}
+
+			const std::string text = options.ToCfgText();
+
+			Options restored;
+			restored.ApplyCfg(text.c_str());
+
+			Assert::AreEqual(text, restored.ToCfgText());
+
+			for (OptionsFlag flag : savedFlags)
+			{
+				Assert::IsTrue(restored.GetFlag(flag));
+			}
+
+			Assert::AreEqual(2, restored.GetWindowScale());
+			Assert::AreEqual(120, restored.GetWindowPosition().x);
+			Assert::AreEqual(1280, restored.GetUserSpecifiedGameSize().width);
+			Assert::AreEqual(2, restored.GetMonitor());
+			Assert::AreEqual(144, restored.GetFpsLimit());
+			Assert::AreEqual(std::string("alt+f9"), restored.GetHotkeyText(HotkeyAction::Menu));
+			Assert::AreEqual(std::string("f7"), restored.GetHotkeyText(HotkeyAction::MouseLock));
+		}
+
+		TEST_METHOD(TestCfgTextOfDefaultsRoundTrips)
+		{
+			Options defaults;
+			Options restored;
+			restored.SetWindowScale(3);
+			restored.SetFlag(OptionsFlag::NoLogo, true);
+			restored.ApplyCfg(defaults.ToCfgText().c_str());
+			Assert::AreEqual(defaults.ToCfgText(), restored.ToCfgText());
+		}
+
+		TEST_METHOD(TestCfgTextWindowMode)
+		{
+			Options options;
+			options.SetFlag(OptionsFlag::Borderless, true);
+
+			// Framed window: windowed, not borderless.
+			std::string text = options.ToCfgText(0);
+			Assert::IsTrue(text.find("windowed=true") != std::string::npos);
+			Assert::IsTrue(text.find("borderless=false") != std::string::npos);
+
+			// Borderless window.
+			text = options.ToCfgText(1);
+			Assert::IsTrue(text.find("windowed=true") != std::string::npos);
+			Assert::IsTrue(text.find("borderless=true") != std::string::npos);
+
+			// Fullscreen: not windowed, the borderless flag is kept as it was.
+			text = options.ToCfgText(2);
+			Assert::IsTrue(text.find("windowed=false") != std::string::npos);
+			Assert::IsTrue(text.find("borderless=true") != std::string::npos);
+
+			// Unknown mode: the flags are written as they are.
+			text = options.ToCfgText();
+			Assert::IsTrue(text.find("windowed=false") != std::string::npos);
+		}
+
+		TEST_METHOD(TestCfgTextDoesNotContainDebugSettings)
+		{
+			Options options;
+			options.SetFlag(OptionsFlag::DbgDumpTextures, true);
+			Assert::IsTrue(options.ToCfgText().find("dumptextures") == std::string::npos);
+		}
+
+		TEST_METHOD(TestCfgOutOfRangeValuesAreClamped)
+		{
+			Options options;
+			options.ApplyCfg("[window]\nscale=99\nmonitor=-5\n[game]\nbrightness=99999999999\nscanlines=-3\nfiltering=77\n");
+			Assert::AreEqual(3, options.GetWindowScale());
+			Assert::AreEqual(0, options.GetMonitor());
+			Assert::AreEqual(50, options.GetBrightness());
+			Assert::AreEqual(0, options.GetScanlines());
+			Assert::IsTrue(options.GetFiltering() == FilteringOption::HighQuality);
+		}
+
 		TEST_METHOD(TestApplyCommandLine)
 		{
 			Options options;

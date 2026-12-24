@@ -87,6 +87,11 @@ namespace d2dx
 		void ApplyCommandLine(
 			_In_z_ const char* cmdLine);
 
+		/* Describes every saved setting in cfg format. A windowMode of 0, 1 or 2 (framed window, borderless
+		   window, fullscreen) overrides the windowed and borderless start-up flags; -1 keeps them as they are. */
+		std::string ToCfgText(
+			_In_ int32_t windowMode = -1) const;
+
 		bool GetFlag(
 			_In_ OptionsFlag flag) const;
 

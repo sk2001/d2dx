@@ -31,14 +31,6 @@ extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg
 
 using namespace d2dx;
 
-namespace
-{
-	const char* Bool(bool value)
-	{
-		return value ? "true" : "false";
-	}
-}
-
 _Use_decl_annotations_
 Overlay::Overlay(
 	HWND hWnd,
@@ -681,95 +673,7 @@ void Overlay::DrawUi()
 
 std::string Overlay::BuildCfgText() const
 {
-	const Options& options = _d2dxContext->GetOptions();
-
-	const int32_t mode = _renderContext->GetWindowMode();
-	const bool windowed = mode != 2;
-	const bool borderless = mode == 1 ? true : (mode == 0 ? false : options.GetFlag(OptionsFlag::Borderless));
-	const Offset position = options.GetWindowPosition();
-	const Size gameSize = options.GetUserSpecifiedGameSize();
-
-	char text[4096];
-	sprintf_s(text,
-		"#\r\n"
-		"# D2DX configuration, saved from the in-game settings menu (Ctrl+F1).\r\n"
-		"#\r\n"
-		"\r\n"
-		"[window]\r\n"
-		"scale=%d\r\n"
-		"position=[%d,%d]\r\n"
-		"frameless=%s\r\n"
-		"windowed=%s\r\n"
-		"borderless=%s\r\n"
-		"monitor=%d\r\n"
-		"alwaysontop=%s\r\n"
-		"rememberposition=%s\r\n"
-		"\r\n"
-		"[game]\r\n"
-		"size=[%d,%d]\r\n"
-		"filtering=%d\r\n"
-		"oversize=%s\r\n"
-		"fpslimit=%d\r\n"
-		"backgroundfpslimit=%d\r\n"
-		"scaling=%d\r\n"
-		"scanlines=%d\r\n"
-		"brightness=%d\r\n"
-		"contrast=%d\r\n"
-		"\r\n"
-		"[keys]\r\n"
-		"menu=\"%s\"\r\n"
-		"screenshot=\"%s\"\r\n"
-		"mouselock=\"%s\"\r\n"
-		"\r\n"
-		"[overlay]\r\n"
-		"uiscale=%d\r\n"
-		"showfps=%s\r\n"
-		"\r\n"
-		"[optouts]\r\n"
-		"noclipcursor=%s\r\n"
-		"nofpsfix=%s\r\n"
-		"noresmod=%s\r\n"
-		"nowide=%s\r\n"
-		"nologo=%s\r\n"
-		"novsync=%s\r\n"
-		"noaa=%s\r\n"
-		"nocompatmodefix=%s\r\n"
-		"notitlechange=%s\r\n"
-		"nomotionprediction=%s\r\n",
-		options.GetWindowScale(),
-		position.x, position.y,
-		Bool(options.GetFlag(OptionsFlag::Frameless)),
-		Bool(windowed),
-		Bool(borderless),
-		options.GetMonitor(),
-		Bool(options.GetFlag(OptionsFlag::AlwaysOnTop)),
-		Bool(options.GetFlag(OptionsFlag::RememberPosition)),
-		gameSize.width, gameSize.height,
-		(int32_t)options.GetFiltering(),
-		Bool(options.GetFlag(OptionsFlag::AllowOversize)),
-		options.GetFpsLimit(),
-		options.GetBackgroundFpsLimit(),
-		(int32_t)options.GetScaling(),
-		options.GetScanlines(),
-		options.GetBrightness(),
-		options.GetContrast(),
-		options.GetHotkeyText(HotkeyAction::Menu).c_str(),
-		options.GetHotkeyText(HotkeyAction::Screenshot).c_str(),
-		options.GetHotkeyText(HotkeyAction::MouseLock).c_str(),
-		options.GetUiScale(),
-		Bool(options.GetFlag(OptionsFlag::ShowFps)),
-		Bool(options.GetFlag(OptionsFlag::NoClipCursor)),
-		Bool(options.GetFlag(OptionsFlag::NoFpsFix)),
-		Bool(options.GetFlag(OptionsFlag::NoResMod)),
-		Bool(options.GetFlag(OptionsFlag::NoWide)),
-		Bool(options.GetFlag(OptionsFlag::NoLogo)),
-		Bool(options.GetFlag(OptionsFlag::NoVSync)),
-		Bool(options.GetFlag(OptionsFlag::NoAntiAliasing)),
-		Bool(options.GetFlag(OptionsFlag::NoCompatModeFix)),
-		Bool(options.GetFlag(OptionsFlag::NoTitleChange)),
-		Bool(options.GetFlag(OptionsFlag::NoMotionPrediction)));
-
-	return text;
+	return _d2dxContext->GetOptions().ToCfgText(_renderContext->GetWindowMode());
 }
 
 _Use_decl_annotations_

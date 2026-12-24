@@ -1,19 +1,21 @@
 # D2DX
 
+This repository ([sk2001/diablo2](https://github.com/sk2001/diablo2)) is based on [bolrog/d2dx](https://github.com/bolrog/d2dx), the original D2DX project by Bolrog, and adds an in-game settings menu and more options (see [Settings (this fork)](#settings-this-fork)). Releases of this version are on the [releases page](https://github.com/sk2001/diablo2/releases). The text below comes from the original project unless it says otherwise.
+
 D2DX is a Glide-wrapper and mod that makes the classic Diablo II/LoD run well on modern PCs, while honoring the original look and feel of the game.
 Play in a window or in fullscreen, glitch-free, with or without enhancements like widescreen, true high framerate and anti-aliasing.
 
-Version 0.99.529
+Original project version: 0.99.529
 
-**WANT TO HELP OUT?** Take the one-question game version poll: https://strawpoll.com/w4y72p4f6
+**Original project: want to help out?** Take the one-question game version poll: https://strawpoll.com/w4y72p4f6
 
 Update July 2021: I have been too busy to work on D2DX for a while, but hope to resume shortly.
 
 ## Features
   - Turns the game into a well behaved DirectX 11 title on Windows 10 (also 7, 8 and 8.1).
-  - High quality scaling to fit modern screen sizes, including [widescreen aspect ratios](https://raw.githubusercontent.com/bolrog/d2dx/main/screenshots/d2dx2.png).
+  - High quality scaling to fit modern screen sizes, including [widescreen aspect ratios](https://raw.githubusercontent.com/sk2001/diablo2/main/screenshots/d2dx2.png).
   - High FPS mod using motion prediction, bypassing the internal 25 fps limit. Play at 60 fps and higher! ([video](https://imgur.com/a/J1F8Ctb))
-  - [Anti-aliasing](https://github.com/bolrog/d2dx/wiki/Screenshots#anti-aliasing) of specific jagged edges in the game (sprites, walls, some floors).
+  - [Anti-aliasing](https://github.com/bolrog/d2dx/wiki/Screenshots#anti-aliasing) (original wiki) of specific jagged edges in the game (sprites, walls, some floors).
   - Seamless windowed/fullscreen switching with (ALT-Enter).
   - Improved fullscreen: instant ALT-TAB and low latency.
   - Improved windowed mode.
@@ -38,10 +40,10 @@ Game versions supported:
   - Without resolution switching: 1.10f, 1.12.
   - Other versions are unsupported, will display a warning at startup and exhibit glitches.
 
-For compatibility with mods, see the [wiki](https://github.com/bolrog/d2dx/wiki/Compatibility-with-other-mods).
+For compatibility with mods, see the [original D2DX wiki](https://github.com/bolrog/d2dx/wiki/Compatibility-with-other-mods).
 
 ## Documentation
-  This readme contains basic information to get you started. See the [D2DX wiki](https://github.com/bolrog/d2dx/wiki/) for more documentation.
+  This readme contains basic information to get you started. See the [original D2DX wiki](https://github.com/bolrog/d2dx/wiki/) for more documentation (this repository has no wiki; the settings added here are documented below).
 
 ## Installation
   Copy the included "glide3x.dll" into your Diablo II folder.
@@ -53,9 +55,127 @@ To start the game with D2DX enabled, just provide -3dfx, e.g.
   ```
   Game.exe -3dfx
   ```
-Windowed/fullscreen mode can be switched at any time by pressing ALT-Enter. The normal -w command-line option works too. To start windowed from the cfg file use `windowed=true` (or `-dxwindowed`); with `borderless=true` (or `-dxborderless`) the window has no frame and fills the screen work area. Press CTRL-F1 in game to open the settings menu (Dear ImGui, MIT license, in `thirdparty/imgui`), where every option can be changed and saved to `d2dx.cfg` (the previous file is kept as `d2dx.cfg.bak`). The menu also has a frame rate counter (`showfps` in `[overlay]`), live VSync, an always-on-top window (`alwaysontop`), `rememberposition=true` to save the window position after it is moved, and presets saved in the `d2dx-presets` folder. Also available: `fpslimit` (frame rate cap), `brightness` and `contrast` in `[game]`, and CTRL-F12 to save a screenshot of the game image to the `screenshots` folder. Pushing a tag such as `v1.0` publishes a GitHub release with the DLL. The menu also has a defaults button, an unsaved-changes indicator, a diagnostic export (`d2dx-diagnostic.txt`) and the build version. Hotkeys can be changed in the `[keys]` section (`menu`, `screenshot`, `mouselock`); CTRL-F2 toggles confining the mouse cursor. The project now builds with the v143 toolset (Visual Studio 2022). More settings in `[game]`: `backgroundfpslimit` (caps only the display while the window is not focused), `scaling` (0 automatic, 1 integer, 2 proportional, 3 stretched) and `scanlines`; `uiscale` in `[overlay]` sets the menu size, and `monitor` can now be changed without restarting. Fatal errors and unhandled exceptions are logged to `d2dx-crash.txt`. ALT-Enter cycles through framed window, borderless window and fullscreen. `monitor=N` in `[window]` selects the Nth monitor (0 = primary). `filtering=3` in `[game]` uses sharp scaling at integer scales and catmull-rom otherwise, and `oversize=true` lifts the limit of the game size to the desktop size (experimental). To not confine the mouse cursor to the window use `noclipcursor=true` in the `[optouts]` section (or `-dxnoclipcursor`).
+Windowed/fullscreen mode can be switched at any time by pressing ALT-Enter (this fork cycles through framed window, borderless window and fullscreen). The normal -w command-line option works too.
 
-Many of the default settings of D2DX can be changed. For a full list of command-line options and how to use a configuration file, see the [wiki](https://github.com/bolrog/d2dx/wiki/).
+Many of the default settings of D2DX can be changed. For a full list of command-line options and how to use a configuration file, see the [original D2DX wiki](https://github.com/bolrog/d2dx/wiki/) and [Settings (this fork)](#settings-this-fork) below.
+
+## Settings (this fork)
+
+This repository, [sk2001/diablo2](https://github.com/sk2001/diablo2), is based on [bolrog/d2dx](https://github.com/bolrog/d2dx) and adds an in-game settings menu and more options. Everything below is specific to this version; the original features are described above and in the [original wiki](https://github.com/bolrog/d2dx/wiki/).
+
+### In-game menu
+
+Press **CTRL-F1** during the game to open the settings menu (ESC or the same shortcut closes it). While it is open, the mouse and keyboard do not reach the game. Almost every setting can be changed live. A setting marked with `*` takes effect the next time the game starts.
+
+The menu also has:
+  - **Save to d2dx.cfg**: writes every setting to the configuration file (the previous file is kept as `d2dx.cfg.bak`). A yellow notice shows when there are unsaved changes.
+  - **Defaults**: restores the default settings (not saved until you click Save).
+  - **Presets**: saves the current settings as a named preset in the `d2dx-presets` folder, and loads or deletes presets.
+  - **Diagnostic**: writes `d2dx-diagnostic.txt` (version, Windows, GPU, sizes, settings), useful for bug reports.
+  - The build version, an optional FPS counter, and a frame-rate limiter.
+
+### Hotkeys
+
+| Action | Default | Key in `[keys]` |
+|---|---|---|
+| Open or close the menu | CTRL-F1 | `menu` |
+| Save a screenshot of the game image to the `screenshots` folder | CTRL-F12 | `screenshot` |
+| Confine the mouse cursor to the window, or release it | CTRL-F2 | `mouselock` |
+| Cycle framed window, borderless window, fullscreen | ALT-Enter | (fixed) |
+
+A hotkey is written as modifiers (`ctrl`, `alt`, `shift`) and one key joined by `+`, for example `"ctrl+alt+f9"`. Keys can be `f1` to `f24`, `a` to `z`, `0` to `9`, or `insert`, `delete`, `home`, `end`, `pageup`, `pagedown`, `pause`, `scrolllock`, `printscreen`, `tab`, `space`, `backspace`, `up`, `down`, `left`, `right`.
+
+### Configuration file
+
+D2DX reads `d2dx.cfg` from the game folder. Copy `d2dx-defaults.cfg` (it describes every setting) and rename it, or let the menu write it for you. Missing settings keep their defaults.
+
+**`[window]`**
+
+| Key | Default | Description |
+|---|---|---|
+| `scale` | `1` | Integer scale of the framed window, 1 to 3. |
+| `position` | `[-1,-1]` | Window position. `[-1,-1]` centers it. |
+| `frameless` | `false` | Removes the frame of the framed window. |
+| `windowed` | `false` | Starts windowed (same as `-w`). |
+| `borderless` | `false` | In windowed mode, the window has no frame and fills the work area of the screen. |
+| `monitor` | `0` | `0` is the primary monitor (a borderless window follows the monitor it is on). `N` uses the Nth monitor in system order. |
+| `alwaysontop` | `false` | Keeps the window above others in windowed modes. |
+| `rememberposition` | `false` | Saves the window position to the cfg file after the window is moved. |
+
+**`[game]`**
+
+| Key | Default | Description |
+|---|---|---|
+| `size` | `[-1,-1]` | Game size. `[-1,-1]` lets D2DX choose a size that suits your screen. |
+| `filtering` | `0` | `0` sharp, `1` bilinear, `2` Catmull-Rom, `3` sharp at integer scales and Catmull-Rom otherwise. |
+| `oversize` | `false` | Experimental: lets the game size exceed the desktop size. |
+| `fpslimit` | `0` | Frame-rate cap. `0` means no limit. |
+| `backgroundfpslimit` | `0` | Frame-rate cap while the window is not focused, 30 to 240. `0` means no limit. Only the display is slowed down, not the game logic. |
+| `scaling` | `0` | `0` automatic, `1` integer scale with black bars, `2` proportional, `3` stretched to the window. |
+| `scanlines` | `0` | 0 to 100 (percent). Darkens the gaps between game pixel rows, from a 2x scale. |
+| `brightness` | `0` | -50 to 50 (percent). |
+| `contrast` | `100` | 50 to 150 (percent). |
+
+**`[keys]`**: `menu`, `screenshot`, `mouselock` (see Hotkeys).
+
+**`[overlay]`**
+
+| Key | Default | Description |
+|---|---|---|
+| `uiscale` | `0` | Size of the menu in percent, 50 to 400. `0` is automatic. |
+| `showfps` | `false` | Shows the frame rate in a corner of the screen. |
+
+**`[optouts]`**: each is `false` by default; `true` turns the behavior off.
+
+| Key | Effect when `true` |
+|---|---|
+| `noclipcursor` | The mouse cursor is not confined to the game window. |
+| `nofpsfix` | No basic fps fix (precludes high fps support). |
+| `noresmod` | No built-in resolution mod (precludes widescreen support). |
+| `nowide` | No widescreen game size. |
+| `nologo` | No D2DX logo on the title screen. |
+| `novsync` | No vertical sync. |
+| `noaa` | No anti-aliasing of jagged edges. |
+| `nocompatmodefix` | "Windows XP compatibility mode" is not blocked. |
+| `notitlechange` | The window title is left alone. |
+| `nomotionprediction` | The game graphics do not run at high fps. |
+
+### Command line
+
+| Switch | Effect |
+|---|---|
+| `-w` | Starts windowed. |
+| `-dxwindowed`, `-dxborderless` | Same as `windowed=true`, `borderless=true`. |
+| `-dxscale2`, `-dxscale3` | Window scale 2 or 3. |
+| `-dxnoclipcursor`, `-dxnofpsfix`, `-dxnoresmod`, `-dxnowide`, `-dxnologo`, `-dxnovsync`, `-dxnoaa`, `-dxnocompatmodefix`, `-dxnotitlechange`, `-dxnomop` | Same as the matching `[optouts]` keys (`-dxnomop` is `nomotionprediction`). |
+
+Command-line switches are applied after the cfg file.
+
+### Files written next to the game
+
+| File or folder | Written by |
+|---|---|
+| `d2dx.cfg`, `d2dx.cfg.bak` | The menu, when you save. |
+| `d2dx-presets\` | The menu, presets. |
+| `screenshots\` | The screenshot hotkey. |
+| `d2dx-diagnostic.txt` | The menu, Diagnostic button. |
+| `d2dx-crash.txt` | D2DX, after a fatal error or an unhandled exception. |
+
+### Building from source
+
+You need Visual Studio 2022 or the Build Tools with the C++ desktop workload. From the repository root:
+
+```
+msbuild src\d2dx\d2dx.vcxproj /p:Configuration=Release /p:Platform=Win32 /p:PostBuildEventUseInBuild=false
+```
+
+The DLL is written to `src\d2dx\Release\glide3x.dll`. Pass `/p:D2DXVersion=<text>` to set the version shown in the menu and in the file properties (default: `dev`). The unit tests are in `src\d2dxtests` (build it the same way and run the result with `vstest.console.exe`).
+
+GitHub Actions builds the DLL and runs the tests on every push. Pushing a tag that starts with `v` (for example `git tag -a v1.1 -m "v1.1"` then `git push origin v1.1`) publishes a release with the DLL, the default cfg, the readme and the license.
+
+### Adding a setting
+
+Every setting saved in `d2dx.cfg` is described once, in the table at the top of `src/d2dx/Options.cpp`. That table drives reading the file, writing it and the command-line switches. To add one: add a line to the table, add the getter and setter (or a flag in `OptionsFlag`), add it to `d2dx-defaults.cfg` and to the tables above, and add a widget to the menu in `src/d2dx/Overlay.cpp` if it should be editable there.
 
 ## Troubleshooting
 
@@ -66,13 +186,15 @@ Many of the default settings of D2DX can be changed. For a full list of command-
   Let me know by filing an issue! I'd like to keep improving D2DX (within the scope of the project).
 
 ## Credits
-Main development/maintenance: bolrog
+Main development/maintenance of the original D2DX: [bolrog](https://github.com/bolrog/d2dx)
 Patch contributions: Xenthalon
 
 The research of many people in the Diablo II community over twenty years made this project possible.
 
 Thanks to Mir Drualga for making the fantastic SGD2FreeRes mod!
 Thanks also to everyone who contributes bug reports.
+
+The in-game menu uses [Dear ImGui](https://github.com/ocornut/imgui) (MIT license, in `thirdparty/imgui`).
 
 D2DX uses the following third party libraries:
 - FNV1a hash reference implementation, which is in the public domain.
