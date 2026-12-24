@@ -167,6 +167,8 @@ namespace d2dx
 
 		virtual const Options& GetOptions() const override;
 
+		virtual Options& GetMutableOptions() override;
+
 		virtual bool IsFeatureEnabled(
 			_In_ Feature feature) override;
 

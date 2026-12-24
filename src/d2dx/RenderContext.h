@@ -20,6 +20,7 @@
 
 #include "IRenderContext.h"
 #include "ISimd.h"
+#include "Overlay.h"
 #include "ITextureCache.h"
 #include "RenderContextResources.h"
 #include "Types.h"
@@ -107,6 +108,22 @@ namespace d2dx
 			_Out_opt_ Size* desktopSize) const override;
 
 		virtual void ToggleFullscreen() override;
+
+		virtual int32_t GetWindowMode() const override;
+
+		virtual void RequestWindowUpdate(
+			_In_ int32_t mode) override;
+
+		virtual void RefreshCursorClip() override;
+
+		void ApplyPendingWindowUpdate();
+
+		bool HandleOverlayMessage(
+			_In_ HWND hWnd,
+			_In_ UINT uMsg,
+			_In_ WPARAM wParam,
+			_In_ LPARAM lParam,
+			_Out_ LRESULT* result);
 
 		virtual float GetFrameTime() const override;
 		virtual int32_t GetFrameTimeFp() const override;
@@ -198,6 +215,9 @@ namespace d2dx
 		bool _hasForcedMonitor = false;
 		RECT _forcedMonitorWorkArea = { 0,0,0,0 };
 		bool _borderless = false;
+		int32_t _pendingWindowMode = -1;
+		bool _pendingWindowUpdate = false;
+		std::unique_ptr<Overlay> _overlay;
 
 		void SelectMonitor();
 		uint32_t _vbWriteIndex = 0;

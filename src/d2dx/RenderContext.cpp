@@ -270,6 +270,8 @@ RenderContext::RenderContext(
 
 	SetSizes(_gameSize, _windowSize);
 
+	_overlay = std::make_unique<Overlay>(_hWnd, _device.Get(), _deviceContext.Get(), _d2dxContext, this);
+
 	_resources = std::make_unique<RenderContextResources>(
 			_vbCapacity * sizeof(Vertex),
 			16 * sizeof(Constants),
@@ -455,6 +457,11 @@ void RenderContext::Present()
 			this->_resources->GetTextureCache(256, 128)->GetUsedCount());
 	}
 #endif
+
+	if (_overlay)
+	{
+		_overlay->Render();
+	}
 
 	switch (_syncStrategy)
 	{
@@ -689,6 +696,18 @@ static LRESULT CALLBACK d2dxSubclassWndProc(
 	DWORD_PTR dwRefData)
 {
 	RenderContext* renderContext = (RenderContext*)dwRefData;
+
+	LRESULT overlayResult = 0;
+	if (renderContext->HandleOverlayMessage(hWnd, uMsg, wParam, lParam, &overlayResult))
+	{
+		return overlayResult;
+	}
+
+	if (uMsg == WM_APP + 0x2D2D)
+	{
+		renderContext->ApplyPendingWindowUpdate();
+		return 0;
+	}
 
 	if (uMsg == WM_ACTIVATEAPP)
 	{
@@ -1038,6 +1057,74 @@ void RenderContext::ToggleFullscreen()
 	}
 
 	SetSizes(_gameSize, _windowSize);
+}
+
+int32_t RenderContext::GetWindowMode() const
+{
+	return _screenMode == ScreenMode::FullscreenDefault ? 2 : (_borderless ? 1 : 0);
+}
+
+/* Window changes are applied from the message loop, never from inside Present(). */
+void RenderContext::RequestWindowUpdate(
+	_In_ int32_t mode)
+{
+	if (mode >= 0)
+	{
+		_pendingWindowMode = mode;
+	}
+
+	_pendingWindowUpdate = true;
+	PostMessage(_hWnd, WM_APP + 0x2D2D, 0, 0);
+}
+
+void RenderContext::ApplyPendingWindowUpdate()
+{
+	if (!_pendingWindowUpdate)
+	{
+		return;
+	}
+
+	_pendingWindowUpdate = false;
+
+	if (_pendingWindowMode >= 0)
+	{
+		_screenMode = _pendingWindowMode == 2 ? ScreenMode::FullscreenDefault : ScreenMode::Windowed;
+
+		if (_pendingWindowMode != 2)
+		{
+			_borderless = _pendingWindowMode == 1;
+		}
+
+		_pendingWindowMode = -1;
+	}
+
+	const int32_t scale = _d2dxContext->GetOptions().GetWindowScale();
+	Size baseWindowSize = (_gameSize.width == 640 && _gameSize.height == 480) ? Size{ 640, 480 } : _gameSize;
+
+	SetSizes(_gameSize, baseWindowSize * scale);
+}
+
+void RenderContext::RefreshCursorClip()
+{
+	if (_d2dxContext->GetOptions().GetFlag(OptionsFlag::NoClipCursor))
+	{
+		UnclipCursor();
+	}
+	else
+	{
+		ClipCursor();
+	}
+}
+
+_Use_decl_annotations_
+bool RenderContext::HandleOverlayMessage(
+	HWND hWnd,
+	UINT uMsg,
+	WPARAM wParam,
+	LPARAM lParam,
+	LRESULT* result)
+{
+	return _overlay && _overlay->HandleMessage(hWnd, uMsg, wParam, lParam, result);
 }
 
 struct MonitorSearch final

@@ -92,6 +92,12 @@ namespace d2dx
 
 		int32_t GetMonitor() const;
 
+		void SetMonitor(
+			_In_ int32_t monitor);
+
+		void SetFiltering(
+			_In_ FilteringOption filtering);
+
 	private:
 		uint32_t _flags = 0;
 		int32_t _windowScale = 1;

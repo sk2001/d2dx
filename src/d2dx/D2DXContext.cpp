@@ -1255,6 +1255,11 @@ const Options& D2DXContext::GetOptions() const
 	return _options;
 }
 
+Options& D2DXContext::GetMutableOptions()
+{
+	return _options;
+}
+
 void D2DXContext::OnBufferClear()
 {
 	if (_majorGameState == MajorGameState::InGame)

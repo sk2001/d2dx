@@ -77,6 +77,15 @@ namespace d2dx
 
 		virtual void ToggleFullscreen() = 0;
 
+		/* 0 = framed window, 1 = borderless window, 2 = fullscreen. */
+		virtual int32_t GetWindowMode() const = 0;
+
+		/* Asynchronously re-applies the window options, optionally switching mode (-1 = keep the current mode). */
+		virtual void RequestWindowUpdate(
+			_In_ int32_t mode) = 0;
+
+		virtual void RefreshCursorClip() = 0;
+
 		virtual float GetFrameTime() const = 0;
 
 		virtual int32_t GetFrameTimeFp() const = 0;

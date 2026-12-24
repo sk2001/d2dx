@@ -254,6 +254,18 @@ int32_t Options::GetMonitor() const
 	return _monitor;
 }
 
+void Options::SetMonitor(
+	_In_ int32_t monitor)
+{
+	_monitor = max(0, monitor);
+}
+
+void Options::SetFiltering(
+	_In_ FilteringOption filtering)
+{
+	_filtering = ((int32_t)filtering >= 0 && (int32_t)filtering < (int32_t)FilteringOption::Count) ? filtering : FilteringOption::HighQuality;
+}
+
 FilteringOption Options::GetFiltering() const
 {
 	return _filtering;
