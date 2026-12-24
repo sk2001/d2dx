@@ -213,6 +213,33 @@ D2DX is free software, but if you enjoy the project and want to buy me a coffee,
 
 ## Recent release history
 
+Releases `v1.0` and `v1.1` are from this repository ([sk2001/diablo2](https://github.com/sk2001/diablo2/releases)). The `0.99.x` entries below are from the original [bolrog/d2dx](https://github.com/bolrog/d2dx) project.
+
+### v1.1 (2026-12-24)
+  - Add a defaults button and an "unsaved changes" notice to the settings menu.
+  - Add configurable hotkeys (`[keys]` section: `menu`, `screenshot`, `mouselock`) and CTRL-F2 to confine or release the mouse cursor.
+  - Add scaling modes: automatic, integer, proportional or stretched (`scaling`). The mouse mapping now uses a scale and an offset on each axis.
+  - Add scanlines (`scanlines`).
+  - Add a frame-rate cap for when the window is not focused (`backgroundfpslimit`). Only the display is slowed down, not the game logic.
+  - Allow changing the monitor (`monitor`) without restarting the game.
+  - Add an adjustable menu size (`uiscale`).
+  - Show the build version in the menu and in the file properties of the DLL.
+  - Add a diagnostic export (`d2dx-diagnostic.txt`) and log fatal errors and unhandled exceptions to `d2dx-crash.txt`.
+  - Describe every setting once, in a table that drives reading and writing `d2dx.cfg` and the command line. Rewrite the settings documentation in this readme.
+  - Add `THIRD-PARTY.md`, listing the licenses of the included components.
+  - Fix `GetRenderRect` producing asymmetric margins or an image one pixel too large for some window sizes. This also fixes two unit tests that were failing.
+  - Build with the v143 toolset (Visual Studio 2022). The unit tests now all run in the build workflow (49 tests).
+
+### v1.0 (2026-12-24)
+  - Add an in-game settings menu (CTRL-F1, [Dear ImGui](https://github.com/ocornut/imgui)) that exposes every setting and can save them to `d2dx.cfg`.
+  - Add borderless windowed mode (`borderless`), and the option to start windowed from the cfg file (`windowed`). ALT-Enter cycles through framed window, borderless window and fullscreen.
+  - Keep the game running and visible when the window loses focus in windowed mode, instead of letting Diablo II minimize it.
+  - Add monitor selection (`monitor`), always-on-top (`alwaysontop`) and remembering the window position after it is moved (`rememberposition`).
+  - Add `oversize` to allow a game size larger than the desktop (experimental), and filtering mode 3 (sharp at integer scales, Catmull-Rom otherwise).
+  - Add an FPS counter, a frame-rate limiter (`fpslimit`), and vsync that can be switched at runtime.
+  - Add brightness and contrast settings, screenshots (CTRL-F12) and presets stored in the `d2dx-presets` folder.
+  - Add GitHub Actions workflows that build the DLL, run the unit tests and publish a release when a `v*` tag is pushed.
+
 ### 0.99.529
   - Add motion prediction for 1.09d, complete except for hovering text (it's coming).
   - Fix low fps in the menus for 1.09d.
