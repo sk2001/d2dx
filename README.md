@@ -196,6 +196,8 @@ Thanks also to everyone who contributes bug reports.
 
 The in-game menu uses [Dear ImGui](https://github.com/ocornut/imgui) (MIT license, in `thirdparty/imgui`).
 
+The licenses of all included third-party components are listed in [THIRD-PARTY.md](THIRD-PARTY.md).
+
 D2DX uses the following third party libraries:
 - FNV1a hash reference implementation, which is in the public domain.
 - Detours by Microsoft.
