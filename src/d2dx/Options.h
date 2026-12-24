@@ -20,6 +20,8 @@
 
 #include "Types.h"
 
+#include <string>
+
 namespace d2dx
 {
 	enum class OptionsFlag
@@ -46,6 +48,22 @@ namespace d2dx
 		AlwaysOnTop,
 
 		Count
+	};
+
+	struct Hotkey final
+	{
+		bool ctrl = false;
+		bool alt = false;
+		bool shift = false;
+		int32_t vk = 0;
+	};
+
+	enum class HotkeyAction
+	{
+		Menu = 0,
+		Screenshot = 1,
+		MouseLock = 2,
+		Count = 3
 	};
 
 	enum class FilteringOption
@@ -95,6 +113,17 @@ namespace d2dx
 
 		int32_t GetMonitor() const;
 
+		Hotkey GetHotkey(
+			_In_ HotkeyAction action) const;
+
+		/* Parses text such as "ctrl+f1". Returns false (and changes nothing) if the text is invalid. */
+		bool SetHotkey(
+			_In_ HotkeyAction action,
+			_In_z_ const char* text);
+
+		std::string GetHotkeyText(
+			_In_ HotkeyAction action) const;
+
 		int32_t GetFpsLimit() const;
 
 		void SetFpsLimit(
@@ -126,6 +155,12 @@ namespace d2dx
 		FilteringOption _filtering{ FilteringOption::HighQuality };
 		int32_t _monitor = 0;
 		int32_t _fpsLimit = 0;
+		Hotkey _hotkeys[(int32_t)HotkeyAction::Count] =
+		{
+			{ true, false, false, VK_F1 },
+			{ true, false, false, VK_F12 },
+			{ true, false, false, VK_F2 },
+		};
 		int32_t _brightness = 0;
 		int32_t _contrast = 100;
 	};

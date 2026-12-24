@@ -209,8 +209,20 @@ Rect d2dx::Metrics::GetRenderRect(
 	{
 		float scaleFactorF = (float)desktopSize.width / rect.size.width;
 		int32_t scaledHeight = (int32_t)(rect.size.height * scaleFactorF);
+
+		/* Keep the margins symmetric: same parity as the desktop height. */
+		if (((desktopSize.height - scaledHeight) & 1) && scaledHeight < desktopSize.height)
+		{
+			++scaledHeight;
+		}
 		rect.offset.x = 0;
 		rect.offset.y = (desktopSize.height - scaledHeight) / 2;
+
+		/* Integer division rounds towards zero: make sure an overflow of a single pixel is not mistaken for a fit. */
+		if (scaledHeight > desktopSize.height)
+		{
+			rect.offset.y = -1;
+		}
 		rect.size.width = desktopSize.width;
 		rect.size.height = scaledHeight;
 
@@ -218,6 +230,12 @@ Rect d2dx::Metrics::GetRenderRect(
 		{
 			float scaleFactorF = (float)desktopSize.height / rect.size.height;
 			int32_t scaledWidth = (int32_t)(rect.size.width * scaleFactorF);
+
+			/* Keep the margins symmetric: same parity as the desktop width. */
+			if (((desktopSize.width - scaledWidth) & 1) && scaledWidth < desktopSize.width)
+			{
+				++scaledWidth;
+			}
 			rect.offset.x = (desktopSize.width - scaledWidth) / 2;
 			rect.offset.y = 0;
 			rect.size.width = scaledWidth;

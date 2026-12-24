@@ -1180,6 +1180,54 @@ void RenderContext::OnWindowMoved()
 	}
 }
 
+std::string RenderContext::GetDiagnosticText() const
+{
+	char adapterName[256] = "unknown";
+
+	ComPtr<IDXGIDevice> dxgiDevice;
+	if (_device && SUCCEEDED(_device.As(&dxgiDevice)))
+	{
+		ComPtr<IDXGIAdapter> adapter;
+		if (SUCCEEDED(dxgiDevice->GetAdapter(&adapter)))
+		{
+			DXGI_ADAPTER_DESC adapterDesc;
+			if (SUCCEEDED(adapter->GetDesc(&adapterDesc)))
+			{
+				WideCharToMultiByte(CP_UTF8, 0, adapterDesc.Description, -1, adapterName, sizeof(adapterName), nullptr, nullptr);
+			}
+		}
+	}
+
+	const WindowsVersion windowsVersion = GetWindowsVersion();
+
+	char text[1536];
+	sprintf_s(text,
+		"Windows: %u.%u (build %u)\r\n"
+		"GPU: %s\r\n"
+		"Feature level: 0x%x\r\n"
+		"Desktop (selected monitor): %ix%i at (%i,%i)\r\n"
+		"Window mode: %i (0 framed, 1 borderless, 2 fullscreen)\r\n"
+		"Window size: %ix%i\r\n"
+		"Game size: %ix%i\r\n"
+		"Render rect: %ix%i at (%i,%i)\r\n"
+		"Swap strategy: %i\r\n"
+		"Sync strategy: %i\r\n"
+		"Tearing supported: %i\r\n",
+		windowsVersion.major, windowsVersion.minor, windowsVersion.build,
+		adapterName,
+		(uint32_t)_featureLevel,
+		_desktopSize.width, _desktopSize.height, _desktopOrigin.x, _desktopOrigin.y,
+		GetWindowMode(),
+		_windowSize.width, _windowSize.height,
+		_gameSize.width, _gameSize.height,
+		_renderRect.size.width, _renderRect.size.height, _renderRect.offset.x, _renderRect.offset.y,
+		(int32_t)_swapStrategy,
+		(int32_t)_syncStrategy,
+		_dxgiAllowTearingFlagSupported ? 1 : 0);
+
+	return text;
+}
+
 void RenderContext::RequestScreenshot()
 {
 	_screenshotRequested = true;

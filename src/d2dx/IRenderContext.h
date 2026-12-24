@@ -22,6 +22,8 @@
 #include "Types.h"
 #include "Options.h"
 
+#include <string>
+
 namespace d2dx
 {
 	class Vertex;
@@ -88,6 +90,9 @@ namespace d2dx
 
 		/* Saves the next frame (without the menu) as a PNG file. */
 		virtual void RequestScreenshot() = 0;
+
+		/* Human readable description of the graphics setup, for bug reports. */
+		virtual std::string GetDiagnosticText() const = 0;
 
 		virtual float GetFrameTime() const = 0;
 

@@ -21,14 +21,14 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
     <ConfigurationType>DynamicLibrary</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
-    <PlatformToolset>v142</PlatformToolset>
+    <PlatformToolset>v143</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
     <EnableASAN>true</EnableASAN>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
     <ConfigurationType>DynamicLibrary</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
-    <PlatformToolset>v142</PlatformToolset>
+    <PlatformToolset>v143</PlatformToolset>
     <WholeProgramOptimization>true</WholeProgramOptimization>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
@@ -45,6 +45,9 @@
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <D2DXVersion Condition="'$(D2DXVersion)'==''">dev</D2DXVersion>
+  </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <LinkIncremental>false</LinkIncremental>
     <TargetName>glide3x</TargetName>
@@ -60,7 +63,7 @@
       <ConformanceMode>true</ConformanceMode>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
-      <AdditionalIncludeDirectories>.;../../thirdparty/glide3/;../../thirdparty/imgui/</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>.;../../thirdparty/glide3/;../../thirdparty/imgui/;$(IntDir)</AdditionalIncludeDirectories>
       <BufferSecurityCheck>true</BufferSecurityCheck>
       <ControlFlowGuard>Guard</ControlFlowGuard>
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
@@ -94,7 +97,7 @@
       <ConformanceMode>true</ConformanceMode>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
-      <AdditionalIncludeDirectories>.;../../thirdparty/glide3/;../../thirdparty/imgui/</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>.;../../thirdparty/glide3/;../../thirdparty/imgui/;$(IntDir)</AdditionalIncludeDirectories>
       <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
       <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
       <Optimization>MaxSpeed</Optimization>
@@ -171,6 +174,7 @@
     <ClInclude Include="TextureCachePolicyBitPmru.h" />
     <ClInclude Include="TextureHasher.h" />
     <ClInclude Include="Types.h" />
+    <ClInclude Include="Version.h" />
     <ClInclude Include="UnitMotionPredictor.h" />
     <ClInclude Include="Vertex.h" />
     <ClInclude Include="pch.h" />
@@ -444,7 +448,9 @@
     <None Include="Constants.hlsli" />
   </ItemGroup>
   <ItemGroup>
-    <ResourceCompile Include="d2dx.rc" />
+    <ResourceCompile Include="d2dx.rc">
+      <AdditionalIncludeDirectories>$(IntDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
   </ItemGroup>
   <ItemGroup>
     <Text Include="DisplayBilinearScalePS_dxbc.txt" />
@@ -462,4 +468,8 @@
   <ImportGroup Label="ExtensionTargets">
     <Import Project="$(VCTargetsPath)\BuildCustomizations\masm.targets" />
   </ImportGroup>
+  <Target Name="WriteVersionHeader" BeforeTargets="ClCompile;ResourceCompile">
+    <MakeDir Directories="$(IntDir)" />
+    <WriteLinesToFile File="$(IntDir)VersionGenerated.h" Lines="#define D2DX_VERSION_STR &quot;$(D2DXVersion)&quot;" Overwrite="true" WriteOnlyWhenDifferent="true" />
+  </Target>
 </Project>

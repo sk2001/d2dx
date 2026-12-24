@@ -19,16 +19,16 @@ jobs:
         uses: microsoft/setup-msbuild@v2
 
       - name: Build
-        run: msbuild src/d2dx/d2dx.vcxproj /m /nologo /p:Configuration=Release /p:Platform=Win32 /p:PlatformToolset=v143 /p:PostBuildEventUseInBuild=false
+        run: msbuild src/d2dx/d2dx.vcxproj /m /nologo /p:Configuration=Release /p:Platform=Win32 /p:PostBuildEventUseInBuild=false /p:D2DXVersion=dev-${{ github.sha }}
 
-      - name: Build option tests
-        run: msbuild src/d2dxtests/d2dxtests.vcxproj /m /nologo /p:Configuration=Release /p:Platform=Win32 /p:PlatformToolset=v143
+      - name: Build tests
+        run: msbuild src/d2dxtests/d2dxtests.vcxproj /m /nologo /p:Configuration=Release /p:Platform=Win32
 
-      - name: Run option tests
+      - name: Run tests
         shell: pwsh
         run: |
           $vstest = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -find "**\vstest.console.exe" | Select-Object -First 1
-          & $vstest src\d2dxtests\Release\d2dxtests.dll /Platform:x86 /TestCaseFilter:"FullyQualifiedName~TestOptions"
+          & $vstest src\d2dxtests\Release\d2dxtests.dll /Platform:x86
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Upload glide3x.dll

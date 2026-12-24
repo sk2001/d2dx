@@ -18,6 +18,7 @@
 #include "Overlay.h"
 #include "ID2DXContext.h"
 #include "IRenderContext.h"
+#include "Version.h"
 
 #include <algorithm>
 #include <cctype>
@@ -62,6 +63,8 @@ Overlay::Overlay(
 
 	ImGui_ImplWin32_Init(hWnd);
 	ImGui_ImplDX11_Init(device, deviceContext);
+
+	_savedText = BuildCfgText();
 }
 
 Overlay::~Overlay() noexcept
@@ -74,6 +77,52 @@ Overlay::~Overlay() noexcept
 bool Overlay::IsVisible() const
 {
 	return _visible;
+}
+
+_Use_decl_annotations_
+bool Overlay::MatchesHotkey(
+	HotkeyAction action,
+	WPARAM wParam) const
+{
+	const Hotkey hotkey = _d2dxContext->GetOptions().GetHotkey(action);
+
+	return
+		(int32_t)wParam == hotkey.vk &&
+		((GetKeyState(VK_CONTROL) & 0x8000) != 0) == hotkey.ctrl &&
+		((GetKeyState(VK_MENU) & 0x8000) != 0) == hotkey.alt &&
+		((GetKeyState(VK_SHIFT) & 0x8000) != 0) == hotkey.shift;
+}
+
+void Overlay::ToggleMouseLock()
+{
+	Options& options = _d2dxContext->GetMutableOptions();
+	options.SetFlag(OptionsFlag::NoClipCursor, !options.GetFlag(OptionsFlag::NoClipCursor));
+	_renderContext->RefreshCursorClip();
+
+	ShowToast(options.GetFlag(OptionsFlag::NoClipCursor) ? "Souris libérée" : "Souris verrouillée dans la fenêtre");
+}
+
+void Overlay::ResetToDefaults()
+{
+	Options& options = _d2dxContext->GetMutableOptions();
+	options = Options();
+
+	_mode = 2; /* the default is fullscreen */
+	SyncUiStateFromOptions();
+
+	_renderContext->RefreshCursorClip();
+	_renderContext->RequestWindowUpdate(_mode);
+}
+
+bool Overlay::ExportDiagnostic()
+{
+	std::string text = std::string("D2DX ") + D2DX_VERSION_STR + "\r\n";
+	text += "Game version: " + std::to_string((int32_t)_d2dxContext->GetGameVersion()) + "\r\n";
+	text += _renderContext->GetDiagnosticText();
+	text += "\r\n[cfg]\r\n";
+	text += BuildCfgText();
+
+	return WriteTextFile("d2dx-diagnostic.txt", text);
 }
 
 void Overlay::Toggle()
@@ -101,6 +150,11 @@ void Overlay::SyncUiStateFromOptions()
 	_autoGameSize = gameSize.width <= 0 || gameSize.height <= 0;
 	_gameSize[0] = _autoGameSize ? 960 : gameSize.width;
 	_gameSize[1] = _autoGameSize ? 540 : gameSize.height;
+
+	for (int32_t i = 0; i < (int32_t)HotkeyAction::Count; ++i)
+	{
+		strcpy_s(_hotkeyText[i], options.GetHotkeyText((HotkeyAction)i).c_str());
+	}
 }
 
 _Use_decl_annotations_
@@ -133,27 +187,39 @@ bool Overlay::HandleMessage(
 	*result = 0;
 
 	if ((uMsg == WM_KEYDOWN || uMsg == WM_SYSKEYDOWN) &&
-		wParam == VK_F12 &&
-		(GetKeyState(VK_CONTROL) & 0x8000))
+		!(_visible && ImGui::GetIO().WantTextInput))
 	{
-		if (!(lParam & (1 << 30)))
+		const bool repeat = (lParam & (1 << 30)) != 0;
+
+		if (MatchesHotkey(HotkeyAction::Screenshot, wParam))
 		{
-			_renderContext->RequestScreenshot();
+			if (!repeat)
+			{
+				_renderContext->RequestScreenshot();
+			}
+
+			return true;
 		}
 
-		return true;
-	}
-
-	if ((uMsg == WM_KEYDOWN || uMsg == WM_SYSKEYDOWN) &&
-		wParam == VK_F1 &&
-		(GetKeyState(VK_CONTROL) & 0x8000))
-	{
-		if (!(lParam & (1 << 30))) /* ignore auto-repeat */
+		if (MatchesHotkey(HotkeyAction::Menu, wParam))
 		{
-			Toggle();
+			if (!repeat)
+			{
+				Toggle();
+			}
+
+			return true;
 		}
 
-		return true;
+		if (MatchesHotkey(HotkeyAction::MouseLock, wParam))
+		{
+			if (!repeat)
+			{
+				ToggleMouseLock();
+			}
+
+			return true;
+		}
 	}
 
 	if (!_visible)
@@ -257,12 +323,21 @@ void Overlay::NotifyScreenshot(
 {
 	if (path)
 	{
-		sprintf_s(_toast, "Capture enregistrée : %s", path);
+		char text[320];
+		sprintf_s(text, "Capture enregistrée : %s", path);
+		ShowToast(text);
 	}
 	else
 	{
-		strcpy_s(_toast, "Échec de la capture d'écran.");
+		ShowToast("Échec de la capture d'écran.");
 	}
+}
+
+_Use_decl_annotations_
+void Overlay::ShowToast(
+	const char* text)
+{
+	strcpy_s(_toast, text);
 
 	LARGE_INTEGER now, frequency;
 	QueryPerformanceCounter(&now);
@@ -322,7 +397,7 @@ void Overlay::DrawUi()
 	ImGui::SetNextWindowSize(ImVec2(520.0f * uiScale, 0.0f), ImGuiCond_FirstUseEver);
 
 	bool open = true;
-	if (!ImGui::Begin("D2DX - Réglages (Ctrl+F1 pour fermer)", &open))
+	if (!ImGui::Begin("D2DX - Réglages###d2dxmenu", &open))
 	{
 		ImGui::End();
 		if (!open)
@@ -331,6 +406,8 @@ void Overlay::DrawUi()
 		}
 		return;
 	}
+
+	ImGui::TextDisabled("Fermer : %s ou Échap", options.GetHotkeyText(HotkeyAction::Menu).c_str());
 
 	bool windowChanged = false;
 	bool windowModeChanged = false;
@@ -465,6 +542,30 @@ void Overlay::DrawUi()
 		options.GetUserSpecifiedGameSize().width != _initial.GetUserSpecifiedGameSize().width ||
 		options.GetUserSpecifiedGameSize().height != _initial.GetUserSpecifiedGameSize().height;
 
+	if (ImGui::CollapsingHeader("Raccourcis clavier"))
+	{
+		const char* labels[] = { "Ouvrir le menu", "Capture d'écran", "Verrouiller / libérer la souris" };
+
+		for (int32_t i = 0; i < (int32_t)HotkeyAction::Count; ++i)
+		{
+			if (ImGui::InputText(labels[i], _hotkeyText[i], IM_ARRAYSIZE(_hotkeyText[i]), ImGuiInputTextFlags_EnterReturnsTrue))
+			{
+				if (options.SetHotkey((HotkeyAction)i, _hotkeyText[i]))
+				{
+					strcpy_s(_hotkeyText[i], options.GetHotkeyText((HotkeyAction)i).c_str());
+					strcpy_s(_status, "Raccourci modifié.");
+				}
+				else
+				{
+					strcpy_s(_hotkeyText[i], options.GetHotkeyText((HotkeyAction)i).c_str());
+					strcpy_s(_status, "Raccourci invalide (exemple : ctrl+f1).");
+				}
+			}
+		}
+
+		ImGui::TextDisabled("Modificateurs ctrl, alt, shift + une touche (f1-f24, a-z, 0-9, insert, home...). Entrée pour valider.");
+	}
+
 	DrawPresets();
 
 	ImGui::Separator();
@@ -492,10 +593,32 @@ void Overlay::DrawUi()
 
 	ImGui::SameLine();
 
+	if (ImGui::Button("Valeurs par défaut"))
+	{
+		ResetToDefaults();
+		strcpy_s(_status, "Valeurs par défaut rétablies (non sauvegardées).");
+	}
+
+	ImGui::SameLine();
+
+	if (ImGui::Button("Diagnostic"))
+	{
+		strcpy_s(_status, ExportDiagnostic() ? "Diagnostic écrit dans d2dx-diagnostic.txt." : "Échec de l'écriture du diagnostic.");
+	}
+
+	ImGui::SameLine();
+
 	if (ImGui::Button("Fermer"))
 	{
 		open = false;
 	}
+
+	if (BuildCfgText() != _savedText)
+	{
+		ImGui::TextColored(ImVec4(1.0f, 0.8f, 0.2f, 1.0f), "Modifications non sauvegardées");
+	}
+
+	ImGui::TextDisabled("D2DX %s", D2DX_VERSION_STR);
 
 	if (_status[0])
 	{
@@ -529,7 +652,7 @@ std::string Overlay::BuildCfgText() const
 	const Offset position = options.GetWindowPosition();
 	const Size gameSize = options.GetUserSpecifiedGameSize();
 
-	char text[3072];
+	char text[3584];
 	sprintf_s(text,
 		"#\r\n"
 		"# D2DX configuration, saved from the in-game settings menu (Ctrl+F1).\r\n"
@@ -552,6 +675,11 @@ std::string Overlay::BuildCfgText() const
 		"fpslimit=%d\r\n"
 		"brightness=%d\r\n"
 		"contrast=%d\r\n"
+		"\r\n"
+		"[keys]\r\n"
+		"menu=\"%s\"\r\n"
+		"screenshot=\"%s\"\r\n"
+		"mouselock=\"%s\"\r\n"
 		"\r\n"
 		"[overlay]\r\n"
 		"showfps=%s\r\n"
@@ -581,6 +709,9 @@ std::string Overlay::BuildCfgText() const
 		options.GetFpsLimit(),
 		options.GetBrightness(),
 		options.GetContrast(),
+		options.GetHotkeyText(HotkeyAction::Menu).c_str(),
+		options.GetHotkeyText(HotkeyAction::Screenshot).c_str(),
+		options.GetHotkeyText(HotkeyAction::MouseLock).c_str(),
 		Bool(options.GetFlag(OptionsFlag::ShowFps)),
 		Bool(options.GetFlag(OptionsFlag::NoClipCursor)),
 		Bool(options.GetFlag(OptionsFlag::NoFpsFix)),
@@ -615,7 +746,15 @@ bool Overlay::WriteTextFile(
 bool Overlay::SaveCfg()
 {
 	CopyFileA("d2dx.cfg", "d2dx.cfg.bak", FALSE);
-	return WriteTextFile("d2dx.cfg", BuildCfgText());
+
+	const std::string text = BuildCfgText();
+	if (!WriteTextFile("d2dx.cfg", text))
+	{
+		return false;
+	}
+
+	_savedText = text;
+	return true;
 }
 
 static const char* PresetDirectory = "d2dx-presets";

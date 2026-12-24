@@ -144,6 +144,56 @@ namespace d2dxtests
 			Assert::AreEqual(2, options.GetWindowScale());
 		}
 
+		TEST_METHOD(TestDefaultHotkeys)
+		{
+			Options options;
+			Assert::AreEqual(std::string("ctrl+f1"), options.GetHotkeyText(HotkeyAction::Menu));
+			Assert::AreEqual(std::string("ctrl+f12"), options.GetHotkeyText(HotkeyAction::Screenshot));
+			Assert::AreEqual(std::string("ctrl+f2"), options.GetHotkeyText(HotkeyAction::MouseLock));
+			Assert::IsTrue(options.GetHotkey(HotkeyAction::Menu).ctrl);
+			Assert::AreEqual((int32_t)VK_F1, options.GetHotkey(HotkeyAction::Menu).vk);
+		}
+
+		TEST_METHOD(TestSetHotkey)
+		{
+			Options options;
+
+			Assert::IsTrue(options.SetHotkey(HotkeyAction::Menu, "Ctrl + Alt + Shift + F10"));
+			Assert::AreEqual(std::string("ctrl+alt+shift+f10"), options.GetHotkeyText(HotkeyAction::Menu));
+
+			Assert::IsTrue(options.SetHotkey(HotkeyAction::Screenshot, "p"));
+			Assert::AreEqual((int32_t)'P', options.GetHotkey(HotkeyAction::Screenshot).vk);
+			Assert::IsFalse(options.GetHotkey(HotkeyAction::Screenshot).ctrl);
+
+			Assert::IsTrue(options.SetHotkey(HotkeyAction::MouseLock, "alt+insert"));
+			Assert::AreEqual(std::string("alt+insert"), options.GetHotkeyText(HotkeyAction::MouseLock));
+		}
+
+		TEST_METHOD(TestSetHotkeyRejectsInvalidText)
+		{
+			Options options;
+
+			Assert::IsFalse(options.SetHotkey(HotkeyAction::Menu, ""));
+			Assert::IsFalse(options.SetHotkey(HotkeyAction::Menu, "ctrl"));
+			Assert::IsFalse(options.SetHotkey(HotkeyAction::Menu, "ctrl+f1+f2"));
+			Assert::IsFalse(options.SetHotkey(HotkeyAction::Menu, "ctrl+f25"));
+			Assert::IsFalse(options.SetHotkey(HotkeyAction::Menu, "ctrl++f1"));
+			Assert::IsFalse(options.SetHotkey(HotkeyAction::Menu, "banana"));
+
+			// A rejected text leaves the previous hotkey untouched.
+			Assert::AreEqual(std::string("ctrl+f1"), options.GetHotkeyText(HotkeyAction::Menu));
+		}
+
+		TEST_METHOD(TestApplyCfgKeys)
+		{
+			Options options;
+			options.ApplyCfg("[keys]\nmenu=\"alt+f9\"\nscreenshot=\"nonsense\"\nmouselock=\"shift+m\"\n");
+
+			Assert::AreEqual(std::string("alt+f9"), options.GetHotkeyText(HotkeyAction::Menu));
+			Assert::AreEqual(std::string("ctrl+f12"), options.GetHotkeyText(HotkeyAction::Screenshot));
+			Assert::AreEqual(std::string("shift+m"), options.GetHotkeyText(HotkeyAction::MouseLock));
+		}
+
 		TEST_METHOD(TestApplyCommandLine)
 		{
 			Options options;

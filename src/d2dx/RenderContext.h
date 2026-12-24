@@ -118,6 +118,8 @@ namespace d2dx
 
 		virtual void RequestScreenshot() override;
 
+		virtual std::string GetDiagnosticText() const override;
+
 		void ApplyPendingWindowUpdate();
 
 		void OnWindowMoved();

@@ -25,6 +25,137 @@
 
 using namespace d2dx;
 
+namespace
+{
+	struct NamedKey
+	{
+		const char* name;
+		int32_t vk;
+	};
+
+	const NamedKey namedKeys[] =
+	{
+		{ "insert", VK_INSERT }, { "delete", VK_DELETE }, { "home", VK_HOME }, { "end", VK_END },
+		{ "pageup", VK_PRIOR }, { "pagedown", VK_NEXT }, { "pause", VK_PAUSE }, { "scrolllock", VK_SCROLL },
+		{ "printscreen", VK_SNAPSHOT }, { "tab", VK_TAB }, { "space", VK_SPACE }, { "backspace", VK_BACK },
+		{ "up", VK_UP }, { "down", VK_DOWN }, { "left", VK_LEFT }, { "right", VK_RIGHT },
+	};
+
+	bool ParseHotkey(const char* text, Hotkey* hotkey)
+	{
+		Hotkey result;
+		bool hasKey = false;
+
+		std::string token;
+		const std::string full = std::string(text) + "+";
+
+		for (char c : full)
+		{
+			if (c != '+')
+			{
+				if (c != ' ')
+				{
+					token += (char)tolower((unsigned char)c);
+				}
+				continue;
+			}
+
+			if (token.empty())
+			{
+				return false;
+			}
+
+			if (token == "ctrl" || token == "control")
+			{
+				result.ctrl = true;
+			}
+			else if (token == "alt")
+			{
+				result.alt = true;
+			}
+			else if (token == "shift")
+			{
+				result.shift = true;
+			}
+			else if (hasKey)
+			{
+				return false; /* only one non-modifier key */
+			}
+			else
+			{
+				int32_t vk = 0;
+
+				if (token.size() >= 2 && token[0] == 'f' && isdigit((unsigned char)token[1]))
+				{
+					const int32_t n = atoi(token.c_str() + 1);
+					if (n >= 1 && n <= 24)
+					{
+						vk = VK_F1 + n - 1;
+					}
+				}
+				else if (token.size() == 1 && (isalpha((unsigned char)token[0]) || isdigit((unsigned char)token[0])))
+				{
+					vk = toupper((unsigned char)token[0]);
+				}
+				else
+				{
+					for (const NamedKey& key : namedKeys)
+					{
+						if (token == key.name)
+						{
+							vk = key.vk;
+						}
+					}
+				}
+
+				if (vk == 0)
+				{
+					return false;
+				}
+
+				result.vk = vk;
+				hasKey = true;
+			}
+
+			token.clear();
+		}
+
+		if (!hasKey)
+		{
+			return false;
+		}
+
+		*hotkey = result;
+		return true;
+	}
+
+	std::string FormatHotkey(const Hotkey& hotkey)
+	{
+		std::string text;
+
+		if (hotkey.ctrl) text += "ctrl+";
+		if (hotkey.alt) text += "alt+";
+		if (hotkey.shift) text += "shift+";
+
+		if (hotkey.vk >= VK_F1 && hotkey.vk <= VK_F24)
+		{
+			text += "f" + std::to_string(hotkey.vk - VK_F1 + 1);
+			return text;
+		}
+
+		for (const NamedKey& key : namedKeys)
+		{
+			if (key.vk == hotkey.vk)
+			{
+				return text + key.name;
+			}
+		}
+
+		text += (char)tolower(hotkey.vk);
+		return text;
+	}
+}
+
 Options::Options()
 {
 }
@@ -189,6 +320,22 @@ void Options::ApplyCfg(
 		}
 	}
 
+	auto keys = toml_table_in(root, "keys");
+
+	if (keys)
+	{
+		const char* names[] = { "menu", "screenshot", "mouselock" };
+		for (int32_t i = 0; i < (int32_t)HotkeyAction::Count; ++i)
+		{
+			auto value = toml_string_in(keys, names[i]);
+			if (value.ok)
+			{
+				SetHotkey((HotkeyAction)i, value.u.s);
+				free(value.u.s);
+			}
+		}
+	}
+
 	auto overlay = toml_table_in(root, "overlay");
 
 	if (overlay)
@@ -288,6 +435,32 @@ void Options::SetUserSpecifiedGameSize(
 	_In_ Size size)
 {
 	_userSpecifiedGameSize = { max(-1, size.width), max(-1, size.height) };
+}
+
+Hotkey Options::GetHotkey(
+	_In_ HotkeyAction action) const
+{
+	return _hotkeys[(int32_t)action];
+}
+
+bool Options::SetHotkey(
+	_In_ HotkeyAction action,
+	_In_z_ const char* text)
+{
+	Hotkey hotkey;
+	if (!ParseHotkey(text, &hotkey))
+	{
+		return false;
+	}
+
+	_hotkeys[(int32_t)action] = hotkey;
+	return true;
+}
+
+std::string Options::GetHotkeyText(
+	_In_ HotkeyAction action) const
+{
+	return FormatHotkey(_hotkeys[(int32_t)action]);
 }
 
 int32_t Options::GetFpsLimit() const

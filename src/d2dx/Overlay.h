@@ -66,6 +66,14 @@ namespace d2dx
 
 	private:
 		void Toggle();
+		bool MatchesHotkey(
+			_In_ HotkeyAction action,
+			_In_ WPARAM wParam) const;
+		void ToggleMouseLock();
+		void ResetToDefaults();
+		bool ExportDiagnostic();
+		void ShowToast(
+			_In_z_ const char* text);
 		void SyncUiStateFromOptions();
 		void DrawFps();
 		void DrawToast(
@@ -95,6 +103,8 @@ namespace d2dx
 		bool _autoGameSize = true;
 		int32_t _gameSize[2] = { 960, 540 };
 		char _status[160] = { 0 };
+		std::string _savedText;
+		char _hotkeyText[3][48] = { { 0 }, { 0 }, { 0 } };
 
 		std::vector<std::string> _presets;
 		int32_t _selectedPreset = -1;
