@@ -694,6 +694,13 @@ static LRESULT CALLBACK d2dxSubclassWndProc(
 		else
 		{
 			renderContext->UnclipCursor();
+
+			/* In windowed mode, don't let the game see the deactivation: it would otherwise
+			   minimize the window when the user clicks outside of it. */
+			if (renderContext->GetScreenMode() == ScreenMode::Windowed)
+			{
+				return 0;
+			}
 		}
 	}
 	else if (uMsg == WM_SYSKEYDOWN || uMsg == WM_KEYDOWN)
@@ -725,10 +732,8 @@ static LRESULT CALLBACK d2dxSubclassWndProc(
 		Rect renderRect;
 		Size desktopSize;
 		renderContext->GetCurrentMetrics(&gameSize, &renderRect, &desktopSize);
-		const bool isFullscreen = renderContext->GetScreenMode() == ScreenMode::FullscreenDefault;
 		const float scale = (float)renderRect.size.height / gameSize.height;
-		const uint32_t scaledWidth = (uint32_t)(scale * gameSize.width);
-		const float mouseOffsetX = isFullscreen ? (float)(desktopSize.width / 2 - scaledWidth / 2) : 0.0f;
+		const float mouseOffsetX = (float)renderRect.offset.x;
 
 		mousePos.x = (int32_t)(max(0, mousePos.x - mouseOffsetX) / scale);
 		mousePos.y = (int32_t)(mousePos.y / scale);
@@ -859,7 +864,28 @@ void RenderContext::SetSizes(
 	const Offset preferredPosition = _d2dxContext->GetOptions().GetWindowPosition();
 	bool usePreferredPosition = preferredPosition.x >= 0 && preferredPosition.y >= 0;
 
-	if (_screenMode == ScreenMode::Windowed)
+	if (_screenMode == ScreenMode::Windowed && _d2dxContext->GetOptions().GetFlag(OptionsFlag::Borderless))
+	{
+		/* Borderless window covering the work area of the monitor (the taskbar stays visible). */
+		RECT workArea = { 0, 0, _desktopSize.width, _desktopSize.height };
+		MONITORINFO monitorInfo = { sizeof(MONITORINFO) };
+
+		if (GetMonitorInfo(MonitorFromWindow(_hWnd, MONITOR_DEFAULTTOPRIMARY), &monitorInfo))
+		{
+			workArea = monitorInfo.rcWork;
+		}
+
+		_windowSize = { workArea.right - workArea.left, workArea.bottom - workArea.top };
+
+		_renderRect = Metrics::GetRenderRect(
+			_gameSize,
+			_windowSize,
+			!_d2dxContext->GetOptions().GetFlag(OptionsFlag::NoWide));
+
+		SetWindowLongPtr(_hWnd, GWL_STYLE, WS_VISIBLE | WS_POPUP);
+		SetWindowPos_Real(_hWnd, HWND_TOP, workArea.left, workArea.top, _windowSize.width, _windowSize.height, SWP_SHOWWINDOW | SWP_NOSENDCHANGING | SWP_FRAMECHANGED);
+	}
+	else if (_screenMode == ScreenMode::Windowed)
 	{
 		Size maxWindowSize{ _desktopSize.width, _desktopClientMaxHeight };
 

@@ -38,6 +38,8 @@ namespace d2dx
 		DbgDumpTextures,
 
 		Frameless,
+		Windowed,
+		Borderless,
 
 		Count
 	};

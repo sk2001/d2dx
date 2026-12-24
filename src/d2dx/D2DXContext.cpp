@@ -203,7 +203,7 @@ void D2DXContext::OnSstWinOpen(
 
 	if (!_renderContext)
 	{
-		auto initialScreenMode = strstr(GetCommandLineA(), "-w") ?
+		auto initialScreenMode = (strstr(GetCommandLineA(), "-w") || _options.GetFlag(OptionsFlag::Windowed)) ?
 			ScreenMode::Windowed :
 			ScreenMode::FullscreenDefault;
 
@@ -1152,10 +1152,8 @@ Offset D2DXContext::OnSetCursorPos(
 		Size desktopSize;
 		_renderContext->GetCurrentMetrics(&gameSize, &renderRect, &desktopSize);
 
-		const bool isFullscreen = _renderContext->GetScreenMode() == ScreenMode::FullscreenDefault;
 		const float scale = (float)renderRect.size.height / gameSize.height;
-		const uint32_t scaledWidth = (uint32_t)(scale * gameSize.width);
-		const float mouseOffsetX = isFullscreen ? (float)(desktopSize.width / 2 - scaledWidth / 2) : 0.0f;
+		const float mouseOffsetX = (float)renderRect.offset.x;
 
 		pos.x = (int32_t)(pos.x * scale + mouseOffsetX);
 		pos.y = (int32_t)(pos.y * scale);
@@ -1181,10 +1179,8 @@ Offset D2DXContext::OnMouseMoveMessage(
 	Size desktopSize;
 	_renderContext->GetCurrentMetrics(&gameSize, &renderRect, &desktopSize);
 
-	const bool isFullscreen = _renderContext->GetScreenMode() == ScreenMode::FullscreenDefault;
 	const float scale = (float)renderRect.size.height / gameSize.height;
-	const uint32_t scaledWidth = (uint32_t)(scale * gameSize.width);
-	const float mouseOffsetX = isFullscreen ? (float)(desktopSize.width / 2 - scaledWidth / 2) : 0.0f;
+	const float mouseOffsetX = (float)renderRect.offset.x;
 
 	pos.x = (int32_t)(pos.x * scale + mouseOffsetX);
 	pos.y = (int32_t)(pos.y * scale);

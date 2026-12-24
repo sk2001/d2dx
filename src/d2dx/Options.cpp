@@ -133,6 +133,18 @@ void Options::ApplyCfg(
 		{
 			SetFlag(OptionsFlag::Frameless, frameless.u.b);
 		}
+
+		auto windowed = toml_bool_in(window, "windowed");
+		if (windowed.ok)
+		{
+			SetFlag(OptionsFlag::Windowed, windowed.u.b);
+		}
+
+		auto borderless = toml_bool_in(window, "borderless");
+		if (borderless.ok)
+		{
+			SetFlag(OptionsFlag::Borderless, borderless.u.b);
+		}
 	}
 
 	auto debug = toml_table_in(root, "debug");
@@ -163,6 +175,8 @@ void Options::ApplyCommandLine(
 	if (strstr(cmdLine, "-dxnocompatmodefix")) SetFlag(OptionsFlag::NoCompatModeFix, true);
 	if (strstr(cmdLine, "-dxnotitlechange")) SetFlag(OptionsFlag::NoTitleChange, true);
 	if (strstr(cmdLine, "-dxnomop")) SetFlag(OptionsFlag::NoMotionPrediction, true);
+	if (strstr(cmdLine, "-dxwindowed")) SetFlag(OptionsFlag::Windowed, true);
+	if (strstr(cmdLine, "-dxborderless")) SetFlag(OptionsFlag::Borderless, true);
 
 	if (strstr(cmdLine, "-dxscale3")) SetWindowScale(3);
 	else if (strstr(cmdLine, "-dxscale2")) SetWindowScale(2);
