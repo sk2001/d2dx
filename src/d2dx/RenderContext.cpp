@@ -102,12 +102,17 @@ RenderContext::RenderContext(
 
 	_swapChainCreateFlags = 0;
 
+	/* The tearing flag is always set when supported, so that VSync can be toggled at runtime. */
+	if (_dxgiAllowTearingFlagSupported)
+	{
+		_swapChainCreateFlags |= DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING;
+	}
+
 	if (_d2dxContext->GetOptions().GetFlag(OptionsFlag::NoVSync))
 	{
 		if (_dxgiAllowTearingFlagSupported)
 		{
 			_syncStrategy = RenderContextSyncStrategy::AllowTearing;
-			_swapChainCreateFlags |= DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING;
 			D2DX_LOG("Using 'AllowTearing' sync strategy.")
 		}
 		else
@@ -463,7 +468,23 @@ void RenderContext::Present()
 		_overlay->Render();
 	}
 
-	switch (_syncStrategy)
+	RenderContextSyncStrategy syncStrategy = _syncStrategy;
+
+	if (syncStrategy != RenderContextSyncStrategy::FrameLatencyWaitableObject)
+	{
+		if (_d2dxContext->GetOptions().GetFlag(OptionsFlag::NoVSync))
+		{
+			syncStrategy = (_dxgiAllowTearingFlagSupported && _swapStrategy == RenderContextSwapStrategy::FlipDiscard) ?
+				RenderContextSyncStrategy::AllowTearing :
+				RenderContextSyncStrategy::Interval0;
+		}
+		else
+		{
+			syncStrategy = RenderContextSyncStrategy::Interval1;
+		}
+	}
+
+	switch (syncStrategy)
 	{
 	case RenderContextSyncStrategy::AllowTearing:
 		D2DX_CHECK_HR(_swapChain1->Present(0, DXGI_PRESENT_ALLOW_TEARING));
@@ -703,7 +724,11 @@ static LRESULT CALLBACK d2dxSubclassWndProc(
 		return overlayResult;
 	}
 
-	if (uMsg == WM_APP + 0x2D2D)
+	if (uMsg == WM_EXITSIZEMOVE)
+	{
+		renderContext->OnWindowMoved();
+	}
+	else if (uMsg == WM_APP + 0x2D2D)
 	{
 		renderContext->ApplyPendingWindowUpdate();
 		return 0;
@@ -888,6 +913,25 @@ void RenderContext::SetSizes(
 	const Offset preferredPosition = _d2dxContext->GetOptions().GetWindowPosition();
 	bool usePreferredPosition = preferredPosition.x >= 0 && preferredPosition.y >= 0;
 
+	if (usePreferredPosition)
+	{
+		/* Ignore a saved position that would put the window out of reach (e.g. a monitor that is gone). */
+		const int32_t virtualLeft = GetSystemMetrics(SM_XVIRTUALSCREEN);
+		const int32_t virtualTop = GetSystemMetrics(SM_YVIRTUALSCREEN);
+		const int32_t virtualRight = virtualLeft + GetSystemMetrics(SM_CXVIRTUALSCREEN);
+		const int32_t virtualBottom = virtualTop + GetSystemMetrics(SM_CYVIRTUALSCREEN);
+
+		if (preferredPosition.x > virtualRight - 100 || preferredPosition.y > virtualBottom - 100 ||
+			preferredPosition.x < virtualLeft - 4000 || preferredPosition.y < virtualTop - 4000)
+		{
+			usePreferredPosition = false;
+		}
+	}
+
+	const bool wantTopmost = _screenMode == ScreenMode::Windowed && _d2dxContext->GetOptions().GetFlag(OptionsFlag::AlwaysOnTop);
+	const bool isTopmost = (GetWindowLongPtr(_hWnd, GWL_EXSTYLE) & WS_EX_TOPMOST) != 0;
+	const HWND zOrder = wantTopmost ? HWND_TOPMOST : (isTopmost ? HWND_NOTOPMOST : HWND_TOP);
+
 	if (_screenMode == ScreenMode::Windowed && _borderless)
 	{
 		/* Borderless window covering the work area of the monitor (the taskbar stays visible).
@@ -912,7 +956,7 @@ void RenderContext::SetSizes(
 			!_d2dxContext->GetOptions().GetFlag(OptionsFlag::NoWide));
 
 		SetWindowLongPtr(_hWnd, GWL_STYLE, WS_VISIBLE | WS_POPUP);
-		SetWindowPos_Real(_hWnd, HWND_TOP, workArea.left, workArea.top, borderlessSize.width, borderlessSize.height, SWP_SHOWWINDOW | SWP_NOSENDCHANGING | SWP_FRAMECHANGED);
+		SetWindowPos_Real(_hWnd, zOrder, workArea.left, workArea.top, borderlessSize.width, borderlessSize.height, SWP_SHOWWINDOW | SWP_NOSENDCHANGING | SWP_FRAMECHANGED);
 	}
 	else if (_screenMode == ScreenMode::Windowed)
 	{
@@ -961,7 +1005,7 @@ void RenderContext::SetSizes(
 		const int32_t newWindowY = max(_desktopOrigin.y, usePreferredPosition ? preferredPosition.y : (newWindowCenterY - newWindowHeight / 2));
 
 		SetWindowLongPtr(_hWnd, GWL_STYLE, windowStyle);
-		SetWindowPos_Real(_hWnd, HWND_TOP, newWindowX, newWindowY, newWindowWidth, newWindowHeight, SWP_SHOWWINDOW | SWP_NOSENDCHANGING | SWP_FRAMECHANGED);
+		SetWindowPos_Real(_hWnd, zOrder, newWindowX, newWindowY, newWindowWidth, newWindowHeight, SWP_SHOWWINDOW | SWP_NOSENDCHANGING | SWP_FRAMECHANGED);
 
 #ifndef NDEBUG
 		RECT newWindowRect;
@@ -973,7 +1017,7 @@ void RenderContext::SetSizes(
 	else if (_screenMode == ScreenMode::FullscreenDefault)
 	{
 		SetWindowLongPtr(_hWnd, GWL_STYLE, WS_VISIBLE | WS_POPUP);
-		SetWindowPos_Real(_hWnd, HWND_TOP, _desktopOrigin.x, _desktopOrigin.y, _desktopSize.width, _desktopSize.height, SWP_SHOWWINDOW | SWP_NOSENDCHANGING | SWP_FRAMECHANGED);
+		SetWindowPos_Real(_hWnd, zOrder, _desktopOrigin.x, _desktopOrigin.y, _desktopSize.width, _desktopSize.height, SWP_SHOWWINDOW | SWP_NOSENDCHANGING | SWP_FRAMECHANGED);
 	}
 
 	ClipCursor();
@@ -1102,6 +1146,20 @@ void RenderContext::ApplyPendingWindowUpdate()
 	Size baseWindowSize = (_gameSize.width == 640 && _gameSize.height == 480) ? Size{ 640, 480 } : _gameSize;
 
 	SetSizes(_gameSize, baseWindowSize * scale);
+}
+
+void RenderContext::OnWindowMoved()
+{
+	if (!_overlay || GetWindowMode() != 0)
+	{
+		return;
+	}
+
+	RECT rect;
+	if (GetWindowRect(_hWnd, &rect))
+	{
+		_overlay->OnWindowMoved(rect.left, rect.top);
+	}
 }
 
 void RenderContext::RefreshCursorClip()

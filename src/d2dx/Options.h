@@ -41,6 +41,9 @@ namespace d2dx
 		Windowed,
 		Borderless,
 		AllowOversize,
+		ShowFps,
+		RememberPosition,
+		AlwaysOnTop,
 
 		Count
 	};

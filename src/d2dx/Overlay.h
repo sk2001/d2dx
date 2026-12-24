@@ -19,6 +19,9 @@
 #include "Types.h"
 #include "Options.h"
 
+#include <string>
+#include <vector>
+
 struct ID3D11Device;
 struct ID3D11DeviceContext;
 
@@ -52,10 +55,27 @@ namespace d2dx
 
 		void Render();
 
+		/* Called when the user finished dragging the framed window. */
+		void OnWindowMoved(
+			_In_ int32_t x,
+			_In_ int32_t y);
+
 	private:
 		void Toggle();
+		void SyncUiStateFromOptions();
+		void DrawFps();
 		void DrawUi();
+		void DrawPresets();
+		std::string BuildCfgText() const;
 		bool SaveCfg();
+		bool WriteTextFile(
+			_In_z_ const char* path,
+			_In_ const std::string& text) const;
+		void RefreshPresets();
+		bool SavePreset(
+			_In_ const std::string& name);
+		bool LoadPreset(
+			_In_ const std::string& name);
 
 		bool _visible = false;
 		HWND _hWnd;
@@ -69,5 +89,14 @@ namespace d2dx
 		bool _autoGameSize = true;
 		int32_t _gameSize[2] = { 960, 540 };
 		char _status[160] = { 0 };
+
+		std::vector<std::string> _presets;
+		int32_t _selectedPreset = -1;
+		char _presetName[64] = { 0 };
+
+		int64_t _fpsStartTicks = 0;
+		int32_t _fpsFrames = 0;
+		float _fps = 0.0f;
+		float _frameMs = 0.0f;
 	};
 }

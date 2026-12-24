@@ -146,6 +146,18 @@ void Options::ApplyCfg(
 			_monitor = (int32_t)monitor.u.i;
 		}
 
+		auto alwaysOnTop = toml_bool_in(window, "alwaysontop");
+		if (alwaysOnTop.ok)
+		{
+			SetFlag(OptionsFlag::AlwaysOnTop, alwaysOnTop.u.b);
+		}
+
+		auto rememberPosition = toml_bool_in(window, "rememberposition");
+		if (rememberPosition.ok)
+		{
+			SetFlag(OptionsFlag::RememberPosition, rememberPosition.u.b);
+		}
+
 		auto windowed = toml_bool_in(window, "windowed");
 		if (windowed.ok)
 		{
@@ -156,6 +168,17 @@ void Options::ApplyCfg(
 		if (borderless.ok)
 		{
 			SetFlag(OptionsFlag::Borderless, borderless.u.b);
+		}
+	}
+
+	auto overlay = toml_table_in(root, "overlay");
+
+	if (overlay)
+	{
+		auto showFps = toml_bool_in(overlay, "showfps");
+		if (showFps.ok)
+		{
+			SetFlag(OptionsFlag::ShowFps, showFps.u.b);
 		}
 	}
 

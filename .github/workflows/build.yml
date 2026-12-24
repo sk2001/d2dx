@@ -1,0 +1,31 @@
+name: Build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build glide3x.dll (Release, Win32)
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Build
+        run: msbuild src/d2dx/d2dx.vcxproj /m /nologo /p:Configuration=Release /p:Platform=Win32 /p:PlatformToolset=v143 /p:PostBuildEventUseInBuild=false
+
+      - name: Upload glide3x.dll
+        uses: actions/upload-artifact@v4
+        with:
+          name: glide3x-dll
+          path: |
+            src/d2dx/Release/glide3x.dll
+            d2dx-defaults.cfg
+          if-no-files-found: error

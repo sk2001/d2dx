@@ -118,6 +118,8 @@ namespace d2dx
 
 		void ApplyPendingWindowUpdate();
 
+		void OnWindowMoved();
+
 		bool HandleOverlayMessage(
 			_In_ HWND hWnd,
 			_In_ UINT uMsg,
