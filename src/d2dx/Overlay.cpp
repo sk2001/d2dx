@@ -133,6 +133,18 @@ bool Overlay::HandleMessage(
 	*result = 0;
 
 	if ((uMsg == WM_KEYDOWN || uMsg == WM_SYSKEYDOWN) &&
+		wParam == VK_F12 &&
+		(GetKeyState(VK_CONTROL) & 0x8000))
+	{
+		if (!(lParam & (1 << 30)))
+		{
+			_renderContext->RequestScreenshot();
+		}
+
+		return true;
+	}
+
+	if ((uMsg == WM_KEYDOWN || uMsg == WM_SYSKEYDOWN) &&
 		wParam == VK_F1 &&
 		(GetKeyState(VK_CONTROL) & 0x8000))
 	{
@@ -176,17 +188,19 @@ void Overlay::Render()
 {
 	const bool showFps = _d2dxContext->GetOptions().GetFlag(OptionsFlag::ShowFps);
 
-	if (!_visible && !showFps)
+	LARGE_INTEGER now, frequency;
+	QueryPerformanceCounter(&now);
+	QueryPerformanceFrequency(&frequency);
+
+	const bool showToast = _toastUntilTicks > now.QuadPart;
+
+	if (!_visible && !showFps && !showToast)
 	{
 		_fpsStartTicks = 0;
 		return;
 	}
 
 	/* Frames per second, averaged over about half a second. */
-	LARGE_INTEGER now, frequency;
-	QueryPerformanceCounter(&now);
-	QueryPerformanceFrequency(&frequency);
-
 	if (_fpsStartTicks == 0)
 	{
 		_fpsStartTicks = now.QuadPart;
@@ -223,6 +237,11 @@ void Overlay::Render()
 		DrawFps();
 	}
 
+	if (showToast)
+	{
+		DrawToast(now.QuadPart);
+	}
+
 	if (_visible)
 	{
 		DrawUi();
@@ -230,6 +249,46 @@ void Overlay::Render()
 
 	ImGui::Render();
 	ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
+}
+
+_Use_decl_annotations_
+void Overlay::NotifyScreenshot(
+	const char* path)
+{
+	if (path)
+	{
+		sprintf_s(_toast, "Capture enregistrée : %s", path);
+	}
+	else
+	{
+		strcpy_s(_toast, "Échec de la capture d'écran.");
+	}
+
+	LARGE_INTEGER now, frequency;
+	QueryPerformanceCounter(&now);
+	QueryPerformanceFrequency(&frequency);
+	_toastUntilTicks = now.QuadPart + 3 * frequency.QuadPart;
+}
+
+_Use_decl_annotations_
+void Overlay::DrawToast(
+	int64_t nowTicks)
+{
+	ImGuiIO& io = ImGui::GetIO();
+	const float uiScale = max(1.0f, floorf(io.DisplaySize.y / 540.0f * 2.0f) / 2.0f);
+	ImGui::GetStyle().FontScaleMain = uiScale;
+
+	ImGui::SetNextWindowPos(ImVec2(8.0f * uiScale, io.DisplaySize.y - 8.0f * uiScale), ImGuiCond_Always, ImVec2(0.0f, 1.0f));
+	ImGui::SetNextWindowBgAlpha(0.6f);
+
+	if (ImGui::Begin("##d2dxtoast", nullptr,
+		ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings |
+		ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoInputs))
+	{
+		ImGui::TextUnformatted(_toast);
+	}
+
+	ImGui::End();
 }
 
 void Overlay::DrawFps()
@@ -334,6 +393,30 @@ void Overlay::DrawUi()
 		}
 
 		flag("Taille du jeu au-delà du bureau (expérimental)", OptionsFlag::AllowOversize, false, true, nullptr);
+
+		int32_t fpsLimit = options.GetFpsLimit();
+		if (ImGui::SliderInt("Limite de FPS", &fpsLimit, 0, 360, fpsLimit == 0 ? "Illimité" : "%d"))
+		{
+			options.SetFpsLimit(fpsLimit);
+		}
+
+		int32_t brightness = options.GetBrightness();
+		if (ImGui::SliderInt("Luminosité (%)", &brightness, -50, 50))
+		{
+			options.SetBrightness(brightness);
+		}
+
+		int32_t contrast = options.GetContrast();
+		if (ImGui::SliderInt("Contraste (%)", &contrast, 50, 150))
+		{
+			options.SetContrast(contrast);
+		}
+
+		if (ImGui::SmallButton("Réinitialiser luminosité et contraste"))
+		{
+			options.SetBrightness(0);
+			options.SetContrast(100);
+		}
 
 		const char* filterings[] =
 		{
@@ -446,7 +529,7 @@ std::string Overlay::BuildCfgText() const
 	const Offset position = options.GetWindowPosition();
 	const Size gameSize = options.GetUserSpecifiedGameSize();
 
-	char text[2560];
+	char text[3072];
 	sprintf_s(text,
 		"#\r\n"
 		"# D2DX configuration, saved from the in-game settings menu (Ctrl+F1).\r\n"
@@ -466,6 +549,9 @@ std::string Overlay::BuildCfgText() const
 		"size=[%d,%d]\r\n"
 		"filtering=%d\r\n"
 		"oversize=%s\r\n"
+		"fpslimit=%d\r\n"
+		"brightness=%d\r\n"
+		"contrast=%d\r\n"
 		"\r\n"
 		"[overlay]\r\n"
 		"showfps=%s\r\n"
@@ -492,6 +578,9 @@ std::string Overlay::BuildCfgText() const
 		gameSize.width, gameSize.height,
 		(int32_t)options.GetFiltering(),
 		Bool(options.GetFlag(OptionsFlag::AllowOversize)),
+		options.GetFpsLimit(),
+		options.GetBrightness(),
+		options.GetContrast(),
 		Bool(options.GetFlag(OptionsFlag::ShowFps)),
 		Bool(options.GetFlag(OptionsFlag::NoClipCursor)),
 		Bool(options.GetFlag(OptionsFlag::NoFpsFix)),

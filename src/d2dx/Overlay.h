@@ -55,6 +55,10 @@ namespace d2dx
 
 		void Render();
 
+		/* Shows a short notice after a screenshot. A null path means the capture failed. */
+		void NotifyScreenshot(
+			_In_opt_z_ const char* path);
+
 		/* Called when the user finished dragging the framed window. */
 		void OnWindowMoved(
 			_In_ int32_t x,
@@ -64,6 +68,8 @@ namespace d2dx
 		void Toggle();
 		void SyncUiStateFromOptions();
 		void DrawFps();
+		void DrawToast(
+			_In_ int64_t nowTicks);
 		void DrawUi();
 		void DrawPresets();
 		std::string BuildCfgText() const;
@@ -98,5 +104,8 @@ namespace d2dx
 		int32_t _fpsFrames = 0;
 		float _fps = 0.0f;
 		float _frameMs = 0.0f;
+
+		char _toast[320] = { 0 };
+		int64_t _toastUntilTicks = 0;
 	};
 }

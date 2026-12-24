@@ -21,6 +21,16 @@ jobs:
       - name: Build
         run: msbuild src/d2dx/d2dx.vcxproj /m /nologo /p:Configuration=Release /p:Platform=Win32 /p:PlatformToolset=v143 /p:PostBuildEventUseInBuild=false
 
+      - name: Build option tests
+        run: msbuild src/d2dxtests/d2dxtests.vcxproj /m /nologo /p:Configuration=Release /p:Platform=Win32 /p:PlatformToolset=v143
+
+      - name: Run option tests
+        shell: pwsh
+        run: |
+          $vstest = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -find "**\vstest.console.exe" | Select-Object -First 1
+          & $vstest src\d2dxtests\Release\d2dxtests.dll /Platform:x86 /TestCaseFilter:"FullyQualifiedName~TestOptions"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Upload glide3x.dll
         uses: actions/upload-artifact@v4
         with:

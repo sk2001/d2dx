@@ -86,6 +86,9 @@ namespace d2dx
 
 		virtual void RefreshCursorClip() = 0;
 
+		/* Saves the next frame (without the menu) as a PNG file. */
+		virtual void RequestScreenshot() = 0;
+
 		virtual float GetFrameTime() const = 0;
 
 		virtual int32_t GetFrameTimeFp() const = 0;

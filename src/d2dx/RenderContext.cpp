@@ -20,6 +20,7 @@
 #include "Batch.h"
 #include "D2DXContextFactory.h"
 #include "RenderContext.h"
+#include "../../thirdparty/stb_image/stb_image_write.h"
 #include "Metrics.h"
 #include "TextureCache.h"
 #include "Vertex.h"
@@ -463,6 +464,12 @@ void RenderContext::Present()
 	}
 #endif
 
+	if (_screenshotRequested)
+	{
+		_screenshotRequested = false;
+		SaveScreenshot();
+	}
+
 	if (_overlay)
 	{
 		_overlay->Render();
@@ -499,6 +506,11 @@ void RenderContext::Present()
 	case RenderContextSyncStrategy::Interval1:
 		D2DX_CHECK_HR(_swapChain1->Present(1, 0));
 		break;
+	}
+
+	if (_d2dxContext->GetOptions().GetFpsLimit() > 0)
+	{
+		LimitFrameRate(_d2dxContext->GetOptions().GetFpsLimit());
 	}
 
 	double curTime = TimeEndMs(_timeStart);
@@ -679,6 +691,12 @@ void RenderContext::UpdateViewport(
 	_constants.invScreenSize[1] = 1.0f / _constants.screenSize[1];
 	_constants.flags[0] = _d2dxContext->GetOptions().GetFlag(OptionsFlag::NoAntiAliasing) ? 0 : 1;
 	_constants.flags[1] = 0;
+	{
+		const float brightness = _d2dxContext->GetOptions().GetBrightness() / 100.0f;
+		const float contrast = _d2dxContext->GetOptions().GetContrast() / 100.0f;
+		memcpy(&_constants.flags[2], &brightness, sizeof(float));
+		memcpy(&_constants.flags[3], &contrast, sizeof(float));
+	}
 	if (memcmp(&_constants, &_shadowState.constants, sizeof(Constants)) != 0)
 	{
 		D3D11_MAPPED_SUBRESOURCE mappedSubResource = { 0 };
@@ -1159,6 +1177,141 @@ void RenderContext::OnWindowMoved()
 	if (GetWindowRect(_hWnd, &rect))
 	{
 		_overlay->OnWindowMoved(rect.left, rect.top);
+	}
+}
+
+void RenderContext::RequestScreenshot()
+{
+	_screenshotRequested = true;
+}
+
+void RenderContext::SaveScreenshot()
+{
+	char path[MAX_PATH] = { 0 };
+	bool saved = false;
+
+	ComPtr<ID3D11Texture2D> backbuffer;
+	if (SUCCEEDED(_swapChain1->GetBuffer(0, IID_PPV_ARGS(&backbuffer))))
+	{
+		D3D11_TEXTURE2D_DESC desc;
+		backbuffer->GetDesc(&desc);
+
+		/* Only the game image, without the black bars. */
+		const int32_t left = max(0, _renderRect.offset.x);
+		const int32_t top = max(0, _renderRect.offset.y);
+		const int32_t width = min((int32_t)desc.Width - left, _renderRect.size.width);
+		const int32_t height = min((int32_t)desc.Height - top, _renderRect.size.height);
+
+		D3D11_TEXTURE2D_DESC stagingDesc = desc;
+		stagingDesc.Width = width;
+		stagingDesc.Height = height;
+		stagingDesc.MipLevels = 1;
+		stagingDesc.ArraySize = 1;
+		stagingDesc.SampleDesc = { 1, 0 };
+		stagingDesc.Usage = D3D11_USAGE_STAGING;
+		stagingDesc.BindFlags = 0;
+		stagingDesc.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
+		stagingDesc.MiscFlags = 0;
+
+		ComPtr<ID3D11Texture2D> staging;
+		if (width > 0 && height > 0 && SUCCEEDED(_device->CreateTexture2D(&stagingDesc, nullptr, &staging)))
+		{
+			D3D11_BOX box = { (UINT)left, (UINT)top, 0, (UINT)(left + width), (UINT)(top + height), 1 };
+			_deviceContext->CopySubresourceRegion(staging.Get(), 0, 0, 0, 0, backbuffer.Get(), 0, &box);
+
+			D3D11_MAPPED_SUBRESOURCE mapped = { 0 };
+			if (SUCCEEDED(_deviceContext->Map(staging.Get(), 0, D3D11_MAP_READ, 0, &mapped)))
+			{
+				std::vector<uint8_t> pixels((size_t)width * height * 4);
+				const bool isBgra = desc.Format == DXGI_FORMAT_B8G8R8A8_UNORM;
+
+				for (int32_t y = 0; y < height; ++y)
+				{
+					const uint8_t* src = (const uint8_t*)mapped.pData + (size_t)y * mapped.RowPitch;
+					uint8_t* dst = pixels.data() + (size_t)y * width * 4;
+
+					for (int32_t x = 0; x < width; ++x)
+					{
+						dst[x * 4 + 0] = src[x * 4 + (isBgra ? 2 : 0)];
+						dst[x * 4 + 1] = src[x * 4 + 1];
+						dst[x * 4 + 2] = src[x * 4 + (isBgra ? 0 : 2)];
+						dst[x * 4 + 3] = 255;
+					}
+				}
+
+				_deviceContext->Unmap(staging.Get(), 0);
+
+				CreateDirectoryA("screenshots", nullptr);
+
+				SYSTEMTIME t;
+				GetLocalTime(&t);
+				sprintf_s(path, "screenshots\\d2dx-%04u%02u%02u-%02u%02u%02u-%03u.png",
+					t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond, t.wMilliseconds);
+
+				saved = stbi_write_png(path, width, height, 4, pixels.data(), width * 4) != 0;
+			}
+		}
+	}
+
+	if (_overlay)
+	{
+		_overlay->NotifyScreenshot(saved ? path : nullptr);
+	}
+}
+
+/* Waits until the next frame is due, using a high resolution timer for most of the wait and a short spin for the rest. */
+_Use_decl_annotations_
+void RenderContext::LimitFrameRate(
+	int32_t fps)
+{
+	LARGE_INTEGER frequency, now;
+	QueryPerformanceFrequency(&frequency);
+	QueryPerformanceCounter(&now);
+
+	const int64_t period = frequency.QuadPart / fps;
+
+	if (_limiterNextTicks == 0 || now.QuadPart > _limiterNextTicks + period * 4)
+	{
+		_limiterNextTicks = now.QuadPart;
+	}
+
+	_limiterNextTicks += period;
+
+	if (!_limiterTimer.IsValid())
+	{
+		_limiterTimer.Attach(CreateWaitableTimerExW(nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS));
+	}
+
+	for (;;)
+	{
+		QueryPerformanceCounter(&now);
+		const int64_t remaining = _limiterNextTicks - now.QuadPart;
+
+		if (remaining <= 0)
+		{
+			break;
+		}
+
+		const double remainingMs = remaining * 1000.0 / (double)frequency.QuadPart;
+
+		if (remainingMs > 2.0)
+		{
+			if (_limiterTimer.IsValid())
+			{
+				LARGE_INTEGER due;
+				due.QuadPart = -(int64_t)((remainingMs - 1.5) * 10000.0);
+				SetWaitableTimer(_limiterTimer.Get(), &due, 0, nullptr, nullptr, FALSE);
+				WaitForSingleObject(_limiterTimer.Get(), 100);
+			}
+			else
+			{
+				Sleep((DWORD)(remainingMs - 2.0));
+			}
+		}
+		else
+		{
+			YieldProcessor();
+		}
 	}
 }
 

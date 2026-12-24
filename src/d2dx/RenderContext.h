@@ -116,6 +116,8 @@ namespace d2dx
 
 		virtual void RefreshCursorClip() override;
 
+		virtual void RequestScreenshot() override;
+
 		void ApplyPendingWindowUpdate();
 
 		void OnWindowMoved();
@@ -222,6 +224,13 @@ namespace d2dx
 		std::unique_ptr<Overlay> _overlay;
 
 		void SelectMonitor();
+		void SaveScreenshot();
+		void LimitFrameRate(
+			_In_ int32_t fps);
+
+		bool _screenshotRequested = false;
+		int64_t _limiterNextTicks = 0;
+		EventHandle _limiterTimer;
 		uint32_t _vbWriteIndex = 0;
 		uint32_t _vbCapacity = 0;
 		Constants _constants;

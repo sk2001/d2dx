@@ -105,6 +105,24 @@ void Options::ApplyCfg(
 			_filtering = (FilteringOption)filtering.u.i;
 		}
 
+		auto fpsLimit = toml_int_in(game, "fpslimit");
+		if (fpsLimit.ok)
+		{
+			SetFpsLimit((int32_t)fpsLimit.u.i);
+		}
+
+		auto brightness = toml_int_in(game, "brightness");
+		if (brightness.ok)
+		{
+			SetBrightness((int32_t)brightness.u.i);
+		}
+
+		auto contrast = toml_int_in(game, "contrast");
+		if (contrast.ok)
+		{
+			SetContrast((int32_t)contrast.u.i);
+		}
+
 		auto oversize = toml_bool_in(game, "oversize");
 		if (oversize.ok)
 		{
@@ -270,6 +288,39 @@ void Options::SetUserSpecifiedGameSize(
 	_In_ Size size)
 {
 	_userSpecifiedGameSize = { max(-1, size.width), max(-1, size.height) };
+}
+
+int32_t Options::GetFpsLimit() const
+{
+	return _fpsLimit;
+}
+
+void Options::SetFpsLimit(
+	_In_ int32_t fpsLimit)
+{
+	_fpsLimit = min(1000, max(0, fpsLimit));
+}
+
+int32_t Options::GetBrightness() const
+{
+	return _brightness;
+}
+
+void Options::SetBrightness(
+	_In_ int32_t brightness)
+{
+	_brightness = min(50, max(-50, brightness));
+}
+
+int32_t Options::GetContrast() const
+{
+	return _contrast;
+}
+
+void Options::SetContrast(
+	_In_ int32_t contrast)
+{
+	_contrast = min(150, max(50, contrast));
 }
 
 int32_t Options::GetMonitor() const

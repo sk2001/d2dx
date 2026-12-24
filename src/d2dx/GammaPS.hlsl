@@ -30,5 +30,10 @@ float4 main(
 	c.g = gammaTexture.SampleLevel(BilinearSampler, c.g, 0).g;
 	c.b = gammaTexture.SampleLevel(BilinearSampler, c.b, 0).b;
 	c.a = dot(c.rgb, float3(0.299, 0.587, 0.114));
+
+	// Brightness and contrast, passed as floats in the constant buffer flags (0 means unset).
+	float brightness = asfloat(flagsx.z);
+	float contrast = flagsx.w == 0 ? 1.0 : asfloat(flagsx.w);
+	c.rgb = saturate((c.rgb - 0.5) * contrast + 0.5 + brightness);
 	return c;
 }

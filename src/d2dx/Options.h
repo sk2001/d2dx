@@ -95,6 +95,23 @@ namespace d2dx
 
 		int32_t GetMonitor() const;
 
+		int32_t GetFpsLimit() const;
+
+		void SetFpsLimit(
+			_In_ int32_t fpsLimit);
+
+		/* Percent, -50 to 50. */
+		int32_t GetBrightness() const;
+
+		void SetBrightness(
+			_In_ int32_t brightness);
+
+		/* Percent, 50 to 150. */
+		int32_t GetContrast() const;
+
+		void SetContrast(
+			_In_ int32_t contrast);
+
 		void SetMonitor(
 			_In_ int32_t monitor);
 
@@ -108,5 +125,8 @@ namespace d2dx
 		Size _userSpecifiedGameSize{ -1, -1 };
 		FilteringOption _filtering{ FilteringOption::HighQuality };
 		int32_t _monitor = 0;
+		int32_t _fpsLimit = 0;
+		int32_t _brightness = 0;
+		int32_t _contrast = 100;
 	};
 }
