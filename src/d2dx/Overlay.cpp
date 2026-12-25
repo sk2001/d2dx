@@ -261,6 +261,7 @@ void Overlay::Render()
 	if (!_visible && !showFps && !showToast)
 	{
 		_fpsStartTicks = 0;
+		_fpsHistory.Reset();
 		return;
 	}
 
@@ -270,6 +271,8 @@ void Overlay::Render()
 		_fpsStartTicks = now.QuadPart;
 		_fpsFrames = 0;
 	}
+
+	_fpsHistory.AddFrame(now.QuadPart, frequency.QuadPart);
 
 	++_fpsFrames;
 	const double elapsed = (double)(now.QuadPart - _fpsStartTicks) / (double)frequency.QuadPart;
@@ -367,14 +370,75 @@ void Overlay::DrawFps()
 	const float uiScale = GetUiScale();
 	ImGui::GetStyle().FontScaleMain = uiScale;
 
-	ImGui::SetNextWindowPos(ImVec2(8.0f * uiScale, 8.0f * uiScale));
+	ImGuiIO& io = ImGui::GetIO();
+	const Offset saved = _d2dxContext->GetOptions().GetFpsPosition();
+
+	/* The room the counter can move in. Its size is the one of the previous frame. */
+	const float freeWidth = max(0.0f, io.DisplaySize.x - _fpsWindowSize[0]);
+	const float freeHeight = max(0.0f, io.DisplaySize.y - _fpsWindowSize[1]);
+
+	ImVec2 position(
+		saved.x < 0 ? 8.0f * uiScale : freeWidth * saved.x / 1000.0f,
+		saved.y < 0 ? 8.0f * uiScale : freeHeight * saved.y / 1000.0f);
+
+	if (_fpsDragging && _visible)
+	{
+		_fpsDragged = _fpsDragged || ImGui::IsMouseDragging(ImGuiMouseButton_Left);
+
+		if (_fpsDragged)
+		{
+			position.x = min(freeWidth, max(0.0f, io.MousePos.x - _fpsDragOffset[0]));
+			position.y = min(freeHeight, max(0.0f, io.MousePos.y - _fpsDragOffset[1]));
+
+			_d2dxContext->GetMutableOptions().SetFpsPosition({
+				freeWidth > 0.0f ? (int32_t)(position.x * 1000.0f / freeWidth + 0.5f) : 0,
+				freeHeight > 0.0f ? (int32_t)(position.y * 1000.0f / freeHeight + 0.5f) : 0 });
+		}
+	}
+
+	/* The drag ends when the button is released or the menu is closed. */
+	if (_fpsDragging && (!_visible || !ImGui::IsMouseDown(ImGuiMouseButton_Left)))
+	{
+		_fpsDragging = false;
+
+		if (_fpsDragged)
+		{
+			SaveFpsPosition();
+		}
+	}
+
+	ImGui::SetNextWindowPos(position);
 	ImGui::SetNextWindowBgAlpha(0.45f);
+
+	/* The counter only reacts to the mouse while the menu is open. */
+	const ImGuiWindowFlags inputFlags = _visible ? ImGuiWindowFlags_None : ImGuiWindowFlags_NoInputs;
 
 	if (ImGui::Begin("##d2dxfps", nullptr,
 		ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings |
-		ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoInputs))
+		ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoMove | inputFlags))
 	{
+		_fpsWindowSize[0] = ImGui::GetWindowSize().x;
+		_fpsWindowSize[1] = ImGui::GetWindowSize().y;
+
+		/* Dragging is handled here because the graph would otherwise keep ImGui from moving the window. */
+		if (_visible && ImGui::IsWindowHovered() && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
+		{
+			_fpsDragging = true;
+			_fpsDragged = false;
+			_fpsDragOffset[0] = io.MousePos.x - ImGui::GetWindowPos().x;
+			_fpsDragOffset[1] = io.MousePos.y - ImGui::GetWindowPos().y;
+		}
+
 		ImGui::Text("%.0f FPS (%.1f ms)", _fps, _frameMs);
+
+		if (_d2dxContext->GetOptions().GetFlag(OptionsFlag::FpsGraph) && _fpsHistory.GetCount() > 0)
+		{
+			/* The scale starts at 0 so that the height of a drop shows how large it is. */
+			const float scaleMax = max(60.0f, _fpsHistory.GetMax() * 1.15f);
+			ImGui::PlotLines("##fpsgraph", _fpsHistory.GetSamples(), _fpsHistory.GetCount(), _fpsHistory.GetOffset(),
+				nullptr, 0.0f, scaleMax, ImVec2(160.0f * uiScale, 40.0f * uiScale));
+			ImGui::Text("min %.0f / max %.0f", _fpsHistory.GetMin(), _fpsHistory.GetMax());
+		}
 	}
 
 	ImGui::End();
@@ -545,6 +609,17 @@ void Overlay::DrawUi()
 		flag("Changer le titre de la fenêtre", OptionsFlag::NoTitleChange, true, false, &windowChanged);
 		flag("Synchronisation verticale (VSync)", OptionsFlag::NoVSync, true, false, nullptr);
 		flag("Afficher les FPS", OptionsFlag::ShowFps, false, false, nullptr);
+		ImGui::BeginDisabled(!options.GetFlag(OptionsFlag::ShowFps));
+		ImGui::Indent();
+		flag("Graphique des FPS (10 dernières secondes)", OptionsFlag::FpsGraph, false, false, nullptr);
+		ImGui::TextDisabled("Glissez le compteur à la souris pour le déplacer.");
+		if (ImGui::SmallButton("Replacer le compteur en haut à gauche"))
+		{
+			options.SetFpsPosition({ -1, -1 });
+			SaveFpsPosition();
+		}
+		ImGui::Unindent();
+		ImGui::EndDisabled();
 		flag("Correctif FPS", OptionsFlag::NoFpsFix, true, true, nullptr);
 		flag("Mod de résolution intégré", OptionsFlag::NoResMod, true, true, nullptr);
 		flag("Résolutions larges", OptionsFlag::NoWide, true, true, nullptr);
@@ -683,6 +758,25 @@ bool Overlay::WriteTextFile(
 	const bool ok = fwrite(text.data(), 1, text.size(), file) == text.size();
 	fclose(file);
 	return ok;
+}
+
+void Overlay::SaveFpsPosition()
+{
+	Options saved;
+	saved.ApplyCfg(_savedText.c_str());
+	saved.SetFpsPosition(_d2dxContext->GetOptions().GetFpsPosition());
+
+	const std::string text = saved.ToCfgText();
+	CopyFileA("d2dx.cfg", "d2dx.cfg.bak", FALSE);
+
+	if (WriteTextFile("d2dx.cfg", text))
+	{
+		_savedText = text;
+	}
+	else
+	{
+		ShowToast("Échec de l'enregistrement de la position du compteur.");
+	}
 }
 
 bool Overlay::SaveCfg()

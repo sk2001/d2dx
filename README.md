@@ -72,7 +72,7 @@ The menu also has:
   - **Defaults**: restores the default settings (not saved until you click Save).
   - **Presets**: saves the current settings as a named preset in the `d2dx-presets` folder, and loads or deletes presets.
   - **Diagnostic**: writes `d2dx-diagnostic.txt` (version, Windows, GPU, sizes, settings), useful for bug reports.
-  - The build version, an optional FPS counter, and a frame-rate limiter.
+  - The build version, an optional FPS counter with a graph, and a frame-rate limiter.
 
 ### Hotkeys
 
@@ -125,6 +125,8 @@ D2DX reads `d2dx.cfg` from the game folder. Copy `d2dx-defaults.cfg` (it describ
 |---|---|---|
 | `uiscale` | `0` | Size of the menu in percent, 50 to 400. `0` is automatic. |
 | `showfps` | `false` | Shows the frame rate in a corner of the screen. |
+| `fpsgraph` | `false` | With `showfps`, adds a graph of the frame rate over the last 10 seconds, with its minimum and maximum. |
+| `fpsposition` | `[-1,-1]` | Place of the frame rate counter, 0 to 1000 across the free space of the screen on each axis (`-1` is the top left). Drag the counter with the mouse while the menu is open: the position is saved at once, without the other unsaved settings. |
 
 **`[optouts]`**: each is `false` by default; `true` turns the behavior off.
 

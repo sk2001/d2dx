@@ -47,6 +47,7 @@ namespace d2dx
 		RememberPosition,
 		AlwaysOnTop,
 		AutoFpsLimit,
+		FpsGraph,
 
 		Count
 	};
@@ -170,6 +171,13 @@ namespace d2dx
 		void SetContrast(
 			_In_ int32_t contrast);
 
+		/* Place of the FPS counter, in thousandths of the free space of the screen on each axis, so that it stays
+		   in the same corner at any resolution. -1 on an axis means the default place (top left). */
+		Offset GetFpsPosition() const;
+
+		void SetFpsPosition(
+			_In_ Offset position);
+
 		void SetMonitor(
 			_In_ int32_t monitor);
 
@@ -196,5 +204,6 @@ namespace d2dx
 		};
 		int32_t _brightness = 0;
 		int32_t _contrast = 100;
+		Offset _fpsPosition{ -1, -1 };
 	};
 }

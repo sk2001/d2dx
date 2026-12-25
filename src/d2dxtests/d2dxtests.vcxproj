@@ -112,6 +112,7 @@
     <ClCompile Include="TestBatch.cpp" />
     <ClCompile Include="TestVertex.cpp" />
     <ClCompile Include="TestMetrics.cpp" />
+    <ClCompile Include="TestFpsHistory.cpp" />
     <ClCompile Include="TestOptions.cpp" />
     <ClCompile Include="TestCrashLog.cpp" />
     <ClCompile Include="TestTextureCache.cpp" />

@@ -243,6 +243,8 @@ namespace
 
 		INT_OPTION("overlay", "uiscale", o.GetUiScale(), o.SetUiScale(v)),
 		FLAG_OPTION("overlay", "showfps", OptionsFlag::ShowFps, nullptr, true),
+		FLAG_OPTION("overlay", "fpsgraph", OptionsFlag::FpsGraph, nullptr, true),
+		PAIR_OPTION("overlay", "fpsposition", { v[0] = o.GetFpsPosition().x; v[1] = o.GetFpsPosition().y; }, o.SetFpsPosition({ a, b })),
 
 		FLAG_OPTION("optouts", "noclipcursor", OptionsFlag::NoClipCursor, "-dxnoclipcursor", true),
 		FLAG_OPTION("optouts", "nofpsfix", OptionsFlag::NoFpsFix, "-dxnofpsfix", true),
@@ -579,6 +581,17 @@ void Options::SetContrast(
 	_In_ int32_t contrast)
 {
 	_contrast = min(150, max(50, contrast));
+}
+
+Offset Options::GetFpsPosition() const
+{
+	return _fpsPosition;
+}
+
+void Options::SetFpsPosition(
+	_In_ Offset position)
+{
+	_fpsPosition = { min(1000, max(-1, position.x)), min(1000, max(-1, position.y)) };
 }
 
 int32_t Options::GetMonitor() const

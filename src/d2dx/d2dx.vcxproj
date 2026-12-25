@@ -163,6 +163,7 @@
     <ClInclude Include="IRenderContext.h" />
     <ClInclude Include="ITextureCache.h" />
     <ClInclude Include="Metrics.h" />
+    <ClInclude Include="FpsHistory.h" />
     <ClInclude Include="Options.h" />
     <ClInclude Include="Overlay.h" />
     <ClInclude Include="RenderContextResources.h" />

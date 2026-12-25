@@ -229,6 +229,23 @@ namespace d2dxtests
 			Assert::AreEqual(0, options.GetUiScale());
 		}
 
+		TEST_METHOD(TestFpsPosition)
+		{
+			Options options;
+			Assert::AreEqual(-1, options.GetFpsPosition().x);
+			Assert::AreEqual(-1, options.GetFpsPosition().y);
+
+			options.SetFpsPosition({ 5000, -50 });
+			Assert::AreEqual(1000, options.GetFpsPosition().x);
+			Assert::AreEqual(-1, options.GetFpsPosition().y);
+
+			options.SetFpsPosition({ 250, 750 });
+			Options restored;
+			restored.ApplyCfg(options.ToCfgText().c_str());
+			Assert::AreEqual(250, restored.GetFpsPosition().x);
+			Assert::AreEqual(750, restored.GetFpsPosition().y);
+		}
+
 		TEST_METHOD(TestApplyCfgNewSettings)
 		{
 			Options options;
@@ -265,6 +282,7 @@ namespace d2dxtests
 				OptionsFlag::NoClipCursor, OptionsFlag::NoFpsFix, OptionsFlag::NoResMod, OptionsFlag::NoWide,
 				OptionsFlag::NoLogo, OptionsFlag::NoVSync, OptionsFlag::NoAntiAliasing, OptionsFlag::NoCompatModeFix,
 				OptionsFlag::NoTitleChange, OptionsFlag::NoMotionPrediction, OptionsFlag::AutoFpsLimit,
+				OptionsFlag::FpsGraph,
 			};
 
 			for (OptionsFlag flag : savedFlags)

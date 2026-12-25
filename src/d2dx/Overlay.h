@@ -18,6 +18,7 @@
 
 #include "Types.h"
 #include "Options.h"
+#include "FpsHistory.h"
 
 #include <string>
 #include <vector>
@@ -75,6 +76,8 @@ namespace d2dx
 			_In_z_ const char* text);
 		void SyncUiStateFromOptions();
 		void DrawFps();
+		/* Writes the position of the FPS counter to d2dx.cfg, without the other unsaved settings. */
+		void SaveFpsPosition();
 		void DrawToast(
 			_In_ int64_t nowTicks);
 		void DrawUi();
@@ -113,6 +116,11 @@ namespace d2dx
 		int32_t _fpsFrames = 0;
 		float _fps = 0.0f;
 		float _frameMs = 0.0f;
+		FpsHistory _fpsHistory;
+		float _fpsWindowSize[2] = { 0.0f, 0.0f };
+		float _fpsDragOffset[2] = { 0.0f, 0.0f };
+		bool _fpsDragging = false;
+		bool _fpsDragged = false;
 
 		std::string _toast;
 		int64_t _toastUntilTicks = 0;
