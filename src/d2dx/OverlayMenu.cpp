@@ -48,35 +48,41 @@ namespace
 		}
 	}
 
-	void RestartMark()
+	/* A translated title with an identifier that stays the same in every language. */
+	std::string Titled(const char* title, const char* id)
+	{
+		return std::string(title) + "###" + id;
+	}
+
+	void RestartMark(Language language)
 	{
 		ImGui::SameLine();
-		ImGui::TextColored(Warning, "(redémarrage)");
-		Help("Ce réglage s'applique au prochain démarrage du jeu.");
+		ImGui::TextColored(Warning, GetText(language, TextId::RestartMark));
+		Help(GetText(language, TextId::RestartMarkHelp));
 	}
 
 	/* A checkbox bound to a flag. 'inverted' is for the opt-out flags, so that every box reads positively. */
 	bool FlagBox(
 		Options& options,
-		const char* label,
+		TextId label,
 		OptionsFlag flag,
 		bool inverted,
-		const char* help,
+		TextId help,
 		bool restart = false)
 	{
 		bool value = options.GetFlag(flag) != inverted;
-		const bool changed = ImGui::Checkbox(label, &value);
+		const bool changed = ImGui::Checkbox(GetText(options.GetLanguage(), label), &value);
 
 		if (changed)
 		{
 			options.SetFlag(flag, value != inverted);
 		}
 
-		Help(help);
+		Help(GetText(options.GetLanguage(), help));
 
 		if (restart)
 		{
-			RestartMark();
+			RestartMark(options.GetLanguage());
 		}
 
 		return changed;
@@ -158,7 +164,7 @@ void Overlay::DrawUi()
 	bool open = true;
 	_popupOpen = false;
 
-	if (ImGui::Begin("D2DX - Réglages###d2dxmenu", &open,
+	if (ImGui::Begin(Titled(Tr(TextId::MenuTitle), "d2dxmenu").c_str(), &open,
 		ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse))
 	{
 		const float footerHeight = ImGui::GetFrameHeightWithSpacing() + ImGui::GetTextLineHeightWithSpacing() + ImGui::GetStyle().ItemSpacing.y;
@@ -202,7 +208,10 @@ _Use_decl_annotations_
 void Overlay::DrawNavigation(
 	float footerHeight)
 {
-	const char* const tabs[] = { "Affichage", "Image", "Performances", "Compteur", "Commandes", "Avancé" };
+	const char* const tabs[] = {
+		Tr(TextId::TabDisplay), Tr(TextId::TabImage), Tr(TextId::TabPerformance),
+		Tr(TextId::TabCounter), Tr(TextId::TabControls), Tr(TextId::TabAdvanced),
+	};
 
 	if (ImGui::BeginChild("navigation", ImVec2(130.0f * _themeScale, -footerHeight)))
 	{
@@ -226,57 +235,59 @@ void Overlay::DrawDisplayTab()
 	Options& options = _d2dxContext->GetMutableOptions();
 	bool windowChanged = false;
 
-	const char* modes[] = { "Fenêtre avec cadre", "Fenêtre sans bordure", "Plein écran" };
-	if (ImGui::Combo("Mode", &_mode, modes, IM_ARRAYSIZE(modes)))
+	const char* modes[] = { Tr(TextId::ModeFramed), Tr(TextId::ModeBorderless), Tr(TextId::ModeFullscreen) };
+	if (ImGui::Combo(Tr(TextId::Mode), &_mode, modes, IM_ARRAYSIZE(modes)))
 	{
 		_renderContext->RequestWindowUpdate(_mode);
 	}
-	Help("Alt+Entrée change aussi de mode.");
+	Help(Tr(TextId::ModeHelp));
 
-	const char* scalings[] = { "Automatique", "Entière (bandes noires)", "Proportionnelle", "Étirée (déforme l'image)" };
+	const char* scalings[] = {
+		Tr(TextId::Automatic), Tr(TextId::ScalingInteger), Tr(TextId::ScalingProportional), Tr(TextId::ScalingStretched),
+	};
 	int32_t scaling = (int32_t)options.GetScaling();
-	if (ImGui::Combo("Mise à l'échelle", &scaling, scalings, IM_ARRAYSIZE(scalings)))
+	if (ImGui::Combo(Tr(TextId::Scaling), &scaling, scalings, IM_ARRAYSIZE(scalings)))
 	{
 		options.SetScaling((ScalingMode)scaling);
 		windowChanged = true;
 	}
-	Help("Manière dont l'image du jeu remplit l'écran ou la fenêtre.");
+	Help(Tr(TextId::ScalingHelp));
 
 	int32_t monitor = options.GetMonitor();
-	if (ImGui::InputInt("Moniteur", &monitor))
+	if (ImGui::InputInt(Tr(TextId::Monitor), &monitor))
 	{
 		options.SetMonitor(monitor);
 		windowChanged = true;
 	}
-	Help("0 = écran principal.");
+	Help(Tr(TextId::MonitorHelp));
 
 	if (_mode == 2)
 	{
-		ImGui::TextDisabled("D'autres réglages apparaissent en mode fenêtré.");
+		ImGui::TextDisabled(Tr(TextId::WindowedHint));
 	}
 	else
 	{
-		ImGui::SeparatorText("Fenêtre");
+		ImGui::SeparatorText(Tr(TextId::Window));
 
 		if (_mode == 0)
 		{
 			int32_t scale = options.GetWindowScale();
-			if (ImGui::SliderInt("Échelle", &scale, 1, 3, "x%d"))
+			if (ImGui::SliderInt(Tr(TextId::WindowScale), &scale, 1, 3, "x%d"))
 			{
 				options.SetWindowScale(scale);
 				windowChanged = true;
 			}
-			Help("Agrandit la fenêtre d'un facteur entier.");
+			Help(Tr(TextId::WindowScaleHelp));
 
-			windowChanged |= FlagBox(options, "Sans cadre", OptionsFlag::Frameless, false, "Retire la barre de titre et la bordure.");
+			windowChanged |= FlagBox(options, TextId::Frameless, OptionsFlag::Frameless, false, TextId::FramelessHelp);
 
-			FlagBox(options, "Mémoriser la position", OptionsFlag::RememberPosition, false,
-				"La position est enregistrée après un déplacement de la fenêtre.");
+			FlagBox(options, TextId::RememberPosition, OptionsFlag::RememberPosition, false,
+				TextId::RememberPositionHelp);
 
-			bool positionChanged = ImGui::Checkbox("Position centrée", &_positionCentered);
+			bool positionChanged = ImGui::Checkbox(Tr(TextId::CenteredPosition), &_positionCentered);
 			if (!_positionCentered)
 			{
-				positionChanged |= ImGui::InputInt2("Position (x, y)", _position);
+				positionChanged |= ImGui::InputInt2(Tr(TextId::Position), _position);
 			}
 			if (positionChanged)
 			{
@@ -285,20 +296,20 @@ void Overlay::DrawDisplayTab()
 			}
 		}
 
-		windowChanged |= FlagBox(options, "Toujours au premier plan", OptionsFlag::AlwaysOnTop, false,
-			"La fenêtre reste au-dessus des autres.");
+		windowChanged |= FlagBox(options, TextId::AlwaysOnTop, OptionsFlag::AlwaysOnTop, false,
+			TextId::AlwaysOnTopHelp);
 	}
 
-	ImGui::SeparatorText("Taille du jeu");
+	ImGui::SeparatorText(Tr(TextId::GameSize));
 
-	bool sizeChanged = ImGui::Checkbox("Automatique", &_autoGameSize);
-	Help("D2DX choisit la taille adaptée à votre écran (recommandé).");
-	RestartMark();
+	bool sizeChanged = ImGui::Checkbox(Tr(TextId::Automatic), &_autoGameSize);
+	Help(Tr(TextId::GameSizeAutoHelp));
+	RestartMark(options.GetLanguage());
 	if (!_autoGameSize)
 	{
-		sizeChanged |= ImGui::InputInt2("Largeur, hauteur", _gameSize);
-		FlagBox(options, "Autoriser une taille supérieure au bureau", OptionsFlag::AllowOversize, false,
-			"Expérimental : l'image est réduite à l'affichage.", true);
+		sizeChanged |= ImGui::InputInt2(Tr(TextId::WidthHeight), _gameSize);
+		FlagBox(options, TextId::Oversize, OptionsFlag::AllowOversize, false,
+			TextId::OversizeHelp, true);
 	}
 	if (sizeChanged)
 	{
@@ -315,29 +326,29 @@ void Overlay::DrawImageTab()
 {
 	Options& options = _d2dxContext->GetMutableOptions();
 
-	const char* filterings[] = { "Net", "Bilinéaire (flou)", "Catmull-Rom", "Automatique" };
+	const char* filterings[] = { Tr(TextId::FilteringSharp), Tr(TextId::FilteringBilinear), "Catmull-Rom", Tr(TextId::Automatic) };
 	int32_t filtering = (int32_t)options.GetFiltering();
-	if (ImGui::Combo("Filtrage", &filtering, filterings, IM_ARRAYSIZE(filterings)))
+	if (ImGui::Combo(Tr(TextId::Filtering), &filtering, filterings, IM_ARRAYSIZE(filterings)))
 	{
 		options.SetFiltering((FilteringOption)filtering);
 	}
-	Help("Automatique : net aux échelles entières, Catmull-Rom sinon.");
+	Help(Tr(TextId::FilteringHelp));
 
 	int32_t brightness = options.GetBrightness();
-	if (ImGui::SliderInt("Luminosité", &brightness, -50, 50, "%d %%"))
+	if (ImGui::SliderInt(Tr(TextId::Brightness), &brightness, -50, 50, "%d %%"))
 	{
 		options.SetBrightness(brightness);
 	}
 
 	int32_t contrast = options.GetContrast();
-	if (ImGui::SliderInt("Contraste", &contrast, 50, 150, "%d %%"))
+	if (ImGui::SliderInt(Tr(TextId::Contrast), &contrast, 50, 150, "%d %%"))
 	{
 		options.SetContrast(contrast);
 	}
 
 	if (options.GetBrightness() != 0 || options.GetContrast() != 100)
 	{
-		if (ImGui::SmallButton("Réinitialiser luminosité et contraste"))
+		if (ImGui::SmallButton(Tr(TextId::ResetBrightness)))
 		{
 			options.SetBrightness(0);
 			options.SetContrast(100);
@@ -345,106 +356,106 @@ void Overlay::DrawImageTab()
 	}
 
 	int32_t scanlines = options.GetScanlines();
-	if (ImGui::SliderInt("Scanlines", &scanlines, 0, 100, scanlines == 0 ? "Désactivées" : "%d %%"))
+	if (ImGui::SliderInt(Tr(TextId::Scanlines), &scanlines, 0, 100, scanlines == 0 ? Tr(TextId::ScanlinesOff) : "%d %%"))
 	{
 		options.SetScanlines(scanlines);
 	}
-	Help("Effet d'écran cathodique, visible à partir d'une échelle x2.");
+	Help(Tr(TextId::ScanlinesHelp));
 
-	FlagBox(options, "Anti-crénelage", OptionsFlag::NoAntiAliasing, true, "Adoucit les contours en escalier.");
+	FlagBox(options, TextId::AntiAliasing, OptionsFlag::NoAntiAliasing, true, TextId::AntiAliasingHelp);
 }
 
 void Overlay::DrawPerformanceTab()
 {
 	Options& options = _d2dxContext->GetMutableOptions();
 
-	const char* limits[] = { "Illimitée", "Automatique", "Manuelle" };
+	const char* limits[] = { Tr(TextId::LimitNone), Tr(TextId::Automatic), Tr(TextId::LimitManual) };
 	int32_t limit = options.GetFlag(OptionsFlag::AutoFpsLimit) ? 1 : (options.GetFpsLimit() > 0 ? 2 : 0);
-	if (ImGui::Combo("Limite de FPS", &limit, limits, IM_ARRAYSIZE(limits)))
+	if (ImGui::Combo(Tr(TextId::FpsLimit), &limit, limits, IM_ARRAYSIZE(limits)))
 	{
 		options.SetFlag(OptionsFlag::AutoFpsLimit, limit == 1);
 		options.SetFpsLimit(limit == 2 ? (options.GetFpsLimit() > 0 ? options.GetFpsLimit() : 60) : 0);
 	}
-	Help("Automatique : fréquence de l'écran moins 3, ce qui conserve le rafraîchissement variable (VRR).");
+	Help(Tr(TextId::FpsLimitHelp));
 
 	if (limit == 2)
 	{
 		int32_t fpsLimit = options.GetFpsLimit();
-		if (ImGui::SliderInt("FPS maximum", &fpsLimit, 25, 360, "%d", ImGuiSliderFlags_ClampOnInput))
+		if (ImGui::SliderInt(Tr(TextId::MaxFps), &fpsLimit, 25, 360, "%d", ImGuiSliderFlags_ClampOnInput))
 		{
 			options.SetFpsLimit(fpsLimit);
 		}
 	}
 	else if (limit == 1 && options.GetFpsLimit() > 0)
 	{
-		ImGui::TextDisabled("Plafond supplémentaire de %d FPS (défini dans le profil).", options.GetFpsLimit());
+		ImGui::TextDisabled(Tr(TextId::ExtraFpsCap), options.GetFpsLimit());
 	}
 
-	FlagBox(options, "Synchronisation verticale (VSync)", OptionsFlag::NoVSync, true, "Évite les déchirures de l'image.");
+	FlagBox(options, TextId::VSync, OptionsFlag::NoVSync, true, TextId::VSyncHelp);
 
 	bool limitBackground = options.GetBackgroundFpsLimit() > 0;
-	if (ImGui::Checkbox("Ralentir en arrière-plan", &limitBackground))
+	if (ImGui::Checkbox(Tr(TextId::SlowInBackground), &limitBackground))
 	{
 		options.SetBackgroundFpsLimit(limitBackground ? 30 : 0);
 	}
-	Help("Limite l'affichage quand la fenêtre n'est pas active. La logique du jeu n'est pas ralentie.");
+	Help(Tr(TextId::SlowInBackgroundHelp));
 
 	if (limitBackground)
 	{
 		int32_t backgroundLimit = options.GetBackgroundFpsLimit();
-		if (ImGui::SliderInt("FPS en arrière-plan", &backgroundLimit, 30, 240, "%d", ImGuiSliderFlags_ClampOnInput))
+		if (ImGui::SliderInt(Tr(TextId::BackgroundFps), &backgroundLimit, 30, 240, "%d", ImGuiSliderFlags_ClampOnInput))
 		{
 			options.SetBackgroundFpsLimit(backgroundLimit);
 		}
 	}
 
-	FlagBox(options, "Fluidité à FPS élevés", OptionsFlag::NoMotionPrediction, true,
-		"Prédiction de mouvement : le jeu s'anime au-delà de 25 images par seconde.");
+	FlagBox(options, TextId::Smoothness, OptionsFlag::NoMotionPrediction, true,
+		TextId::SmoothnessHelp);
 }
 
 void Overlay::DrawCounterTab()
 {
 	Options& options = _d2dxContext->GetMutableOptions();
 
-	FlagBox(options, "Afficher les FPS", OptionsFlag::ShowFps, false,
-		"Tant que ce menu est ouvert, le compteur se déplace à la souris.");
+	FlagBox(options, TextId::ShowFps, OptionsFlag::ShowFps, false,
+		TextId::ShowFpsHelp);
 
 	if (options.GetFlag(OptionsFlag::ShowFps))
 	{
-		FlagBox(options, "Graphique", OptionsFlag::FpsGraph, false, "Courbe des 10 dernières secondes, avec le minimum et le maximum.");
+		FlagBox(options, TextId::FpsGraph, OptionsFlag::FpsGraph, false, TextId::FpsGraphHelp);
 
-		ImGui::TextDisabled("Glissez le compteur à la souris pour le déplacer.");
-		if (ImGui::Button("Replacer en haut à gauche"))
+		ImGui::TextDisabled(Tr(TextId::FpsDragHint));
+		if (ImGui::Button(Tr(TextId::FpsResetPosition)))
 		{
 			options.SetFpsPosition({ -1, -1 });
 			SaveFpsPosition();
 		}
 	}
 
-	ImGui::SeparatorText("Interface");
+	ImGui::SeparatorText(Tr(TextId::Interface));
 
 	/* Applied when the slider is released, so that it does not resize under the mouse. */
 	if (!_editingUiScale)
 	{
 		_uiScaleSetting = options.GetUiScale();
 	}
-	ImGui::SliderInt("Taille du menu", &_uiScaleSetting, 0, 300, _uiScaleSetting == 0 ? "Auto" : "%d %%");
+	ImGui::SliderInt(Tr(TextId::MenuSize), &_uiScaleSetting, 0, 300, _uiScaleSetting == 0 ? "Auto" : "%d %%");
 	_editingUiScale = ImGui::IsItemActive();
 	if (ImGui::IsItemDeactivatedAfterEdit())
 	{
 		options.SetUiScale(_uiScaleSetting);
 	}
-	Help("Agrandit le menu et le compteur.");
+	Help(Tr(TextId::MenuSizeHelp));
 }
 
 void Overlay::DrawControlsTab()
 {
 	Options& options = _d2dxContext->GetMutableOptions();
-	const char* labels[] = { "Ouvrir le menu", "Capture d'écran", "Verrouiller / libérer la souris" };
+	const char* labels[] = { Tr(TextId::HotkeyMenu), Tr(TextId::HotkeyScreenshot), Tr(TextId::HotkeyMouseLock) };
 
 	for (int32_t i = 0; i < (int32_t)HotkeyAction::Count; ++i)
 	{
-		const std::string text = _capturingHotkey == i ? std::string("Appuyez sur une touche...") : options.GetHotkeyText((HotkeyAction)i);
+		const std::string text = _capturingHotkey == i ? std::string(Tr(TextId::PressKey)) : options.GetHotkeyText((HotkeyAction)i);
 
 		ImGui::PushID(i);
 		if (ImGui::Button(text.c_str(), ImVec2(ImGui::CalcItemWidth() * 0.8f, 0.0f)))
@@ -452,15 +463,15 @@ void Overlay::DrawControlsTab()
 			_capturingHotkey = _capturingHotkey == i ? -1 : i;
 			_status.clear();
 		}
-		Help("Cliquez, puis appuyez sur la nouvelle combinaison. Échap pour annuler.");
+		Help(Tr(TextId::HotkeyHelp));
 		ImGui::SameLine();
 		ImGui::TextUnformatted(labels[i]);
 		ImGui::PopID();
 	}
 
-	ImGui::SeparatorText("Souris");
+	ImGui::SeparatorText(Tr(TextId::Mouse));
 
-	if (FlagBox(options, "Garder la souris dans la fenêtre", OptionsFlag::NoClipCursor, true, "Empêche le curseur de sortir du jeu."))
+	if (FlagBox(options, TextId::ClipCursor, OptionsFlag::NoClipCursor, true, TextId::ClipCursorHelp))
 	{
 		_renderContext->RefreshCursorClip();
 	}
@@ -470,40 +481,40 @@ void Overlay::DrawAdvancedTab()
 {
 	Options& options = _d2dxContext->GetMutableOptions();
 
-	ImGui::SeparatorText("Correctifs et compatibilité");
+	ImGui::SeparatorText(Tr(TextId::Fixes));
 
-	FlagBox(options, "Correctif FPS", OptionsFlag::NoFpsFix, true, "Régularise les images et le curseur. Nécessaire aux FPS élevés.", true);
-	FlagBox(options, "Mod de résolution intégré", OptionsFlag::NoResMod, true, "Nécessaire au format large.", true);
+	FlagBox(options, TextId::FpsFix, OptionsFlag::NoFpsFix, true, TextId::FpsFixHelp, true);
+	FlagBox(options, TextId::ResMod, OptionsFlag::NoResMod, true, TextId::ResModHelp, true);
 	if (!options.GetFlag(OptionsFlag::NoResMod))
 	{
-		FlagBox(options, "Résolutions larges", OptionsFlag::NoWide, true, "Choisit une résolution au format de l'écran.", true);
+		FlagBox(options, TextId::Widescreen, OptionsFlag::NoWide, true, TextId::WidescreenHelp, true);
 	}
-	FlagBox(options, "Bloquer la compatibilité Windows XP", OptionsFlag::NoCompatModeFix, true,
-		"Ce mode de compatibilité de Windows gêne D2DX.", true);
-	if (FlagBox(options, "Changer le titre de la fenêtre", OptionsFlag::NoTitleChange, true, "Indique D2DX dans le titre."))
+	FlagBox(options, TextId::CompatModeFix, OptionsFlag::NoCompatModeFix, true,
+		TextId::CompatModeFixHelp, true);
+	if (FlagBox(options, TextId::TitleChange, OptionsFlag::NoTitleChange, true, TextId::TitleChangeHelp))
 	{
 		_renderContext->RequestWindowUpdate(-1);
 	}
 
-	ImGui::SeparatorText("Maintenance");
+	ImGui::SeparatorText(Tr(TextId::Maintenance));
 
-	if (ImGui::Button("Exporter un diagnostic"))
+	if (ImGui::Button(Tr(TextId::ExportDiagnostic)))
 	{
-		_status = ExportDiagnostic() ? "Diagnostic écrit dans d2dx-diagnostic.txt." : "Échec de l'écriture du diagnostic.";
+		_status = ExportDiagnostic() ? Tr(TextId::DiagnosticWritten) : Tr(TextId::DiagnosticFailed);
 	}
-	Help("Fichier à joindre quand vous signalez un problème.");
+	Help(Tr(TextId::ExportDiagnosticHelp));
 
 	ImGui::SameLine();
 
-	if (ImGui::Button("Valeurs par défaut..."))
+	if (ImGui::Button(Tr(TextId::Defaults)))
 	{
-		ImGui::OpenPopup("Rétablir les valeurs par défaut ?");
+		ImGui::OpenPopup("###defaults");
 	}
 
-	if (Confirm("Rétablir les valeurs par défaut ?", "Tous les réglages affichés seront remplacés.\nLe profil ne change qu'à l'enregistrement."))
+	if (Confirm(Titled(Tr(TextId::DefaultsTitle), "defaults").c_str(), Tr(TextId::DefaultsText)))
 	{
 		ResetToDefaults();
-		_status = "Valeurs par défaut rétablies (non enregistrées).";
+		_status = Tr(TextId::DefaultsRestored);
 	}
 }
 
@@ -519,7 +530,7 @@ bool Overlay::Confirm(
 		_popupOpen = true;
 		ImGui::TextUnformatted(text);
 
-		if (ImGui::Button("Confirmer"))
+		if (ImGui::Button(Tr(TextId::Confirm)))
 		{
 			confirmed = true;
 			ImGui::CloseCurrentPopup();
@@ -527,7 +538,7 @@ bool Overlay::Confirm(
 
 		ImGui::SameLine();
 
-		if (ImGui::Button("Retour") || _closePopup)
+		if (ImGui::Button(Tr(TextId::Back)) || _closePopup)
 		{
 			ImGui::CloseCurrentPopup();
 		}
@@ -561,40 +572,40 @@ void Overlay::DrawFooter()
 	}
 	else if (unsaved)
 	{
-		ImGui::TextColored(Warning, "Modifications non enregistrées");
+		ImGui::TextColored(Warning, Tr(TextId::Unsaved));
 	}
 	else
 	{
-		ImGui::TextDisabled("Réglages enregistrés");
+		ImGui::TextDisabled(Tr(TextId::Saved));
 	}
 
 	if (RestartNeeded())
 	{
 		ImGui::SameLine();
-		ImGui::TextColored(Warning, "- redémarrage du jeu nécessaire");
+		ImGui::TextColored(Warning, Tr(TextId::RestartNeeded));
 	}
 
 	ImGui::BeginDisabled(!unsaved);
 
-	if (ImGui::Button("Enregistrer"))
+	if (ImGui::Button(Tr(TextId::Save)))
 	{
-		_status = SaveProfile() ? "Profil « " + _activeProfile + " » enregistré." : "Échec de l'enregistrement du profil.";
+		_status = SaveProfile() ? Tr(TextId::ProfileSaved, _activeProfile) : Tr(TextId::ProfileSaveFailed);
 	}
 
-	Help("Enregistre les réglages dans le profil utilisé.");
+	Help(Tr(TextId::SaveHelp));
 
 	ImGui::SameLine();
 
-	if (ImGui::Button("Annuler les modifications"))
+	if (ImGui::Button(Tr(TextId::Revert)))
 	{
 		RevertToSaved();
-		_status = "Modifications annulées.";
+		_status = Tr(TextId::Reverted);
 	}
 
 	ImGui::EndDisabled();
 
 	ImGui::SameLine();
-	ImGui::TextDisabled("Échap : fermer   D2DX %s", D2DX_VERSION_STR);
+	ImGui::TextDisabled(Tr(TextId::FooterHint), D2DX_VERSION_STR);
 }
 
 bool Overlay::RestartNeeded() const
@@ -626,9 +637,9 @@ void Overlay::DrawProfileBar()
 	bool confirmSwitch = false;
 
 	ImGui::AlignTextToFramePadding();
-	ImGui::TextColored(Gold, "Profil");
+	ImGui::TextColored(Gold, Tr(TextId::Profile));
 	ImGui::SameLine();
-	ImGui::SetNextItemWidth(220.0f * _themeScale);
+	ImGui::SetNextItemWidth(180.0f * _themeScale);
 
 	if (ImGui::BeginCombo("##profile", _activeProfile.c_str()))
 	{
@@ -640,93 +651,119 @@ void Overlay::DrawProfileBar()
 				confirmSwitch = unsaved;
 				if (!unsaved)
 				{
-					_status = SwitchProfile(name) ? "Profil « " + name + " » chargé." : "Échec du chargement du profil.";
+					_status = SwitchProfile(name) ? Tr(TextId::ProfileLoaded, name) : Tr(TextId::ProfileLoadFailed);
 				}
 			}
 		}
 		ImGui::EndCombo();
 	}
-	Help("Le profil choisi sera aussi chargé au prochain démarrage.");
+	Help(Tr(TextId::ProfileHelp));
 
 	ImGui::SameLine();
-	if (ImGui::Button("Nouveau..."))
+	if (ImGui::Button(Tr(TextId::ProfileNew)))
 	{
 		_profileName[0] = 0;
-		ImGui::OpenPopup("Nouveau profil");
+		ImGui::OpenPopup("###newprofile");
 	}
-	Help("Crée un profil à partir des réglages affichés.");
+	Help(Tr(TextId::ProfileNewHelp));
 
 	ImGui::SameLine();
 	const bool isDefault = _activeProfile == ProfileStore::DefaultName;
 	ImGui::BeginDisabled(isDefault);
-	if (ImGui::Button("Supprimer..."))
+	if (ImGui::Button(Tr(TextId::ProfileDelete)))
 	{
-		ImGui::OpenPopup("Supprimer le profil ?");
+		ImGui::OpenPopup("###deleteprofile");
 	}
 	ImGui::EndDisabled();
-	Help(isDefault ? "Le profil Default ne peut pas être supprimé." : "Supprime le profil utilisé.");
+	Help(Tr(isDefault ? TextId::ProfileDeleteDefaultHelp : TextId::ProfileDeleteHelp));
 
 	/* Opened here, outside the combo, so that the popup belongs to the menu window. */
 	if (confirmSwitch)
 	{
-		ImGui::OpenPopup("Changer de profil ?");
+		ImGui::OpenPopup("###switchprofile");
 	}
 
-	if (Confirm("Changer de profil ?", "Les modifications non enregistrées seront perdues."))
+	if (Confirm(Titled(Tr(TextId::ProfileSwitchTitle), "switchprofile").c_str(), Tr(TextId::ProfileSwitchText)))
 	{
-		_status = SwitchProfile(_requestedProfile) ? "Profil « " + _requestedProfile + " » chargé." : "Échec du chargement du profil.";
+		_status = SwitchProfile(_requestedProfile) ? Tr(TextId::ProfileLoaded, _requestedProfile) : Tr(TextId::ProfileLoadFailed);
 	}
 
-	if (!isDefault && Confirm("Supprimer le profil ?", ("Le profil « " + _activeProfile + " » sera supprimé définitivement.").c_str()))
+	if (!isDefault && Confirm(Titled(Tr(TextId::ProfileDeleteTitle), "deleteprofile").c_str(), Tr(TextId::ProfileDeleteText, _activeProfile).c_str()))
 	{
-		_status = DeleteActiveProfile() ? "Profil supprimé, retour au profil Default." : "Échec de la suppression.";
+		_status = DeleteActiveProfile() ? Tr(TextId::ProfileDeleted) : Tr(TextId::ProfileDeleteFailed);
 	}
 
 	DrawNewProfilePopup();
+	DrawLanguageSelector();
 	ImGui::Separator();
+}
+
+void Overlay::DrawLanguageSelector()
+{
+	Options& options = _d2dxContext->GetMutableOptions();
+	const Language current = options.GetLanguage();
+	const float width = 100.0f * _themeScale;
+
+	ImGui::SameLine(ImGui::GetWindowContentRegionMax().x - width);
+	ImGui::SetNextItemWidth(width);
+
+	if (ImGui::BeginCombo("##language", GetLanguageName(current)))
+	{
+		for (int32_t i = 0; i < (int32_t)Language::Count; ++i)
+		{
+			const Language language = (Language)i;
+			if (ImGui::Selectable(GetLanguageName(language), language == current))
+			{
+				options.SetLanguage(language);
+				_status.clear();
+			}
+		}
+		ImGui::EndCombo();
+	}
+	Help(Tr(TextId::LanguageHelp));
 }
 
 void Overlay::DrawNewProfilePopup()
 {
-	if (!ImGui::BeginPopupModal("Nouveau profil", nullptr, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings))
+	if (!ImGui::BeginPopupModal(Titled(Tr(TextId::ProfileNewTitle), "newprofile").c_str(), nullptr, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings))
 	{
 		return;
 	}
 
 	_popupOpen = true;
-	ImGui::TextUnformatted("Le nouveau profil reprend les réglages affichés.");
+	ImGui::TextUnformatted(Tr(TextId::ProfileNewText));
 
 	if (ImGui::IsWindowAppearing())
 	{
 		ImGui::SetKeyboardFocusHere();
 	}
-	const bool entered = ImGui::InputText("Nom", _profileName, IM_ARRAYSIZE(_profileName), ImGuiInputTextFlags_EnterReturnsTrue);
+	const bool entered = ImGui::InputText(Tr(TextId::ProfileName), _profileName, IM_ARRAYSIZE(_profileName), ImGuiInputTextFlags_EnterReturnsTrue);
 
 	const bool valid = ProfileStore::IsValidName(_profileName);
 	const bool taken = valid && _profiles.Exists(_profileName);
 
 	if (taken)
 	{
-		ImGui::TextColored(Warning, "Ce nom est déjà utilisé.");
+		ImGui::TextColored(Warning, Tr(TextId::ProfileNameTaken));
 	}
 	else
 	{
-		ImGui::TextDisabled("Lettres sans accent, chiffres, espace, - et _.");
+		ImGui::TextDisabled(Tr(TextId::ProfileNameRules));
 	}
 
 	ImGui::BeginDisabled(!valid || taken);
-	const bool create = ImGui::Button("Créer") || (entered && valid && !taken);
+	const bool create = ImGui::Button(Tr(TextId::Create)) || (entered && valid && !taken);
 	ImGui::EndDisabled();
 
 	if (create)
 	{
 		const std::string name = _profileName;
-		_status = CreateProfile(name) ? "Profil « " + name + " » créé." : "Échec de la création du profil.";
+		_status = CreateProfile(name) ? Tr(TextId::ProfileCreated, name) : Tr(TextId::ProfileCreateFailed);
 		ImGui::CloseCurrentPopup();
 	}
 
 	ImGui::SameLine();
-	if (ImGui::Button("Retour") || _closePopup)
+	if (ImGui::Button(Tr(TextId::Back)) || _closePopup)
 	{
 		ImGui::CloseCurrentPopup();
 	}

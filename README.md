@@ -65,18 +65,20 @@ This repository, [sk2001/diablo2](https://github.com/sk2001/diablo2), is based o
 
 ### In-game menu
 
-Press **CTRL-F1** during the game to open the settings menu (ESC or the same shortcut closes it). While it is open, the mouse and keyboard do not reach the game. Almost every setting can be changed live. A setting marked with `*` takes effect the next time the game starts.
+Press **CTRL-F1** during the game to open the settings menu (ESC or the same shortcut closes it). While it is open, the mouse and keyboard do not reach the game. Almost every setting can be changed live. A setting marked with `(restart)` takes effect the next time the game starts.
 
-The settings are grouped in tabs: **Affichage** (window, scaling, game size), **Image**, **Performances**, **Compteur** (FPS counter and menu size), **Commandes** (hotkeys, mouse) and **Avancé** (fixes, maintenance). Rest the mouse on a setting to read what it does. Settings that do not apply are hidden.
+The menu is available in English (the default) and French. Choose the language in the list at the right of the profile bar: it is a setting of the profile (`language`), so save the profile to keep it.
+
+The settings are grouped in tabs: **Display** (window, scaling, game size), **Image**, **Performance**, **Counter** (FPS counter and menu size), **Controls** (hotkeys, mouse) and **Advanced** (fixes, maintenance). Rest the mouse on a setting to read what it does. Settings that do not apply are hidden.
 
 The menu also has:
-  - **Enregistrer**: writes every setting to the profile in use (the previous file is kept as `<name>.cfg.bak`).
-  - **Annuler les modifications**: goes back to the settings of the profile.
-  - **Valeurs par défaut**: restores the default settings, after a confirmation (not saved until you click Enregistrer).
-  - **Exporter un diagnostic**: writes `d2dx-diagnostic.txt` (version, Windows, GPU, sizes, settings), useful for bug reports.
+  - **Save**: writes every setting to the profile in use (the previous file is kept as `<name>.cfg.bak`).
+  - **Undo changes**: goes back to the settings of the profile.
+  - **Default values**: restores the default settings, after a confirmation (not saved until you click Save; the language is kept).
+  - **Export a diagnostic**: writes `d2dx-diagnostic.txt` (version, Windows, GPU, sizes, settings), useful for bug reports.
   - The build version, an optional FPS counter with a graph, and a frame-rate limiter.
 
-To change a hotkey, click it in **Commandes** and press the new keys. Letters, digits and other keys the game uses need Ctrl or Alt.
+To change a hotkey, click it in **Controls** and press the new keys. Letters, digits and other keys the game uses need Ctrl or Alt.
 
 ### Hotkeys
 
@@ -94,8 +96,8 @@ A hotkey is written as modifiers (`ctrl`, `alt`, `shift`) and one key joined by 
 The settings live in **profiles**, one file per profile in the `d2dx-profiles` folder of the game. The bar at the top of the menu shows the profile in use:
 
   - Choosing another profile loads it at once, and it is the one loaded at the next start. You are asked first if there are unsaved changes.
-  - **Nouveau**: creates a profile from the settings on screen and switches to it.
-  - **Supprimer**: deletes the profile in use and returns to `Default`, which cannot be deleted.
+  - **New**: creates a profile from the settings on screen and switches to it.
+  - **Delete**: deletes the profile in use and returns to `Default`, which cannot be deleted.
 
 The first time, D2DX creates the `Default` profile. If there is a `d2dx.cfg` from an earlier version, its settings become `Default`, and the presets of the `d2dx-presets` folder become profiles. These older files are left in place and are not read again.
 
@@ -135,6 +137,7 @@ A profile file has the format of `d2dx-defaults.cfg`, which describes every sett
 
 | Key | Default | Description |
 |---|---|---|
+| `language` | `"en"` | Language of the menu and of its notices: `"en"` (English) or `"fr"` (French). |
 | `uiscale` | `0` | Size of the menu in percent, 50 to 400. `0` is automatic. |
 | `showfps` | `false` | Shows the frame rate in a corner of the screen. |
 | `fpsgraph` | `false` | With `showfps`, adds a graph of the frame rate over the last 10 seconds, with its minimum and maximum. |

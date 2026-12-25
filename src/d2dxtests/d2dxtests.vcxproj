@@ -101,6 +101,10 @@
     <ClCompile Include="..\d2dx\Metrics.cpp" />
     <ClCompile Include="..\d2dx\Options.cpp" />
     <ClCompile Include="..\d2dx\ProfileStore.cpp" />
+    <ClCompile Include="..\d2dx\Localization.cpp">
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="..\..\thirdparty\tomlc17\tomlc17.c">
       <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <DisableSpecificWarnings>4244;4232;%(DisableSpecificWarnings)</DisableSpecificWarnings>
@@ -116,6 +120,10 @@
     <ClCompile Include="TestFpsHistory.cpp" />
     <ClCompile Include="TestOptions.cpp" />
     <ClCompile Include="TestProfileStore.cpp" />
+    <ClCompile Include="TestLocalization.cpp">
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="TestCrashLog.cpp" />
     <ClCompile Include="TestTextureCache.cpp" />
     <ClCompile Include="pch.cpp">

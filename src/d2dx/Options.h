@@ -84,6 +84,14 @@ namespace d2dx
 		Count = 4
 	};
 
+	/* Language of the menu and of its notices. */
+	enum class Language
+	{
+		English = 0,
+		French = 1,
+		Count = 2
+	};
+
 	class Options final
 	{
 	public:
@@ -191,6 +199,11 @@ namespace d2dx
 		void SetFpsPosition(
 			_In_ Offset position);
 
+		Language GetLanguage() const;
+
+		void SetLanguage(
+			_In_ Language language);
+
 		void SetMonitor(
 			_In_ int32_t monitor);
 
@@ -218,5 +231,6 @@ namespace d2dx
 		int32_t _brightness = 0;
 		int32_t _contrast = 100;
 		Offset _fpsPosition{ -1, -1 };
+		Language _language = Language::English;
 	};
 }

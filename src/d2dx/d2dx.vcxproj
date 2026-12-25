@@ -166,6 +166,8 @@
     <ClInclude Include="Options.h" />
     <ClInclude Include="ProfileStore.h" />
     <ClInclude Include="Overlay.h" />
+    <ClInclude Include="Localization.h" />
+    <ClInclude Include="Texts.inl" />
     <ClInclude Include="RenderContextResources.h" />
     <ClInclude Include="SurfaceIdTracker.h" />
     <ClInclude Include="TextureCache.h" />
@@ -246,6 +248,10 @@
     <ClCompile Include="Metrics.cpp" />
     <ClCompile Include="Options.cpp" />
     <ClCompile Include="ProfileStore.cpp" />
+    <ClCompile Include="Localization.cpp">
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="RenderContextResources.cpp" />
     <ClCompile Include="SurfaceIdTracker.cpp" />
     <ClCompile Include="TextureCache.cpp" />

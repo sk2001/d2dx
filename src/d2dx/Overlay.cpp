@@ -67,6 +67,21 @@ Overlay::~Overlay() noexcept
 }
 
 _Use_decl_annotations_
+const char* Overlay::Tr(
+	TextId id) const
+{
+	return GetText(_d2dxContext->GetOptions().GetLanguage(), id);
+}
+
+_Use_decl_annotations_
+std::string Overlay::Tr(
+	TextId id,
+	const std::string& argument) const
+{
+	return FormatText(_d2dxContext->GetOptions().GetLanguage(), id, argument);
+}
+
+_Use_decl_annotations_
 bool Overlay::MatchesHotkey(
 	HotkeyAction action,
 	WPARAM wParam) const
@@ -86,7 +101,7 @@ void Overlay::ToggleMouseLock()
 	options.SetFlag(OptionsFlag::NoClipCursor, !options.GetFlag(OptionsFlag::NoClipCursor));
 	_renderContext->RefreshCursorClip();
 
-	ShowToast(options.GetFlag(OptionsFlag::NoClipCursor) ? "Souris libérée" : "Souris verrouillée dans la fenêtre");
+	ShowToast(options.GetFlag(OptionsFlag::NoClipCursor) ? Tr(TextId::MouseReleased) : Tr(TextId::MouseLocked));
 }
 
 _Use_decl_annotations_
@@ -108,17 +123,17 @@ void Overlay::CaptureHotkey(
 	switch (_d2dxContext->GetMutableOptions().AssignHotkey((HotkeyAction)_capturingHotkey, hotkey))
 	{
 	case HotkeyResult::Ok:
-		_status = "Raccourci modifié.";
+		_status = Tr(TextId::HotkeyChanged);
 		_capturingHotkey = -1;
 		break;
 	case HotkeyResult::Unsupported:
-		_status = "Touche non prise en charge, essayez-en une autre.";
+		_status = Tr(TextId::HotkeyUnsupported);
 		break;
 	case HotkeyResult::NeedsModifier:
-		_status = "Ajoutez Ctrl ou Alt : cette touche sert au jeu.";
+		_status = Tr(TextId::HotkeyNeedsModifier);
 		break;
 	case HotkeyResult::Conflict:
-		_status = "Ce raccourci est déjà utilisé.";
+		_status = Tr(TextId::HotkeyConflict);
 		break;
 	}
 }
@@ -126,7 +141,9 @@ void Overlay::CaptureHotkey(
 void Overlay::ResetToDefaults()
 {
 	Options& options = _d2dxContext->GetMutableOptions();
+	const Language language = options.GetLanguage();
 	options = Options();
+	options.SetLanguage(language);
 
 	_mode = 2; /* the default is fullscreen */
 	SyncUiStateFromOptions();
@@ -376,11 +393,11 @@ void Overlay::NotifyScreenshot(
 {
 	if (path)
 	{
-		ShowToast((std::string("Capture enregistrée : ") + path).c_str());
+		ShowToast(Tr(TextId::ScreenshotSaved, path).c_str());
 	}
 	else
 	{
-		ShowToast("Échec de la capture d'écran.");
+		ShowToast(Tr(TextId::ScreenshotFailed));
 	}
 }
 
@@ -537,7 +554,7 @@ void Overlay::PersistSetting(
 	}
 	else
 	{
-		ShowToast("Échec de l'enregistrement dans le profil.");
+		ShowToast(Tr(TextId::ProfileSaveFailed));
 	}
 }
 

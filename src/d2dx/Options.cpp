@@ -133,6 +133,9 @@ namespace
 		return true;
 	}
 
+	/* As written in the cfg file, in the order of the Language enum. */
+	const char* const languageCodes[(int32_t)Language::Count] = { "en", "fr" };
+
 	std::string FormatHotkey(const Hotkey& hotkey)
 	{
 		std::string text;
@@ -178,6 +181,7 @@ namespace
 		Int,
 		Pair,
 		Hotkey,
+		Language,
 	};
 
 	struct OptionDesc final
@@ -215,6 +219,9 @@ namespace
 #define HOTKEY_OPTION(key, action) \
 	{ "keys", key, Kind::Hotkey, OptionsFlag::Count, nullptr, nullptr, nullptr, nullptr, action, nullptr, true }
 
+#define LANGUAGE_OPTION(section, key) \
+	{ section, key, Kind::Language, OptionsFlag::Count, nullptr, nullptr, nullptr, nullptr, HotkeyAction::Menu, nullptr, true }
+
 	const OptionDesc optionTable[] =
 	{
 		INT_OPTION("window", "scale", o.GetWindowScale(), o.SetWindowScale(v)),
@@ -241,6 +248,7 @@ namespace
 		HOTKEY_OPTION("screenshot", HotkeyAction::Screenshot),
 		HOTKEY_OPTION("mouselock", HotkeyAction::MouseLock),
 
+		LANGUAGE_OPTION("overlay", "language"),
 		INT_OPTION("overlay", "uiscale", o.GetUiScale(), o.SetUiScale(v)),
 		FLAG_OPTION("overlay", "showfps", OptionsFlag::ShowFps, nullptr, true),
 		FLAG_OPTION("overlay", "fpsgraph", OptionsFlag::FpsGraph, nullptr, true),
@@ -263,6 +271,7 @@ namespace
 #undef INT_OPTION
 #undef PAIR_OPTION
 #undef HOTKEY_OPTION
+#undef LANGUAGE_OPTION
 
 	/* Order in which the sections are written. */
 	const char* const sectionOrder[] = { "window", "game", "keys", "overlay", "optouts" };
@@ -339,6 +348,17 @@ void Options::ApplyCfg(
 			}
 			break;
 		}
+		case Kind::Language:
+		{
+			for (int32_t i = 0; value.type == TOML_STRING && i < (int32_t)Language::Count; ++i)
+			{
+				if (strcmp(value.u.s, languageCodes[i]) == 0)
+				{
+					SetLanguage((Language)i);
+				}
+			}
+			break;
+		}
 		}
 	}
 
@@ -399,6 +419,9 @@ std::string Options::ToCfgText(
 			}
 			case Kind::Hotkey:
 				text += "\"" + GetHotkeyText(desc.hotkey) + "\"";
+				break;
+			case Kind::Language:
+				text += std::string("\"") + languageCodes[(int32_t)_language] + "\"";
 				break;
 			}
 
@@ -628,6 +651,17 @@ void Options::SetFpsPosition(
 	_In_ Offset position)
 {
 	_fpsPosition = { min(1000, max(-1, position.x)), min(1000, max(-1, position.y)) };
+}
+
+Language Options::GetLanguage() const
+{
+	return _language;
+}
+
+void Options::SetLanguage(
+	_In_ Language language)
+{
+	_language = ((int32_t)language >= 0 && (int32_t)language < (int32_t)Language::Count) ? language : Language::English;
 }
 
 int32_t Options::GetMonitor() const

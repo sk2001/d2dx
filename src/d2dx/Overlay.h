@@ -20,6 +20,7 @@
 #include "Options.h"
 #include "FpsHistory.h"
 #include "ProfileStore.h"
+#include "Localization.h"
 
 #include <functional>
 #include <string>
@@ -66,6 +67,12 @@ namespace d2dx
 			_In_ int32_t y);
 
 	private:
+		/* The text in the language of the settings. */
+		const char* Tr(
+			_In_ TextId id) const;
+		std::string Tr(
+			_In_ TextId id,
+			_In_ const std::string& argument) const;
 		void Toggle();
 		float GetUiScale() const;
 		bool MatchesHotkey(
@@ -95,6 +102,7 @@ namespace d2dx
 		void DrawControlsTab();
 		void DrawAdvancedTab();
 		void DrawProfileBar();
+		void DrawLanguageSelector();
 		void DrawNewProfilePopup();
 		void DrawFooter();
 		bool Confirm(
