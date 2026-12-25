@@ -432,7 +432,7 @@ void D2DXContext::OnBufferSwap()
 			const auto& batch = _batches.items[i];
 			auto surfaceId = _vertices.items[batch.GetStartVertex()].GetSurfaceId();
 
-			if (surfaceId != D2DX_SURFACE_ID_USER_INTERFACE &&
+			if (surfaceId < D2DX_SURFACE_ID_TEXT &&
 				batch.GetTextureCategory() != TextureCategory::Player)
 			{
 				const auto batchVertexCount = batch.GetVertexCount();
@@ -604,6 +604,7 @@ void D2DXContext::OnDrawPoint(
 	batch.SetVertexCount(3);
 
 	_surfaceIdTracker.UpdateBatchSurfaceId(batch, _majorGameState, _gameSize, &_vertices.items[batch.GetStartVertex()], batch.GetVertexCount());
+	MarkTextSurface(batch);
 
 	assert(_batchCount < _batches.capacity);
 	_batches.items[_batchCount++] = batch;
@@ -764,6 +765,21 @@ void D2DXContext::OnDrawLine(
 }
 
 _Use_decl_annotations_
+void D2DXContext::MarkTextSurface(
+	const Batch& batch)
+{
+	if (!_isDrawingText)
+	{
+		return;
+	}
+
+	for (uint32_t i = 0; i < batch.GetVertexCount(); ++i)
+	{
+		_vertices.items[batch.GetStartVertex() + i].SetSurfaceId(D2DX_SURFACE_ID_TEXT);
+	}
+}
+
+_Use_decl_annotations_
 const Batch D2DXContext::PrepareBatchForSubmit(
 	Batch batch,
 	PrimitiveType primitiveType,
@@ -886,6 +902,7 @@ void D2DXContext::OnDrawVertexArray(
 	_vertexCount += 3 * (count - 2);
 
 	_surfaceIdTracker.UpdateBatchSurfaceId(batch, _majorGameState, _gameSize, &_vertices.items[batch.GetStartVertex()], batch.GetVertexCount());
+	MarkTextSurface(batch);
 
 	assert(_batchCount < _batches.capacity);
 	_batches.items[_batchCount++] = batch;
@@ -940,6 +957,7 @@ void D2DXContext::OnDrawVertexArrayContiguous(
 	_vertexCount += 6;
 
 	_surfaceIdTracker.UpdateBatchSurfaceId(batch, _majorGameState, _gameSize, &_vertices.items[batch.GetStartVertex()], batch.GetVertexCount());
+	MarkTextSurface(batch);
 
 	assert(_batchCount < _batches.capacity);
 	_batches.items[_batchCount++] = batch;

@@ -73,6 +73,7 @@
     <FxCompile Include="DisplayCrtScalePS.hlsl">
       <Filter>shaders</Filter>
     </FxCompile>
+    <FxCompile Include="TextOverlayPS.hlsl" />
     <FxCompile Include="SharpenCasPS.hlsl">
       <Filter>shaders</Filter>
     </FxCompile>

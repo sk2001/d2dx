@@ -50,7 +50,7 @@ float4 main(
 	float idG = idTexture.SampleLevel(PointSampler, ps_in.tc, 0, int2(-1, 1));
 
 	bool isEdge =
-		idDEBA.y < (1.0-1.0/16383.0) && (idG != idC || any(idDEBA - idC) || any(idHIFE - idC));
+		idDEBA.y < (16381.5/16383.0) /* neither interface nor text */ && (idG != idC || any(idDEBA - idC) || any(idHIFE - idC));
 
 	if (isEdge)
 	{

@@ -31,6 +31,7 @@
 #include "DisplayXbrzScalePS_cso.h"
 #include "DisplayCrtScalePS_cso.h"
 #include "SharpenCasPS_cso.h"
+#include "TextOverlayPS_cso.h"
 #include "SharpenRcasPS_cso.h"
 #include "ScaleFxPass0PS_cso.h"
 #include "ScaleFxPass1PS_cso.h"
@@ -173,6 +174,9 @@ void RenderContextResources::CreateShadersAndInputLayout(
 
 	D2DX_CHECK_HR(
 		device->CreatePixelShader(Anime4kDepthToSpacePS_cso, ARRAYSIZE(Anime4kDepthToSpacePS_cso), NULL, &_pixelShaders[(int32_t)RenderContextPixelShader::Anime4kDepthToSpace]));
+
+	D2DX_CHECK_HR(
+		device->CreatePixelShader(TextOverlayPS_cso, ARRAYSIZE(TextOverlayPS_cso), NULL, &_pixelShaders[(int32_t)RenderContextPixelShader::TextOverlay]));
 
 	D2DX_CHECK_HR(
 		device->CreatePixelShader(GammaPS_cso, ARRAYSIZE(GammaPS_cso), NULL, &_pixelShaders[(int32_t)RenderContextPixelShader::Gamma]));

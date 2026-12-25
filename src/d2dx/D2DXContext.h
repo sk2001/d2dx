@@ -219,6 +219,10 @@ namespace d2dx
 		void DrawBatches(
 			_In_ uint32_t startVertexLocation);
 
+		/* Gives the vertices of a batch drawn as text their own surface id. */
+		void MarkTextSurface(
+			_In_ const Batch& batch);
+
 		const Batch PrepareBatchForSubmit(
 			_In_ Batch batch,
 			_In_ PrimitiveType primitiveType,

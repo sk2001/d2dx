@@ -525,6 +525,33 @@ void RenderContext::Present()
 			nullptr);
 	}
 
+	/* The filters would distort the letters, so the in-game text is drawn again without them. */
+	if (filtering != FilteringOption::HighQuality || sharpen)
+	{
+		SetRenderTargets(_backbufferRtv.Get(), nullptr);
+		UpdateViewport(_renderRect);
+
+		SetShaderState(
+			_resources->GetVertexShader(RenderContextVertexShader::Display),
+			_resources->GetPixelShader(RenderContextPixelShader::TextOverlay),
+			gameImage,
+			_resources->GetFramebufferSrv(RenderContextFramebuffer::SurfaceId));
+
+		startVertexLocation = _vbWriteIndex;
+		vertexCount = UpdateVerticesWithFullScreenTriangle(
+			GetInternalSize(),
+			_resources->GetFramebufferSize(),
+			_renderRect);
+
+		_deviceContext->Draw(vertexCount, startVertexLocation);
+
+		SetShaderState(
+			nullptr,
+			nullptr,
+			nullptr,
+			nullptr);
+	}
+
 #ifndef NDEBUG
 	if (!(_frameCount & 255))
 	{

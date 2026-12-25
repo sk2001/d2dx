@@ -121,7 +121,7 @@ A profile file has the format of `d2dx-defaults.cfg`, which describes every sett
 | Key | Default | Description |
 |---|---|---|
 | `size` | `[-1,-1]` | Game size. `[-1,-1]` lets D2DX choose a size that suits your screen. |
-| `filtering` | `0` | `0` sharp, `1` bilinear, `2` Catmull-Rom, `3` sharp at integer scales and Catmull-Rom otherwise, `4` xBR (smooths jagged edges), `5` AMD FSR 1, `6` xBRZ, `7` CRT screen, `8` ScaleFX, `9` Anime4K. |
+| `filtering` | `0` | `0` sharp, `1` bilinear, `2` Catmull-Rom, `3` sharp at integer scales and Catmull-Rom otherwise, `4` xBR (smooths jagged edges), `5` AMD FSR 1, `6` xBRZ, `7` CRT screen, `8` ScaleFX, `9` Anime4K. In-game text is drawn again without the filter, so that it stays sharp. |
 | `oversize` | `false` | Experimental: lets the game size exceed the desktop size. |
 | `smoothtextures` | `false` | Smooths sprites and scenery with Scale2x and renders the game at twice its size. In-game text is left as it is. Uses more memory and graphics power. Applies at the next start. |
 | `fpslimit` | `0` | Frame-rate cap. `0` means no limit. |

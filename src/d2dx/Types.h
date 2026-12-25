@@ -29,6 +29,8 @@
 #define D2DX_MAX_PALETTES 16
 
 #define D2DX_SURFACE_ID_USER_INTERFACE 16383
+/* In-game text, told apart from the rest of the interface so that the display filters leave it alone. */
+#define D2DX_SURFACE_ID_TEXT 16382
 
 namespace d2dx
 {
