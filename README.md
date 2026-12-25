@@ -208,10 +208,6 @@ D2DX uses the following third party libraries:
 - pocketlzma by Robin Berg Pettersen
 - 9-tap Catmull-Rom texture filtering by TheRealMJP.
 
-## Donations
-
-D2DX is free software, but if you enjoy the project and want to buy me a coffee, [click here](https://commerce.coinbase.com/checkout/13ed8fc7-d7f3-428c-b834-ab7bd6501db7).
-
 ## Recent release history
 
 Releases `v1.0`, `v1.1`, `v1.2`, `v1.3` and `v1.3.1` are from this repository ([sk2001/diablo2](https://github.com/sk2001/diablo2/releases)). The `0.99.x` entries below are from the original [bolrog/d2dx](https://github.com/bolrog/d2dx) project.
