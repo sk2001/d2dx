@@ -231,7 +231,13 @@ D2DX uses the following third party libraries:
 
 ## Recent release history
 
-Releases `v1.0`, `v1.1`, `v1.2`, `v1.3`, `v1.3.1`, `v1.4`, `v1.5` and `v1.6` are from this repository ([sk2001/diablo2](https://github.com/sk2001/diablo2/releases)). The `0.99.x` entries below are from the original [bolrog/d2dx](https://github.com/bolrog/d2dx) project.
+Releases `v1.0`, `v1.1`, `v1.2`, `v1.3`, `v1.3.1`, `v1.4`, `v1.5`, `v1.6` and `v1.7` are from this repository ([sk2001/diablo2](https://github.com/sk2001/diablo2/releases)). The `0.99.x` entries below are from the original [bolrog/d2dx](https://github.com/bolrog/d2dx) project.
+
+### v1.7 (2026-12-25)
+  - Add an option to smooth textures with Scale2x (`smoothtextures`, Image tab): sprites and scenery are doubled and the game is rendered at twice its size.
+  - Keep in-game text sharp: it is not smoothed by Scale2x, and the display filters leave it alone.
+  - Change the default settings of a new installation: game size 1068x600, Anime4K, smoothed textures, proportional scaling, more brightness and contrast, FPS counter with graph, and no mouse confinement. A setting missing from an existing profile takes the new default too.
+  - Add unit tests for Scale2x and the new option (81 tests).
 
 ### v1.6 (2026-12-25)
   - Add filters that smooth jagged edges: xBR, xBRZ and ScaleFX (`filtering` 4, 6 and 8).
