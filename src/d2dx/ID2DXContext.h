@@ -54,5 +54,9 @@ namespace d2dx
 		
 		virtual bool IsFeatureEnabled(
 			_In_ Feature feature) = 0;
+
+		/* Whether the game version allows the feature, whatever the setting. */
+		virtual bool IsFeatureSupported(
+			_In_ Feature feature) = 0;
 	};
 }

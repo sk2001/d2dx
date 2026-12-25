@@ -399,7 +399,7 @@ void Overlay::DrawPerformanceTab()
 	}
 
 	FlagBox(options, "Fluidité à FPS élevés", OptionsFlag::NoMotionPrediction, true,
-		"Prédiction de mouvement : le jeu s'anime au-delà de 25 images par seconde.", true);
+		"Prédiction de mouvement : le jeu s'anime au-delà de 25 images par seconde.");
 }
 
 void Overlay::DrawCounterTab()
@@ -604,7 +604,7 @@ bool Overlay::RestartNeeded() const
 	const OptionsFlag restartFlags[] =
 	{
 		OptionsFlag::AllowOversize, OptionsFlag::NoFpsFix, OptionsFlag::NoResMod, OptionsFlag::NoWide,
-		OptionsFlag::NoMotionPrediction, OptionsFlag::NoCompatModeFix,
+		OptionsFlag::NoCompatModeFix,
 	};
 
 	for (OptionsFlag flag : restartFlags)

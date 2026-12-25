@@ -1267,7 +1267,9 @@ Offset D2DXContext::BeginDrawImage(
 		return offset;
 	}
 
-	if (currentlyDrawingUnit)
+	const bool unitPrediction = IsFeatureEnabled(Feature::UnitMotionPrediction);
+
+	if (currentlyDrawingUnit && unitPrediction)
 	{
 		_unitMotionPredictor.SetUnitScreenPos(currentlyDrawingUnit, pos.x, pos.y);
 
@@ -1287,6 +1289,7 @@ Offset D2DXContext::BeginDrawImage(
 		if (d2Function == D2Function::D2Gfx_DrawShadow)
 		{
 			const bool isPlayerShadow =
+				unitPrediction &&
 				_playerScreenPos.x > 0 &&
 				max(abs(pos.x - _playerScreenPos.x), abs(pos.y - _playerScreenPos.y)) < 8;
 
@@ -1294,7 +1297,7 @@ Offset D2DXContext::BeginDrawImage(
 			{
 				_scratchBatch.SetTextureCategory(TextureCategory::Player);
 			}
-			else
+			else if (unitPrediction)
 			{
 				offset = _unitMotionPredictor.GetOffsetForShadow(pos.x, pos.y);
 			}
@@ -1329,6 +1332,14 @@ _Use_decl_annotations_
 bool D2DXContext::IsFeatureEnabled(
 	Feature feature)
 {
+	/* The setting can change while the game runs. */
+	return !_options.GetFlag(OptionsFlag::NoMotionPrediction) && IsFeatureSupported(feature);
+}
+
+_Use_decl_annotations_
+bool D2DXContext::IsFeatureSupported(
+	Feature feature)
+{
 	if (!_areFeatureFlagsInitialized)
 	{
 		const auto gameVersion = _gameHelper->GetVersion();
@@ -1336,28 +1347,24 @@ bool D2DXContext::IsFeatureEnabled(
 		_featureFlags = 0;
 		D2DX_LOG("Feature flags:");
 
-		if (!_options.GetFlag(OptionsFlag::NoMotionPrediction))
+		if (gameVersion == GameVersion::Lod109d ||
+			gameVersion == GameVersion::Lod112 ||
+			gameVersion == GameVersion::Lod113c ||
+			gameVersion == GameVersion::Lod113d ||
+			gameVersion == GameVersion::Lod114d)
 		{
-			if (
-				gameVersion == GameVersion::Lod109d ||
-				gameVersion == GameVersion::Lod112 ||
-				gameVersion == GameVersion::Lod113c ||
-				gameVersion == GameVersion::Lod113d ||
-				gameVersion == GameVersion::Lod114d)
-			{
-				_featureFlags |= (uint32_t)Feature::UnitMotionPrediction;
-				D2DX_LOG("  UnitMotionPrediction");
-				_featureFlags |= (uint32_t)Feature::WeatherMotionPrediction;
-				D2DX_LOG("  WeatherMotionPrediction");
-			}
+			_featureFlags |= (uint32_t)Feature::UnitMotionPrediction;
+			D2DX_LOG("  UnitMotionPrediction");
+			_featureFlags |= (uint32_t)Feature::WeatherMotionPrediction;
+			D2DX_LOG("  WeatherMotionPrediction");
+		}
 
-			if (gameVersion == GameVersion::Lod113c ||
-				gameVersion == GameVersion::Lod113d ||
-				gameVersion == GameVersion::Lod114d)
-			{
-				_featureFlags |= (uint32_t)Feature::TextMotionPrediction;
-				D2DX_LOG("  TextMotionPrediction");
-			}
+		if (gameVersion == GameVersion::Lod113c ||
+			gameVersion == GameVersion::Lod113d ||
+			gameVersion == GameVersion::Lod114d)
+		{
+			_featureFlags |= (uint32_t)Feature::TextMotionPrediction;
+			D2DX_LOG("  TextMotionPrediction");
 		}
 
 		_areFeatureFlagsInitialized = true;

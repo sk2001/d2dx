@@ -172,6 +172,10 @@ namespace d2dx
 		virtual bool IsFeatureEnabled(
 			_In_ Feature feature) override;
 
+		/* Whether the game version allows the feature, whatever the setting. */
+		virtual bool IsFeatureSupported(
+			_In_ Feature feature) override;
+
 #pragma endregion ID2DXContext
 
 #pragma region IWin32InterceptionHandler

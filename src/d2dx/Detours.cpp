@@ -762,7 +762,7 @@ void d2dx::AttachLateDetours(
 		DetourAttach(&(PVOID&)D2Win_DrawRectangledText_Real, D2Win_DrawRectangledText_Hooked);
 	}
 
-	if (d2dxContext->IsFeatureEnabled(Feature::UnitMotionPrediction))
+	if (d2dxContext->IsFeatureSupported(Feature::UnitMotionPrediction))
 	{
 		assert(D2Client_DrawUnit_Real);
 		DetourAttach(&(PVOID&)D2Client_DrawUnit_Real,
@@ -777,7 +777,7 @@ void d2dx::AttachLateDetours(
 		}
 	}
 
-	if (d2dxContext->IsFeatureEnabled(Feature::WeatherMotionPrediction))
+	if (d2dxContext->IsFeatureSupported(Feature::WeatherMotionPrediction))
 	{
 		assert(D2Client_DrawWeatherParticles_Real);
 		DetourAttach(&(PVOID&)D2Client_DrawWeatherParticles_Real,
