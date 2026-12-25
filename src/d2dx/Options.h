@@ -225,26 +225,26 @@ namespace d2dx
 
 	private:
 		uint32_t _flags = 0;
-		int32_t _windowScale = 1;
+		int32_t _windowScale = 2;
 		Offset _windowPosition{ -1, -1 };
-		Size _userSpecifiedGameSize{ -1, -1 };
-		FilteringOption _filtering{ FilteringOption::HighQuality };
+		Size _userSpecifiedGameSize{ 1068, 600 };
+		FilteringOption _filtering{ FilteringOption::Anime4k };
 		int32_t _monitor = 0;
 		int32_t _fpsLimit = 0;
-		ScalingMode _scaling = ScalingMode::Auto;
+		ScalingMode _scaling = ScalingMode::Proportional;
 		int32_t _scanlines = 0;
 		int32_t _sharpness = 0;
 		int32_t _backgroundFpsLimit = 0;
-		int32_t _uiScale = 0;
+		int32_t _uiScale = 97;
 		Hotkey _hotkeys[(int32_t)HotkeyAction::Count] =
 		{
 			{ true, false, false, VK_F1 },
 			{ true, false, false, VK_F12 },
 			{ true, false, false, VK_F2 },
 		};
-		int32_t _brightness = 0;
-		int32_t _contrast = 100;
-		Offset _fpsPosition{ -1, -1 };
+		int32_t _brightness = 9;
+		int32_t _contrast = 120;
+		Offset _fpsPosition{ 0, 0 };
 		Language _language = Language::English;
 	};
 }

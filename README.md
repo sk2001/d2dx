@@ -107,31 +107,31 @@ A profile file has the format of `d2dx-defaults.cfg`, which describes every sett
 
 | Key | Default | Description |
 |---|---|---|
-| `scale` | `1` | Integer scale of the framed window, 1 to 3. |
+| `scale` | `2` | Integer scale of the framed window, 1 to 3. |
 | `position` | `[-1,-1]` | Window position. `[-1,-1]` centers it. |
-| `frameless` | `false` | Removes the frame of the framed window. |
+| `frameless` | `true` | Removes the frame of the framed window. |
 | `windowed` | `false` | Starts windowed (same as `-w`). |
-| `borderless` | `false` | In windowed mode, the window has no frame and fills the work area of the screen. |
+| `borderless` | `true` | In windowed mode, the window has no frame and fills the work area of the screen. |
 | `monitor` | `0` | `0` is the primary monitor (a borderless window follows the monitor it is on). `N` uses the Nth monitor in system order. |
 | `alwaysontop` | `false` | Keeps the window above others in windowed modes. |
-| `rememberposition` | `false` | Saves the window position to the cfg file after the window is moved. |
+| `rememberposition` | `true` | Saves the window position to the cfg file after the window is moved. |
 
 **`[game]`**
 
 | Key | Default | Description |
 |---|---|---|
-| `size` | `[-1,-1]` | Game size. `[-1,-1]` lets D2DX choose a size that suits your screen. |
-| `filtering` | `0` | `0` sharp, `1` bilinear, `2` Catmull-Rom, `3` sharp at integer scales and Catmull-Rom otherwise, `4` xBR (smooths jagged edges), `5` AMD FSR 1, `6` xBRZ, `7` CRT screen, `8` ScaleFX, `9` Anime4K. In-game text is drawn again without the filter, so that it stays sharp. |
-| `oversize` | `false` | Experimental: lets the game size exceed the desktop size. |
-| `smoothtextures` | `false` | Smooths sprites and scenery with Scale2x and renders the game at twice its size. In-game text is left as it is. Uses more memory and graphics power. Applies at the next start. |
+| `size` | `[1068,600]` | Game size. `[-1,-1]` lets D2DX choose a size that suits your screen. |
+| `filtering` | `9` | `0` sharp, `1` bilinear, `2` Catmull-Rom, `3` sharp at integer scales and Catmull-Rom otherwise, `4` xBR (smooths jagged edges), `5` AMD FSR 1, `6` xBRZ, `7` CRT screen, `8` ScaleFX, `9` Anime4K. In-game text is drawn again without the filter, so that it stays sharp. |
+| `oversize` | `true` | Experimental: lets the game size exceed the desktop size. |
+| `smoothtextures` | `true` | Smooths sprites and scenery with Scale2x and renders the game at twice its size. In-game text is left as it is. Uses more memory and graphics power. Applies at the next start. |
 | `fpslimit` | `0` | Frame-rate cap. `0` means no limit. |
 | `autofpslimit` | `false` | Caps the frame rate at the refresh rate of the monitor minus 3 (for example 117 on a 120 Hz screen), which keeps variable refresh rate engaged. Combined with `fpslimit` (the lower one applies). |
 | `backgroundfpslimit` | `0` | Frame-rate cap while the window is not focused, 30 to 240. `0` means no limit. Only the display is slowed down, not the game logic. |
-| `scaling` | `0` | `0` automatic, `1` integer scale with black bars, `2` proportional, `3` stretched to the window. |
+| `scaling` | `2` | `0` automatic, `1` integer scale with black bars, `2` proportional, `3` stretched to the window. |
 | `sharpness` | `0` | 0 to 100 (percent). Sharpens the displayed image (CAS). With FSR 1, which always sharpens, makes it stronger. |
 | `scanlines` | `0` | 0 to 100 (percent). Darkens the gaps between game pixel rows, from a 2x scale. |
-| `brightness` | `0` | -50 to 50 (percent). |
-| `contrast` | `100` | 50 to 150 (percent). |
+| `brightness` | `9` | -50 to 50 (percent). |
+| `contrast` | `120` | 50 to 150 (percent). |
 
 **`[keys]`**: `menu`, `screenshot`, `mouselock` (see Hotkeys).
 
@@ -140,16 +140,16 @@ A profile file has the format of `d2dx-defaults.cfg`, which describes every sett
 | Key | Default | Description |
 |---|---|---|
 | `language` | `"en"` | Language of the menu and of its notices: `"en"` (English) or `"fr"` (French). |
-| `uiscale` | `0` | Size of the menu in percent, 50 to 400. `0` is automatic. |
-| `showfps` | `false` | Shows the frame rate in a corner of the screen. |
-| `fpsgraph` | `false` | With `showfps`, adds a graph of the frame rate over the last 10 seconds, with its minimum and maximum. |
-| `fpsposition` | `[-1,-1]` | Place of the frame rate counter, 0 to 1000 across the free space of the screen on each axis (`-1` is the top left). Drag the counter with the mouse while the menu is open: the position is saved at once, without the other unsaved settings. |
+| `uiscale` | `97` | Size of the menu in percent, 50 to 400. `0` is automatic. |
+| `showfps` | `true` | Shows the frame rate in a corner of the screen. |
+| `fpsgraph` | `true` | With `showfps`, adds a graph of the frame rate over the last 10 seconds, with its minimum and maximum. |
+| `fpsposition` | `[0,0]` | Place of the frame rate counter, 0 to 1000 across the free space of the screen on each axis (`-1` is the top left). Drag the counter with the mouse while the menu is open: the position is saved at once, without the other unsaved settings. |
 
 **`[optouts]`**: each is `false` by default; `true` turns the behavior off.
 
 | Key | Effect when `true` |
 |---|---|
-| `noclipcursor` | The mouse cursor is not confined to the game window. |
+| `noclipcursor` | The mouse cursor is not confined to the game window. On by default; the other opt-outs are off. |
 | `nofpsfix` | No basic fps fix (precludes high fps support). |
 | `noresmod` | No built-in resolution mod (precludes widescreen support). |
 | `nowide` | No widescreen game size. |

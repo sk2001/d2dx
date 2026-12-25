@@ -165,6 +165,13 @@ namespace
 
 Options::Options()
 {
+	for (OptionsFlag flag : {
+		OptionsFlag::Frameless, OptionsFlag::Borderless, OptionsFlag::RememberPosition,
+		OptionsFlag::AllowOversize, OptionsFlag::SmoothTextures,
+		OptionsFlag::ShowFps, OptionsFlag::FpsGraph, OptionsFlag::NoClipCursor })
+	{
+		SetFlag(flag, true);
+	}
 }
 
 Options::~Options() noexcept

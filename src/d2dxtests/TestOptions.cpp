@@ -29,16 +29,16 @@ namespace d2dxtests
 		TEST_METHOD(TestDefaults)
 		{
 			Options options;
-			Assert::AreEqual(1, options.GetWindowScale());
+			Assert::AreEqual(2, options.GetWindowScale());
 			Assert::AreEqual(-1, options.GetWindowPosition().x);
 			Assert::AreEqual(-1, options.GetWindowPosition().y);
-			Assert::AreEqual(-1, options.GetUserSpecifiedGameSize().width);
+			Assert::AreEqual(1068, options.GetUserSpecifiedGameSize().width);
 			Assert::AreEqual(0, options.GetMonitor());
 			Assert::AreEqual(0, options.GetFpsLimit());
-			Assert::AreEqual(0, options.GetBrightness());
-			Assert::AreEqual(100, options.GetContrast());
-			Assert::IsTrue(options.GetFiltering() == FilteringOption::HighQuality);
-			Assert::IsFalse(options.GetFlag(OptionsFlag::Borderless));
+			Assert::AreEqual(9, options.GetBrightness());
+			Assert::AreEqual(120, options.GetContrast());
+			Assert::IsTrue(options.GetFiltering() == FilteringOption::Anime4k);
+			Assert::IsTrue(options.GetFlag(OptionsFlag::Borderless));
 			Assert::IsFalse(options.GetFlag(OptionsFlag::NoVSync));
 		}
 
@@ -231,10 +231,10 @@ namespace d2dxtests
 		TEST_METHOD(TestNewSettings)
 		{
 			Options options;
-			Assert::IsTrue(options.GetScaling() == ScalingMode::Auto);
+			Assert::IsTrue(options.GetScaling() == ScalingMode::Proportional);
 			Assert::AreEqual(0, options.GetScanlines());
 			Assert::AreEqual(0, options.GetBackgroundFpsLimit());
-			Assert::AreEqual(0, options.GetUiScale());
+			Assert::AreEqual(97, options.GetUiScale());
 
 			options.SetScaling((ScalingMode)9);
 			Assert::IsTrue(options.GetScaling() == ScalingMode::Auto);
@@ -290,8 +290,8 @@ namespace d2dxtests
 		TEST_METHOD(TestFpsPosition)
 		{
 			Options options;
-			Assert::AreEqual(-1, options.GetFpsPosition().x);
-			Assert::AreEqual(-1, options.GetFpsPosition().y);
+			Assert::AreEqual(0, options.GetFpsPosition().x);
+			Assert::AreEqual(0, options.GetFpsPosition().y);
 
 			options.SetFpsPosition({ 5000, -50 });
 			Assert::AreEqual(1000, options.GetFpsPosition().x);
@@ -411,14 +411,14 @@ namespace d2dxtests
 			Assert::IsTrue(options.ToCfgText().find("dumptextures") == std::string::npos);
 		}
 
-		TEST_METHOD(TestSmoothTexturesIsOffByDefaultAndSaved)
+		TEST_METHOD(TestSmoothTexturesIsOnByDefaultAndCanBeTurnedOff)
 		{
 			Options options;
-			Assert::IsFalse(options.GetFlag(OptionsFlag::SmoothTextures));
-
-			options.ApplyCfg("[game]\nsmoothtextures=true\n");
 			Assert::IsTrue(options.GetFlag(OptionsFlag::SmoothTextures));
-			Assert::IsTrue(options.ToCfgText().find("smoothtextures=true") != std::string::npos);
+
+			options.ApplyCfg("[game]\nsmoothtextures=false\n");
+			Assert::IsFalse(options.GetFlag(OptionsFlag::SmoothTextures));
+			Assert::IsTrue(options.ToCfgText().find("smoothtextures=false") != std::string::npos);
 		}
 
 		TEST_METHOD(TestCfgOutOfRangeValuesAreClamped)
