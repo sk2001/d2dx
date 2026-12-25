@@ -216,6 +216,7 @@ D2DX is free software, but if you enjoy the project and want to buy me a coffee,
 Releases `v1.0`, `v1.1` and `v1.2` are from this repository ([sk2001/diablo2](https://github.com/sk2001/diablo2/releases)). The `0.99.x` entries below are from the original [bolrog/d2dx](https://github.com/bolrog/d2dx) project.
 
 ### v1.2 (2026-12-24)
+  - Fix the game minimizing when clicking outside of it in fullscreen mode.
   - Update stb_image_write to 1.19 and replace tomlc99 with tomlc17 (R261116) for reading `d2dx.cfg`.
   - Enable buffer security checks (`/GS`) in the Release build and build with warning level 4 without warnings.
   - Make the folder where the build copies the DLL configurable (`D2DXGameDir` MSBuild property).

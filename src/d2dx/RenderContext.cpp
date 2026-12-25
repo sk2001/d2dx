@@ -781,12 +781,11 @@ static LRESULT CALLBACK d2dxSubclassWndProc(
 		{
 			renderContext->UnclipCursor();
 
-			/* In windowed mode, don't let the game see the deactivation: it would otherwise
-			   minimize the window when the user clicks outside of it. */
-			if (renderContext->GetScreenMode() == ScreenMode::Windowed)
-			{
-				return 0;
-			}
+			/* Don't let the game see the deactivation: it would otherwise minimize the window
+			   when the user clicks outside of it. This applies to the framed and borderless
+			   windows as well as to fullscreen, since D2DX's fullscreen is a borderless window
+			   covering the desktop (not exclusive mode), which stays a normal window for ALT-TAB. */
+			return 0;
 		}
 	}
 	else if (uMsg == WM_SYSKEYDOWN || uMsg == WM_KEYDOWN)
