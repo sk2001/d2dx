@@ -230,7 +230,13 @@ D2DX uses the following third party libraries:
 
 ## Recent release history
 
-Releases `v1.0`, `v1.1`, `v1.2`, `v1.3`, `v1.3.1` and `v1.4` are from this repository ([sk2001/diablo2](https://github.com/sk2001/diablo2/releases)). The `0.99.x` entries below are from the original [bolrog/d2dx](https://github.com/bolrog/d2dx) project.
+Releases `v1.0`, `v1.1`, `v1.2`, `v1.3`, `v1.3.1`, `v1.4`, `v1.5` and `v1.6` are from this repository ([sk2001/diablo2](https://github.com/sk2001/diablo2/releases)). The `0.99.x` entries below are from the original [bolrog/d2dx](https://github.com/bolrog/d2dx) project.
+
+### v1.6 (2026-12-25)
+  - Add filters that smooth jagged edges: xBR, xBRZ and ScaleFX (`filtering` 4, 6 and 8).
+  - Add AMD FSR 1 upscaling, a CRT screen filter and the Anime4K neural network (`filtering` 5, 7 and 9).
+  - Add a sharpness setting (`sharpness`) that applies to every filter.
+  - Add unit tests for the new filters and the sharpness setting (77 tests).
 
 ### v1.5 (2026-12-25)
   - Translate the settings menu and its notices into English and French. The menu is now in English by default: choose French in the list at the right of the profile bar, then save.
