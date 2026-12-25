@@ -164,6 +164,7 @@
     <ClInclude Include="Metrics.h" />
     <ClInclude Include="FpsHistory.h" />
     <ClInclude Include="Options.h" />
+    <ClInclude Include="ProfileStore.h" />
     <ClInclude Include="Overlay.h" />
     <ClInclude Include="RenderContextResources.h" />
     <ClInclude Include="SurfaceIdTracker.h" />
@@ -244,6 +245,7 @@
     <ClCompile Include="TextMotionPredictor.cpp" />
     <ClCompile Include="Metrics.cpp" />
     <ClCompile Include="Options.cpp" />
+    <ClCompile Include="ProfileStore.cpp" />
     <ClCompile Include="RenderContextResources.cpp" />
     <ClCompile Include="SurfaceIdTracker.cpp" />
     <ClCompile Include="TextureCache.cpp" />

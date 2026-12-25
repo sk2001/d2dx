@@ -253,6 +253,9 @@ namespace d2dx
 		std::shared_ptr<IGameHelper> _gameHelper;
 		std::shared_ptr<ISimd> _simd;
 		std::unique_ptr<IBuiltinResMod> _builtinResMod;
+		/* Set while running (the resolution mod announces itself, or cannot be used). It is not the player's
+		   setting, which the profile keeps. */
+		bool _builtinResModDisabled = false;
 		std::shared_ptr<CompatibilityModeDisabler> _compatibilityModeDisabler;
 		TextureHasher _textureHasher;
 		UnitMotionPredictor _unitMotionPredictor;

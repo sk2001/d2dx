@@ -18,6 +18,7 @@
 */
 #include "pch.h"
 #include "D2DXContext.h"
+#include "ProfileStore.h"
 #include "Detours.h"
 #include "BuiltinResMod.h"
 #include "RenderContext.h"
@@ -41,8 +42,21 @@ extern uint32_t* currentlyDrawingWeatherParticleIndexPtr;
 static Options GetCommandLineOptions()
 {
 	Options options;
-	auto fileData = ReadTextFile("d2dx.cfg");
-	options.ApplyCfg(fileData.items);
+	ProfileStore profiles;
+	const std::string profile = profiles.Initialize(Options().ToCfgText());
+
+	std::string text;
+	if (profiles.Load(profile, text))
+	{
+		options.ApplyCfg(text.c_str());
+	}
+	else
+	{
+		/* The profiles folder could not be written. */
+		auto fileData = ReadTextFile("d2dx.cfg");
+		options.ApplyCfg(fileData.items);
+	}
+
 	options.ApplyCommandLine(GetCommandLineA());
 	return options;
 }
@@ -91,12 +105,12 @@ D2DXContext::D2DXContext(
 			_builtinResMod = std::make_unique<BuiltinResMod>(GetModuleHandleA("glide3x.dll"), GetSuggestedCustomResolution(), _gameHelper);
 			if (!_builtinResMod->IsActive())
 			{
-				_options.SetFlag(OptionsFlag::NoResMod, true);
+				_builtinResModDisabled = true;
 			}
 		}
 		catch (...)
 		{
-			_options.SetFlag(OptionsFlag::NoResMod, true);
+			_builtinResModDisabled = true;
 		}
 	}
 
@@ -182,7 +196,7 @@ void D2DXContext::OnSstWinOpen(
 	_threadId = GetCurrentThreadId();
 
 	Size windowSize = _gameHelper->GetConfiguredGameSize();
-	if (!_options.GetFlag(OptionsFlag::NoResMod))
+	if (!_options.GetFlag(OptionsFlag::NoResMod) && !_builtinResModDisabled)
 	{
 		windowSize = { 800,600 };
 	}
@@ -1156,7 +1170,7 @@ Size D2DXContext::GetSuggestedCustomResolution()
 
 void D2DXContext::DisableBuiltinResMod()
 {
-	_options.SetFlag(OptionsFlag::NoResMod, true);
+	_builtinResModDisabled = true;
 }
 
 const Options& D2DXContext::GetOptions() const

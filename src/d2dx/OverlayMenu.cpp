@@ -150,7 +150,7 @@ void Overlay::DrawUi()
 
 	const ImVec2 size(
 		min(620.0f * uiScale, io.DisplaySize.x * 0.96f),
-		min(430.0f * uiScale, io.DisplaySize.y * 0.94f));
+		min(460.0f * uiScale, io.DisplaySize.y * 0.94f));
 
 	ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x * 0.5f, io.DisplaySize.y * 0.5f), ImGuiCond_FirstUseEver, ImVec2(0.5f, 0.5f));
 	ImGui::SetNextWindowSize(size);
@@ -163,6 +163,7 @@ void Overlay::DrawUi()
 	{
 		const float footerHeight = ImGui::GetFrameHeightWithSpacing() + ImGui::GetTextLineHeightWithSpacing() + ImGui::GetStyle().ItemSpacing.y;
 
+		DrawProfileBar();
 		DrawNavigation(footerHeight);
 		ImGui::SameLine();
 
@@ -376,7 +377,7 @@ void Overlay::DrawPerformanceTab()
 	}
 	else if (limit == 1 && options.GetFpsLimit() > 0)
 	{
-		ImGui::TextDisabled("Plafond supplémentaire de %d FPS (d2dx.cfg).", options.GetFpsLimit());
+		ImGui::TextDisabled("Plafond supplémentaire de %d FPS (défini dans le profil).", options.GetFpsLimit());
 	}
 
 	FlagBox(options, "Synchronisation verticale (VSync)", OptionsFlag::NoVSync, true, "Évite les déchirures de l'image.");
@@ -469,9 +470,6 @@ void Overlay::DrawAdvancedTab()
 {
 	Options& options = _d2dxContext->GetMutableOptions();
 
-	ImGui::SeparatorText("Préréglages");
-	DrawPresets();
-
 	ImGui::SeparatorText("Correctifs et compatibilité");
 
 	FlagBox(options, "Correctif FPS", OptionsFlag::NoFpsFix, true, "Régularise les images et le curseur. Nécessaire aux FPS élevés.", true);
@@ -502,7 +500,7 @@ void Overlay::DrawAdvancedTab()
 		ImGui::OpenPopup("Rétablir les valeurs par défaut ?");
 	}
 
-	if (Confirm("Rétablir les valeurs par défaut ?", "Tous les réglages affichés seront remplacés.\nd2dx.cfg ne change qu'à l'enregistrement."))
+	if (Confirm("Rétablir les valeurs par défaut ?", "Tous les réglages affichés seront remplacés.\nLe profil ne change qu'à l'enregistrement."))
 	{
 		ResetToDefaults();
 		_status = "Valeurs par défaut rétablies (non enregistrées).";
@@ -580,8 +578,10 @@ void Overlay::DrawFooter()
 
 	if (ImGui::Button("Enregistrer"))
 	{
-		_status = SaveCfg() ? "Réglages enregistrés (ancienne version : d2dx.cfg.bak)." : "Échec de l'enregistrement de d2dx.cfg.";
+		_status = SaveProfile() ? "Profil « " + _activeProfile + " » enregistré." : "Échec de l'enregistrement du profil.";
 	}
+
+	Help("Enregistre les réglages dans le profil utilisé.");
 
 	ImGui::SameLine();
 
@@ -620,54 +620,116 @@ bool Overlay::RestartNeeded() const
 		options.GetUserSpecifiedGameSize().height != _initial.GetUserSpecifiedGameSize().height;
 }
 
-void Overlay::DrawPresets()
+void Overlay::DrawProfileBar()
 {
-	const bool hasSelection = _selectedPreset >= 0 && _selectedPreset < (int32_t)_presets.size();
-	const char* current = hasSelection ? _presets[_selectedPreset].c_str() : "(aucun)";
+	const bool unsaved = BuildCfgText() != _savedText;
+	bool confirmSwitch = false;
 
-	if (ImGui::BeginCombo("Préréglage", current))
+	ImGui::AlignTextToFramePadding();
+	ImGui::TextColored(Gold, "Profil");
+	ImGui::SameLine();
+	ImGui::SetNextItemWidth(220.0f * _themeScale);
+
+	if (ImGui::BeginCombo("##profile", _activeProfile.c_str()))
 	{
-		for (int32_t i = 0; i < (int32_t)_presets.size(); ++i)
+		for (const std::string& name : _profileNames)
 		{
-			if (ImGui::Selectable(_presets[i].c_str(), i == _selectedPreset))
+			if (ImGui::Selectable(name.c_str(), name == _activeProfile) && name != _activeProfile)
 			{
-				_selectedPreset = i;
+				_requestedProfile = name;
+				confirmSwitch = unsaved;
+				if (!unsaved)
+				{
+					_status = SwitchProfile(name) ? "Profil « " + name + " » chargé." : "Échec du chargement du profil.";
+				}
 			}
 		}
 		ImGui::EndCombo();
 	}
+	Help("Le profil choisi sera aussi chargé au prochain démarrage.");
 
-	ImGui::BeginDisabled(!hasSelection);
-	if (ImGui::Button("Charger"))
-	{
-		_status = LoadPreset(_presets[_selectedPreset]) ? "Préréglage chargé (non enregistré)." : "Échec du chargement du préréglage.";
-	}
 	ImGui::SameLine();
+	if (ImGui::Button("Nouveau..."))
+	{
+		_profileName[0] = 0;
+		ImGui::OpenPopup("Nouveau profil");
+	}
+	Help("Crée un profil à partir des réglages affichés.");
+
+	ImGui::SameLine();
+	const bool isDefault = _activeProfile == ProfileStore::DefaultName;
+	ImGui::BeginDisabled(isDefault);
 	if (ImGui::Button("Supprimer..."))
 	{
-		ImGui::OpenPopup("Supprimer le préréglage ?");
+		ImGui::OpenPopup("Supprimer le profil ?");
 	}
 	ImGui::EndDisabled();
+	Help(isDefault ? "Le profil Default ne peut pas être supprimé." : "Supprime le profil utilisé.");
 
-	if (hasSelection && Confirm("Supprimer le préréglage ?", ("Le préréglage « " + _presets[_selectedPreset] + " » sera supprimé définitivement.").c_str()))
+	/* Opened here, outside the combo, so that the popup belongs to the menu window. */
+	if (confirmSwitch)
 	{
-		_status = DeletePreset(_presets[_selectedPreset]) ? "Préréglage supprimé." : "Échec de la suppression.";
-		RefreshPresets();
+		ImGui::OpenPopup("Changer de profil ?");
 	}
 
-	ImGui::InputText("Nom", _presetName, IM_ARRAYSIZE(_presetName));
+	if (Confirm("Changer de profil ?", "Les modifications non enregistrées seront perdues."))
+	{
+		_status = SwitchProfile(_requestedProfile) ? "Profil « " + _requestedProfile + " » chargé." : "Échec du chargement du profil.";
+	}
+
+	if (!isDefault && Confirm("Supprimer le profil ?", ("Le profil « " + _activeProfile + " » sera supprimé définitivement.").c_str()))
+	{
+		_status = DeleteActiveProfile() ? "Profil supprimé, retour au profil Default." : "Échec de la suppression.";
+	}
+
+	DrawNewProfilePopup();
+	ImGui::Separator();
+}
+
+void Overlay::DrawNewProfilePopup()
+{
+	if (!ImGui::BeginPopupModal("Nouveau profil", nullptr, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings))
+	{
+		return;
+	}
+
+	_popupOpen = true;
+	ImGui::TextUnformatted("Le nouveau profil reprend les réglages affichés.");
+
+	if (ImGui::IsWindowAppearing())
+	{
+		ImGui::SetKeyboardFocusHere();
+	}
+	const bool entered = ImGui::InputText("Nom", _profileName, IM_ARRAYSIZE(_profileName), ImGuiInputTextFlags_EnterReturnsTrue);
+
+	const bool valid = ProfileStore::IsValidName(_profileName);
+	const bool taken = valid && _profiles.Exists(_profileName);
+
+	if (taken)
+	{
+		ImGui::TextColored(Warning, "Ce nom est déjà utilisé.");
+	}
+	else
+	{
+		ImGui::TextDisabled("Lettres sans accent, chiffres, espace, - et _.");
+	}
+
+	ImGui::BeginDisabled(!valid || taken);
+	const bool create = ImGui::Button("Créer") || (entered && valid && !taken);
+	ImGui::EndDisabled();
+
+	if (create)
+	{
+		const std::string name = _profileName;
+		_status = CreateProfile(name) ? "Profil « " + name + " » créé." : "Échec de la création du profil.";
+		ImGui::CloseCurrentPopup();
+	}
+
 	ImGui::SameLine();
-	if (ImGui::Button("Créer"))
+	if (ImGui::Button("Retour") || _closePopup)
 	{
-		if (SavePreset(_presetName))
-		{
-			_status = "Préréglage enregistré.";
-			RefreshPresets();
-		}
-		else
-		{
-			_status = "Nom invalide (lettres, chiffres, espace, - et _ seulement).";
-		}
+		ImGui::CloseCurrentPopup();
 	}
-	Help("Enregistre les réglages actuels sous ce nom.");
+
+	ImGui::EndPopup();
 }

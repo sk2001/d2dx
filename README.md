@@ -67,13 +67,12 @@ This repository, [sk2001/diablo2](https://github.com/sk2001/diablo2), is based o
 
 Press **CTRL-F1** during the game to open the settings menu (ESC or the same shortcut closes it). While it is open, the mouse and keyboard do not reach the game. Almost every setting can be changed live. A setting marked with `*` takes effect the next time the game starts.
 
-The settings are grouped in tabs: **Affichage** (window, scaling, game size), **Image**, **Performances**, **Compteur** (FPS counter and menu size), **Commandes** (hotkeys, mouse) and **Avancé** (presets, fixes, maintenance). Rest the mouse on a setting to read what it does. Settings that do not apply are hidden.
+The settings are grouped in tabs: **Affichage** (window, scaling, game size), **Image**, **Performances**, **Compteur** (FPS counter and menu size), **Commandes** (hotkeys, mouse) and **Avancé** (fixes, maintenance). Rest the mouse on a setting to read what it does. Settings that do not apply are hidden.
 
 The menu also has:
-  - **Enregistrer**: writes every setting to the configuration file (the previous file is kept as `d2dx.cfg.bak`).
-  - **Annuler les modifications**: goes back to the saved settings.
+  - **Enregistrer**: writes every setting to the profile in use (the previous file is kept as `<name>.cfg.bak`).
+  - **Annuler les modifications**: goes back to the settings of the profile.
   - **Valeurs par défaut**: restores the default settings, after a confirmation (not saved until you click Enregistrer).
-  - **Préréglages**: saves the current settings as a named preset in the `d2dx-presets` folder, and loads or deletes presets.
   - **Exporter un diagnostic**: writes `d2dx-diagnostic.txt` (version, Windows, GPU, sizes, settings), useful for bug reports.
   - The build version, an optional FPS counter with a graph, and a frame-rate limiter.
 
@@ -92,7 +91,15 @@ A hotkey is written as modifiers (`ctrl`, `alt`, `shift`) and one key joined by 
 
 ### Configuration file
 
-D2DX reads `d2dx.cfg` from the game folder. Copy `d2dx-defaults.cfg` (it describes every setting) and rename it, or let the menu write it for you. Missing settings keep their defaults.
+The settings live in **profiles**, one file per profile in the `d2dx-profiles` folder of the game. The bar at the top of the menu shows the profile in use:
+
+  - Choosing another profile loads it at once, and it is the one loaded at the next start. You are asked first if there are unsaved changes.
+  - **Nouveau**: creates a profile from the settings on screen and switches to it.
+  - **Supprimer**: deletes the profile in use and returns to `Default`, which cannot be deleted.
+
+The first time, D2DX creates the `Default` profile. If there is a `d2dx.cfg` from an earlier version, its settings become `Default`, and the presets of the `d2dx-presets` folder become profiles. These older files are left in place and are not read again.
+
+A profile file has the format of `d2dx-defaults.cfg`, which describes every setting. Missing settings keep their defaults.
 
 **`[window]`**
 
@@ -162,8 +169,7 @@ Command-line switches are applied after the cfg file.
 
 | File or folder | Written by |
 |---|---|
-| `d2dx.cfg`, `d2dx.cfg.bak` | The menu, when you save. |
-| `d2dx-presets\` | The menu, presets. |
+| `d2dx-profiles\` | D2DX and the menu: the profiles, their backups, and `active.txt` (the profile in use). |
 | `screenshots\` | The screenshot hotkey. |
 | `d2dx-diagnostic.txt` | The menu, diagnostic export. |
 | `d2dx-crash.txt` | D2DX, after a fatal error or an unhandled exception. |
@@ -182,7 +188,7 @@ GitHub Actions builds the DLL and runs the tests on every push. Pushing a tag th
 
 ### Adding a setting
 
-Every setting saved in `d2dx.cfg` is described once, in the table at the top of `src/d2dx/Options.cpp`. That table drives reading the file, writing it and the command-line switches. To add one: add a line to the table, add the getter and setter (or a flag in `OptionsFlag`), add it to `d2dx-defaults.cfg` and to the tables above, and add a widget to the menu in `src/d2dx/OverlayMenu.cpp` if it should be editable there.
+Every setting saved in a profile is described once, in the table at the top of `src/d2dx/Options.cpp`. That table drives reading the file, writing it and the command-line switches. To add one: add a line to the table, add the getter and setter (or a flag in `OptionsFlag`), add it to `d2dx-defaults.cfg` and to the tables above, and add a widget to the menu in `src/d2dx/OverlayMenu.cpp` if it should be editable there.
 
 ## Troubleshooting
 

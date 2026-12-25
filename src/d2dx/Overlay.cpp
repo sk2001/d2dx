@@ -21,7 +21,6 @@
 #include "Version.h"
 
 #include <algorithm>
-#include <cctype>
 
 #include "../../thirdparty/imgui/imgui.h"
 #include "../../thirdparty/imgui/imgui_impl_win32.h"
@@ -56,6 +55,7 @@ Overlay::Overlay(
 	ImGui_ImplWin32_Init(hWnd);
 	ImGui_ImplDX11_Init(device, deviceContext);
 
+	_activeProfile = _profiles.GetActive();
 	_savedText = BuildCfgText();
 }
 
@@ -138,6 +138,7 @@ void Overlay::ResetToDefaults()
 bool Overlay::ExportDiagnostic()
 {
 	std::string text = "Game version: " + std::to_string((int32_t)_d2dxContext->GetGameVersion()) + "\r\n";
+	text += "Profile: " + _activeProfile + "\r\n";
 	text += _renderContext->GetDiagnosticText();
 	text += "\r\n[cfg]\r\n";
 	text += BuildCfgText();
@@ -165,7 +166,7 @@ void Overlay::Toggle()
 	{
 		_mode = _renderContext->GetWindowMode();
 		SyncUiStateFromOptions();
-		RefreshPresets();
+		RefreshProfiles();
 		_status.clear();
 	}
 
@@ -205,7 +206,7 @@ void Overlay::OnWindowMoved(
 	_positionCentered = false;
 	_position[0] = max(0, x);
 	_position[1] = max(0, y);
-	SaveCfg();
+	PersistSetting([x, y](Options& saved) { saved.SetWindowPosition({ x, y }); });
 }
 
 _Use_decl_annotations_
@@ -516,29 +517,34 @@ bool Overlay::WriteTextFile(
 
 void Overlay::SaveFpsPosition()
 {
+	const Offset position = _d2dxContext->GetOptions().GetFpsPosition();
+	PersistSetting([position](Options& saved) { saved.SetFpsPosition(position); });
+}
+
+_Use_decl_annotations_
+void Overlay::PersistSetting(
+	const std::function<void(Options&)>& change)
+{
 	Options saved;
 	saved.ApplyCfg(_savedText.c_str());
-	saved.SetFpsPosition(_d2dxContext->GetOptions().GetFpsPosition());
+	change(saved);
 
 	const std::string text = saved.ToCfgText();
-	CopyFileA("d2dx.cfg", "d2dx.cfg.bak", FALSE);
 
-	if (WriteTextFile("d2dx.cfg", text))
+	if (_profiles.Save(_activeProfile, text))
 	{
 		_savedText = text;
 	}
 	else
 	{
-		ShowToast("Échec de l'enregistrement de la position du compteur.");
+		ShowToast("Échec de l'enregistrement dans le profil.");
 	}
 }
 
-bool Overlay::SaveCfg()
+bool Overlay::SaveProfile()
 {
-	CopyFileA("d2dx.cfg", "d2dx.cfg.bak", FALSE);
-
 	const std::string text = BuildCfgText();
-	if (!WriteTextFile("d2dx.cfg", text))
+	if (!_profiles.Save(_activeProfile, text))
 	{
 		return false;
 	}
@@ -547,102 +553,76 @@ bool Overlay::SaveCfg()
 	return true;
 }
 
-static const char* PresetDirectory = "d2dx-presets";
-
-void Overlay::RefreshPresets()
+void Overlay::RefreshProfiles()
 {
-	_presets.clear();
-
-	WIN32_FIND_DATAA findData;
-	HANDLE handle = FindFirstFileA((std::string(PresetDirectory) + "\\*.cfg").c_str(), &findData);
-
-	if (handle != INVALID_HANDLE_VALUE)
-	{
-		do
-		{
-			std::string name = findData.cFileName;
-			name.resize(name.size() - 4); /* strip ".cfg" */
-			_presets.push_back(name);
-		} while (FindNextFileA(handle, &findData));
-
-		FindClose(handle);
-	}
-
-	std::sort(_presets.begin(), _presets.end());
-	_selectedPreset = _presets.empty() ? -1 : min(_selectedPreset, (int32_t)_presets.size() - 1);
+	_profileNames = _profiles.List();
 }
 
 _Use_decl_annotations_
-bool Overlay::SavePreset(
+bool Overlay::SwitchProfile(
 	const std::string& name)
 {
-	if (name.empty())
-	{
-		return false;
-	}
-
-	/* Only simple names: letters, digits, space, '-' and '_'. */
-	for (char c : name)
-	{
-		if (!isalnum((unsigned char)c) && c != ' ' && c != '-' && c != '_')
-		{
-			return false;
-		}
-	}
-
-	CreateDirectoryA(PresetDirectory, nullptr);
-	return WriteTextFile((std::string(PresetDirectory) + "\\" + name + ".cfg").c_str(), BuildCfgText());
-}
-
-_Use_decl_annotations_
-bool Overlay::LoadPreset(
-	const std::string& name)
-{
-	FILE* file = nullptr;
-	if (fopen_s(&file, (std::string(PresetDirectory) + "\\" + name + ".cfg").c_str(), "rb") != 0 || !file)
-	{
-		return false;
-	}
-
 	std::string text;
-	char buffer[1024];
-	size_t read;
-	while ((read = fread(buffer, 1, sizeof(buffer), file)) > 0 && text.size() < 65000)
+	if (!_profiles.Load(name, text))
 	{
-		text.append(buffer, read);
+		return false;
 	}
-	fclose(file);
 
-	_d2dxContext->GetMutableOptions().ApplyCfg(text.c_str());
-	ApplyChangedOptions();
+	/* A setting missing from the profile takes its default, not the value of the previous profile. */
+	LoadOptions(text);
+	_activeProfile = name;
+	_savedText = _d2dxContext->GetOptions().ToCfgText(_mode);
+	_profiles.SetActive(name);
 	return true;
 }
 
+_Use_decl_annotations_
+bool Overlay::CreateProfile(
+	const std::string& name)
+{
+	const std::string text = BuildCfgText();
+	if (!_profiles.Create(name, text))
+	{
+		return false;
+	}
+
+	_activeProfile = name;
+	_savedText = text;
+	_profiles.SetActive(name);
+	RefreshProfiles();
+	return true;
+}
+
+bool Overlay::DeleteActiveProfile()
+{
+	if (!_profiles.Delete(_activeProfile))
+	{
+		return false;
+	}
+
+	RefreshProfiles();
+	return SwitchProfile(ProfileStore::DefaultName);
+}
+
 void Overlay::RevertToSaved()
+{
+	LoadOptions(_savedText);
+}
+
+_Use_decl_annotations_
+void Overlay::LoadOptions(
+	const std::string& text)
 {
 	Options& options = _d2dxContext->GetMutableOptions();
 	const bool dumpTextures = options.GetFlag(OptionsFlag::DbgDumpTextures);
 
 	options = Options();
-	options.SetFlag(OptionsFlag::DbgDumpTextures, dumpTextures); /* not stored in the file */
-	options.ApplyCfg(_savedText.c_str());
-	ApplyChangedOptions();
-}
-
-void Overlay::ApplyChangedOptions()
-{
-	const Options& options = _d2dxContext->GetOptions();
+	options.SetFlag(OptionsFlag::DbgDumpTextures, dumpTextures); /* not stored in profiles */
+	options.ApplyCfg(text.c_str());
 
 	_mode = !options.GetFlag(OptionsFlag::Windowed) ? 2 : (options.GetFlag(OptionsFlag::Borderless) ? 1 : 0);
 	SyncUiStateFromOptions();
 
 	_renderContext->RefreshCursorClip();
 	_renderContext->RequestWindowUpdate(_mode);
-}
-
-_Use_decl_annotations_
-bool Overlay::DeletePreset(
-	const std::string& name)
-{
-	return DeleteFileA((std::string(PresetDirectory) + "\\" + name + ".cfg").c_str()) != 0;
 }

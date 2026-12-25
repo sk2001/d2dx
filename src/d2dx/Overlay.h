@@ -19,7 +19,9 @@
 #include "Types.h"
 #include "Options.h"
 #include "FpsHistory.h"
+#include "ProfileStore.h"
 
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -76,7 +78,7 @@ namespace d2dx
 			_In_z_ const char* text);
 		void SyncUiStateFromOptions();
 		void DrawFps();
-		/* Writes the position of the FPS counter to d2dx.cfg, without the other unsaved settings. */
+		/* Writes the position of the FPS counter to the profile, without the other unsaved settings. */
 		void SaveFpsPosition();
 		void DrawToast(
 			_In_ int64_t nowTicks);
@@ -92,7 +94,8 @@ namespace d2dx
 		void DrawCounterTab();
 		void DrawControlsTab();
 		void DrawAdvancedTab();
-		void DrawPresets();
+		void DrawProfileBar();
+		void DrawNewProfilePopup();
 		void DrawFooter();
 		bool Confirm(
 			_In_z_ const char* title,
@@ -100,20 +103,25 @@ namespace d2dx
 		bool RestartNeeded() const;
 		void CaptureHotkey(
 			_In_ WPARAM wParam);
-		void RevertToSaved();
-		void ApplyChangedOptions();
-		bool DeletePreset(
+		/* Writes one change to the profile in use, without the other unsaved settings. */
+		void PersistSetting(
+			_In_ const std::function<void(Options&)>& change);
+		bool SaveProfile();
+		void RefreshProfiles();
+		/* Unsaved changes are lost. */
+		bool SwitchProfile(
 			_In_ const std::string& name);
+		/* A new profile with the current settings, which becomes the one in use. */
+		bool CreateProfile(
+			_In_ const std::string& name);
+		bool DeleteActiveProfile();
+		void RevertToSaved();
+		void LoadOptions(
+			_In_ const std::string& text);
 		std::string BuildCfgText() const;
-		bool SaveCfg();
 		bool WriteTextFile(
 			_In_z_ const char* path,
 			_In_ const std::string& text) const;
-		void RefreshPresets();
-		bool SavePreset(
-			_In_ const std::string& name);
-		bool LoadPreset(
-			_In_ const std::string& name);
 
 		bool _visible = false;
 		HWND _hWnd;
@@ -138,9 +146,11 @@ namespace d2dx
 		bool _popupOpen = false;
 		bool _closePopup = false;
 
-		std::vector<std::string> _presets;
-		int32_t _selectedPreset = -1;
-		char _presetName[64] = { 0 };
+		ProfileStore _profiles;
+		std::vector<std::string> _profileNames;
+		std::string _activeProfile;
+		std::string _requestedProfile; /* waiting for the confirmation to lose unsaved changes */
+		char _profileName[49] = { 0 };
 
 		int64_t _fpsStartTicks = 0;
 		int32_t _fpsFrames = 0;
