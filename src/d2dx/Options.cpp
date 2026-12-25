@@ -25,7 +25,7 @@
 #include <climits>
 #include <cstring>
 
-#include "../../thirdparty/toml/toml.h"
+#include "../../thirdparty/tomlc17/tomlc17.h"
 
 using namespace d2dx;
 
@@ -282,76 +282,65 @@ void Options::ApplyCfg(
 		D2DX_FATAL_ERROR("Configuration file size limit exceeded.");
 	}
 
-	Buffer<char> cfgTemp{ cfgLen + 1, true };
-	Buffer<char> errorMsg{ 1024, true };
+	toml_result_t result = toml_parse(cfg, (int)cfgLen);
 
-	strcpy_s(cfgTemp.items, cfgTemp.capacity, cfg);
-
-	auto root = toml_parse(cfgTemp.items, errorMsg.items, errorMsg.capacity);
-
-	if (!root)
+	if (!result.ok)
 	{
+		toml_free(result);
 		return;
 	}
 
 	for (const OptionDesc& desc : optionTable)
 	{
-		toml_table_t* table = toml_table_in(root, desc.section);
+		toml_datum_t table = toml_get(result.toptab, desc.section);
 
-		if (!table)
+		if (table.type != TOML_TABLE)
 		{
 			continue;
 		}
+
+		toml_datum_t value = toml_get(table, desc.key);
 
 		switch (desc.kind)
 		{
 		case Kind::Flag:
 		{
-			auto value = toml_bool_in(table, desc.key);
-			if (value.ok)
+			if (value.type == TOML_BOOLEAN)
 			{
-				SetFlag(desc.flag, value.u.b != 0);
+				SetFlag(desc.flag, value.u.boolean);
 			}
 			break;
 		}
 		case Kind::Int:
 		{
-			auto value = toml_int_in(table, desc.key);
-			if (value.ok)
+			if (value.type == TOML_INT64)
 			{
-				desc.setInt(*this, ClampToInt32(value.u.i));
+				desc.setInt(*this, ClampToInt32(value.u.int64));
 			}
 			break;
 		}
 		case Kind::Pair:
 		{
-			auto array = toml_array_in(table, desc.key);
-			if (array)
+			if (value.type == TOML_ARRAY && value.u.arr.size >= 2 &&
+				value.u.arr.elem[0].type == TOML_INT64 &&
+				value.u.arr.elem[1].type == TOML_INT64)
 			{
-				auto a = toml_int_at(array, 0);
-				auto b = toml_int_at(array, 1);
-
-				if (a.ok && b.ok)
-				{
-					desc.setPair(*this, ClampToInt32(a.u.i), ClampToInt32(b.u.i));
-				}
+				desc.setPair(*this, ClampToInt32(value.u.arr.elem[0].u.int64), ClampToInt32(value.u.arr.elem[1].u.int64));
 			}
 			break;
 		}
 		case Kind::Hotkey:
 		{
-			auto value = toml_string_in(table, desc.key);
-			if (value.ok)
+			if (value.type == TOML_STRING)
 			{
 				SetHotkey(desc.hotkey, value.u.s);
-				free(value.u.s);
 			}
 			break;
 		}
 		}
 	}
 
-	toml_free(root);
+	toml_free(result);
 }
 
 _Use_decl_annotations_

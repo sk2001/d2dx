@@ -44,7 +44,7 @@ namespace d2dx
 	};
 
 #define D2DX_THROW_HR(hr) detail::ThrowFromHRESULT(hr, __FUNCTION__, __LINE__)
-#define D2DX_CHECK_HR(expr) { HRESULT hr = (expr); if (FAILED(hr)) { detail::ThrowFromHRESULT((hr), __FUNCTION__, __LINE__); } }
+#define D2DX_CHECK_HR(expr) { HRESULT d2dxHr = (expr); if (FAILED(d2dxHr)) { detail::ThrowFromHRESULT((d2dxHr), __FUNCTION__, __LINE__); } }
 #define D2DX_FATAL_EXCEPTION detail::FatalException()
 #define D2DX_FATAL_ERROR(msg) detail::FatalError(msg)
 }

@@ -44,13 +44,13 @@ namespace d2dx
 			int32_t atlasIndex,
 			int32_t paletteIndex,
 			int32_t surfaceId) noexcept :
-			_x(x),
-			_y(y),
-			_s(s),
-			_t(t),
+			_x(static_cast<int16_t>(x)),
+			_y(static_cast<int16_t>(y)),
+			_s(static_cast<int16_t>(s)),
+			_t(static_cast<int16_t>(t)),
 			_color(color),
 			_isChromaKeyEnabled_surfaceId((isChromaKeyEnabled ? 0x4000 : 0) | (surfaceId & 16383)),
-			_paletteIndex_atlasIndex((paletteIndex << 12) | (atlasIndex & 4095))
+			_paletteIndex_atlasIndex(static_cast<uint16_t>((paletteIndex << 12) | (atlasIndex & 4095)))
 		{
 			assert(x >= INT16_MIN && x <= INT16_MAX);
 			assert(y >= INT16_MIN && y <= INT16_MAX);
@@ -65,8 +65,8 @@ namespace d2dx
 			_In_ int32_t x,
 			_In_ int32_t y) noexcept
 		{
-			_x += x;
-			_y += y;
+			_x = static_cast<int16_t>(_x + x);
+			_y = static_cast<int16_t>(_y + y);
 		}
 
 		inline int32_t GetX() const noexcept
@@ -81,8 +81,8 @@ namespace d2dx
 
 		inline void SetPosition(int32_t x, int32_t y) noexcept
 		{
-			_x = x;
-			_y = y;
+			_x = static_cast<int16_t>(x);
+			_y = static_cast<int16_t>(y);
 		}
 
 		inline void SetSurfaceId(int32_t surfaceId) noexcept
@@ -111,8 +111,8 @@ namespace d2dx
 		{
 			assert(s >= 0 && s <= 511);
 			assert(t >= 0 && t <= 511);
-			_s = s;
-			_t = t;
+			_s = static_cast<int16_t>(s);
+			_t = static_cast<int16_t>(t);
 		}
 
 		inline uint32_t GetColor() const noexcept

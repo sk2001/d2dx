@@ -53,7 +53,7 @@ void CompatibilityModeDisabler::DisableCompatibilityMode()
 	if (fixedCompatibilityMode)
 	{
 		MessageBox(NULL, L"D2DX detected that 'compatibility mode' (e.g. for Windows XP) was set for the game, but this isn't necessary for D2DX and will cause problems.\n\nThis has now been fixed for you. Please re-launch the game.", L"D2DX", MB_OK);
-		TerminateProcess(GetCurrentProcess(), -1);
+		TerminateProcess(GetCurrentProcess(), static_cast<UINT>(-1));
 	}
 
 	// If compat mode is set for LOCAL_MACHINE, we can't see it in the registry and can't fix that... so try to detect it at least.
@@ -65,13 +65,13 @@ void CompatibilityModeDisabler::DisableCompatibilityMode()
 	if (reportedWindowsVersion.major != realWindowsVersion.major)
 	{
 		MessageBox(NULL, L"D2DX detected that 'compatibility mode' (e.g. for Windows XP) was set for the game, but this isn't necessary for D2DX and will cause problems.\n\nPlease disable 'compatibility mode' for both 'Game.exe' and 'Diablo II.exe'.", L"D2DX", MB_OK);
-		TerminateProcess(GetCurrentProcess(), -1);
+		TerminateProcess(GetCurrentProcess(), static_cast<UINT>(-1));
 	}
 
 	if (reportedWindowsVersion.major < 6 || (reportedWindowsVersion.major == 6 && reportedWindowsVersion.minor == 0))
 	{
 		MessageBox(NULL, L"D2DX requires Windows 7 or above.", L"D2DX", MB_OK);
-		TerminateProcess(GetCurrentProcess(), -1);
+		TerminateProcess(GetCurrentProcess(), static_cast<UINT>(-1));
 	}
 }
 
@@ -95,8 +95,6 @@ bool CompatibilityModeDisabler::FixCompatibilityMode(
 		RegCloseKey(hKey);
 		return false;
 	}
-
-	bool hasFixed = false;
 
 	Buffer<wchar_t> value(2048);
 	uint32_t type = REG_SZ;

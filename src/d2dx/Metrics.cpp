@@ -228,8 +228,8 @@ Rect d2dx::Metrics::GetRenderRect(
 
 		if (rect.offset.x < 0 || rect.offset.y < 0)
 		{
-			float scaleFactorF = (float)desktopSize.height / rect.size.height;
-			int32_t scaledWidth = (int32_t)(rect.size.width * scaleFactorF);
+			const float marginScaleFactor = (float)desktopSize.height / rect.size.height;
+			int32_t scaledWidth = (int32_t)(rect.size.width * marginScaleFactor);
 
 			/* Keep the margins symmetric: same parity as the desktop width. */
 			if (((desktopSize.width - scaledWidth) & 1) && scaledWidth < desktopSize.width)

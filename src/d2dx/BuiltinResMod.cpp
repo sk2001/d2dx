@@ -101,7 +101,6 @@ bool BuiltinResMod::WriteResourceToFile(
     HRSRC resourceInfo = nullptr;
     HGLOBAL resourceData = nullptr;
     HANDLE file = nullptr;
-    DWORD bytesWritten = 0;
     bool succeeded = true;
 
     resourceInfo = FindResourceA(hModule, MAKEINTRESOURCEA(resourceId), ext);

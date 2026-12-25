@@ -371,7 +371,6 @@ void Overlay::DrawToast(
 
 void Overlay::DrawFps()
 {
-	ImGuiIO& io = ImGui::GetIO();
 	const float uiScale = GetUiScale();
 	ImGui::GetStyle().FontScaleMain = uiScale;
 
@@ -535,10 +534,10 @@ void Overlay::DrawUi()
 
 	if (ImGui::CollapsingHeader("Options avancées", ImGuiTreeNodeFlags_DefaultOpen))
 	{
-		int32_t uiScale = options.GetUiScale();
-		if (ImGui::SliderInt("Taille du menu (%)", &uiScale, 0, 300, uiScale == 0 ? "Auto" : "%d"))
+		int32_t uiScaleSetting = options.GetUiScale();
+		if (ImGui::SliderInt("Taille du menu (%)", &uiScaleSetting, 0, 300, uiScaleSetting == 0 ? "Auto" : "%d"))
 		{
-			options.SetUiScale(uiScale);
+			options.SetUiScale(uiScaleSetting);
 		}
 
 		bool clipChanged = false;

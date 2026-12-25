@@ -99,16 +99,16 @@ WindowsVersion d2dx::GetActualWindowsVersion()
 {
     LPSERVER_INFO_101 bufptr = nullptr;
 
-    DWORD result = NetServerGetInfo(nullptr, 101, (LPBYTE*)&bufptr);
+    [[maybe_unused]] DWORD result = NetServerGetInfo(nullptr, 101, (LPBYTE*)&bufptr);
 
     if (!bufptr)
     {
         return { 0,0,0 };
     }
 
-    WindowsVersion windowsVersion{ bufptr->sv101_version_major, bufptr->sv101_version_minor, 0 };
+    WindowsVersion version{ bufptr->sv101_version_major, bufptr->sv101_version_minor, 0 };
     NetApiBufferFree(bufptr);
-    return windowsVersion;
+    return version;
 }
 
 static bool logFileOpened = false;
@@ -322,7 +322,7 @@ void d2dx::detail::FatalException() noexcept
         D2DX_LOG("%s", e.what());
         WriteCrashLogWithDetails(e.what());
         MessageBoxA(nullptr, e.what(), "D2DX Fatal Error", MB_OK | MB_ICONSTOP);
-        TerminateProcess(GetCurrentProcess(), -1);
+        TerminateProcess(GetCurrentProcess(), static_cast<UINT>(-1));
     }
 }
 
@@ -333,7 +333,7 @@ void d2dx::detail::FatalError(
     D2DX_LOG("%s", msg);
     WriteCrashLogWithDetails(msg);
     MessageBoxA(nullptr, msg, "D2DX Fatal Error", MB_OK | MB_ICONSTOP);
-    TerminateProcess(GetCurrentProcess(), -1);
+    TerminateProcess(GetCurrentProcess(), static_cast<UINT>(-1));
 }
 
 _Use_decl_annotations_

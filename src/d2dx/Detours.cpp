@@ -719,7 +719,7 @@ void d2dx::AttachDetours()
 	DetourAttach(&(PVOID&)SendMessageA_Real, SendMessageA_Hooked);
 	DetourAttach(&(PVOID&)ShowCursor_Real, ShowCursor_Hooked);
 	DetourAttach(&(PVOID&)SetCursorPos_Real, SetCursorPos_Hooked);
-	auto r = DetourAttach(&(PVOID&)SetWindowPos_Real, SetWindowPos_Hooked);
+	DetourAttach(&(PVOID&)SetWindowPos_Real, SetWindowPos_Hooked);
 
 	LONG lError = DetourTransactionCommit();
 

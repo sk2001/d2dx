@@ -153,7 +153,7 @@ namespace d2dx
 		inline void SetVertexCount(uint32_t vertexCount) noexcept
 		{
 			assert(vertexCount >= 0 && vertexCount <= 0xFFFF);
-			_vertexCount = vertexCount;
+			_vertexCount = static_cast<uint16_t>(vertexCount);
 		}
 
 		inline uint32_t SelectColorAndAlpha(uint32_t iteratedColor, uint32_t constantColor) const noexcept

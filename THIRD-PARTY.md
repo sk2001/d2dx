@@ -9,9 +9,9 @@ folders or files listed below.
 | [Dear ImGui](https://github.com/ocornut/imgui) 1.93.1 | In-game settings menu | MIT | `thirdparty/imgui/LICENSE.txt` |
 | SGD2FreeRes 3.0.2.0 by Mir Drualga | Built-in resolution mod (embedded in the DLL and loaded by D2DX) | GNU Affero General Public License v3 or later, with additional permissions for use with Diablo II | `thirdparty/sgd2freeres/SGD2FreeRes - LICENSE.md`, `SGD2FreeRes - COPYING` |
 | [Microsoft Detours](https://github.com/microsoft/Detours) 4.0.1 | Hooking of Windows and game functions | MIT | `thirdparty/detours/` (headers and libraries) |
-| [tomlc99](https://github.com/cktan/tomlc99) | Reading `d2dx.cfg` | MIT | `toml-LICENSE.txt` |
+| [tomlc17](https://github.com/cktan/tomlc17) R261116 | Reading `d2dx.cfg` | MIT | `tomlc17-LICENSE.txt` |
 | PocketLzma by Robin Berg Pettersen | Decompressing the embedded resolution mod | BSD 2-Clause | `thirdparty/pocketlzma/pocketlzma-LICENSE.txt` |
-| [stb_image_write](https://github.com/nothings/stb) by Sean Barrett | Writing screenshots and texture dumps | MIT or public domain (your choice) | end of `thirdparty/stb_image/stb_image_write.h` |
+| [stb_image_write](https://github.com/nothings/stb) 1.19 by Sean Barrett | Writing screenshots and texture dumps | MIT or public domain (your choice) | end of `thirdparty/stb_image/stb_image_write.h` |
 | FNV hash by Glenn Fowler, Phong Vo and Landon Curt Noll | Hashing textures | Public domain | `thirdparty/fnv/license.txt` |
 | 3dfx Glide 3 headers | Definitions of the Glide API that D2DX implements | 3dfx Interactive header notice, kept as in the original D2DX project | `thirdparty/glide3/` |
 

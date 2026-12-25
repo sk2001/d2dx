@@ -57,8 +57,6 @@ RenderContext::RenderContext(
 	ID2DXContext* d2dxContext,
 	const std::shared_ptr<ISimd>& simd)
 {
-	HRESULT hr = S_OK;
-
 	_screenMode = initialScreenMode;
 
 	_timeStart = TimeStart();
@@ -87,9 +85,6 @@ RenderContext::RenderContext(
 	GetClientRect(hWnd, &clientRect);
 
 	SetWindowSubclass((HWND)hWnd, d2dxSubclassWndProc, 1234, (DWORD_PTR)this);
-
-	const int32_t widthFromClientRect = clientRect.right - clientRect.left;
-	const int32_t heightFromClientRect = clientRect.bottom - clientRect.top;
 
 	_featureLevel = D3D_FEATURE_LEVEL_11_0;
 	D3D_FEATURE_LEVEL requestedFeatureLevels[] =
@@ -1006,8 +1001,6 @@ void RenderContext::SetSizes(
 
 		RECT oldWindowRect;
 		GetWindowRect(_hWnd, &oldWindowRect);
-		const int32_t oldWindowWidth = oldWindowRect.right - oldWindowRect.left;
-		const int32_t oldWindowHeight = oldWindowRect.bottom - oldWindowRect.top;
 		const int32_t oldWindowCenterX = (oldWindowRect.left + oldWindowRect.right) / 2;
 		const int32_t oldWindowCenterY = (oldWindowRect.top + oldWindowRect.bottom) / 2;
 

@@ -56,8 +56,6 @@ TextureCache::TextureCache(
 		D3D11_USAGE_DEFAULT
 	};
 
-	uint32_t capacityPerPartition = _capacity;
-
 	for (int32_t partition = 0; partition < 4; ++partition)
 	{
 		D2DX_CHECK_HR(device->CreateTexture2D(&desc, nullptr, &_textures[partition]));

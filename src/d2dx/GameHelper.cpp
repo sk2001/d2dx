@@ -102,7 +102,7 @@ Size GameHelper::GetConfiguredGameSize() const
 	DWORD type = REG_DWORD;
 	DWORD size = 4;
 	DWORD value = 0;
-	auto queryRes = RegQueryValueExA(hKey, "Resolution", NULL, &type, (LPBYTE)&value, &size);
+	[[maybe_unused]] auto queryRes = RegQueryValueExA(hKey, "Resolution", NULL, &type, (LPBYTE)&value, &size);
 	assert(queryRes == ERROR_SUCCESS || queryRes == ERROR_MORE_DATA);
 
 	RegCloseKey(hKey);

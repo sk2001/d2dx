@@ -267,7 +267,7 @@ void D2DXContext::OnTexDownload(
 	uint32_t memRequired = (uint32_t)(width * height);
 
 	auto pStart = _glideState.tmuMemory.items + startAddress;
-	auto pEnd = _glideState.tmuMemory.items + startAddress + memRequired;
+	[[maybe_unused]] auto pEnd = _glideState.tmuMemory.items + startAddress + memRequired;
 	assert(pEnd <= (_glideState.tmuMemory.items + _glideState.tmuMemory.capacity));
 	memcpy_s(pStart, _glideState.tmuMemory.capacity - startAddress, sourceAddress, memRequired);
 }
@@ -1172,8 +1172,6 @@ _Use_decl_annotations_
 Offset D2DXContext::OnMouseMoveMessage(
 	Offset pos)
 {
-	auto currentScreenOpenMode = _gameHelper->ScreenOpenMode();
-
 	Size gameSize;
 	Rect renderRect;
 	Size desktopSize;
