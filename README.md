@@ -227,6 +227,11 @@ D2DX uses the following third party libraries:
 
 Releases `v1.0`, `v1.1`, `v1.2`, `v1.3`, `v1.3.1` and `v1.4` are from this repository ([sk2001/diablo2](https://github.com/sk2001/diablo2/releases)). The `0.99.x` entries below are from the original [bolrog/d2dx](https://github.com/bolrog/d2dx) project.
 
+### v1.5 (2026-12-25)
+  - Translate the settings menu and its notices into English and French. The menu is now in English by default: choose French in the list at the right of the profile bar, then save.
+  - Keep the language in the profile (`language`), also when the default values are restored.
+  - Add unit tests for the texts and the language setting (75 tests).
+
 ### v1.4 (2026-12-25)
   - Replace `d2dx.cfg` and the presets with settings profiles: the last used profile is loaded at start, and Save writes to it. The first time, `d2dx.cfg` becomes the `Default` profile and the presets become profiles.
   - Reorganize the settings menu in tabs, with a new theme, tooltips, a Cancel button and confirmations. Hotkeys are set by pressing them.
