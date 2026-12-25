@@ -222,7 +222,17 @@ D2DX uses the following third party libraries:
 
 ## Recent release history
 
-Releases `v1.0`, `v1.1`, `v1.2`, `v1.3` and `v1.3.1` are from this repository ([sk2001/diablo2](https://github.com/sk2001/diablo2/releases)). The `0.99.x` entries below are from the original [bolrog/d2dx](https://github.com/bolrog/d2dx) project.
+Releases `v1.0`, `v1.1`, `v1.2`, `v1.3`, `v1.3.1` and `v1.4` are from this repository ([sk2001/diablo2](https://github.com/sk2001/diablo2/releases)). The `0.99.x` entries below are from the original [bolrog/d2dx](https://github.com/bolrog/d2dx) project.
+
+### v1.4 (2026-12-25)
+  - Replace `d2dx.cfg` and the presets with settings profiles: the last used profile is loaded at start, and Save writes to it. The first time, `d2dx.cfg` becomes the `Default` profile and the presets become profiles.
+  - Reorganize the settings menu in tabs, with a new theme, tooltips, a Cancel button and confirmations. Hotkeys are set by pressing them.
+  - Add a graph to the FPS counter (`fpsgraph`), and let the counter be moved with the mouse while the menu is open (`fpsposition`).
+  - Apply the high frame rate motion prediction without restarting the game.
+  - Fix the built-in resolution mod setting being turned off by the mod itself and then saved.
+  - Remove the D2DX logo on the title screen, the `nologo` setting and the `-dxnologo` switch.
+  - Remove the Donations section from the readme.
+  - Add unit tests for the profiles, the frame rate history and the new settings (70 tests).
 
 ### v1.3.1 (2026-12-25)
   - Fix a small memory leak when a log message cannot be queued.
