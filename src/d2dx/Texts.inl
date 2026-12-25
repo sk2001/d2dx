@@ -93,7 +93,9 @@
 	X(FilteringSharp, "Sharp", "Net") \
 	X(FilteringBilinear, "Bilinear (blurry)", "Bilinéaire (flou)") \
 	X(Filtering, "Filtering", "Filtrage") \
-	X(FilteringHelp, "Automatic: sharp at integer scales, Catmull-Rom otherwise. xBR: smooths the jagged edges.", "Automatique : net aux échelles entières, Catmull-Rom sinon. xBR : lisse les contours en escalier.") \
+	X(FilteringHelp, "Automatic: sharp at integer scales, Catmull-Rom otherwise. xBR, xBRZ, ScaleFX: smooth the jagged edges. Anime4K: neural network made for cartoons. FSR 1: AMD upscaling. CRT: old screen.", "Automatique : net aux échelles entières, Catmull-Rom sinon. xBR, xBRZ, ScaleFX : lissent les contours en escalier. Anime4K : réseau de neurones conçu pour le dessin animé. FSR 1 : mise à l'échelle AMD. CRT : ancien écran.") \
+	X(Sharpness, "Sharpness", "Netteté") \
+	X(SharpnessHelp, "Sharpens the displayed image. FSR 1 always sharpens, this makes it stronger.", "Renforce la netteté de l'image affichée. FSR 1 en applique toujours, ce réglage l'augmente.") \
 	X(Brightness, "Brightness", "Luminosité") \
 	X(Contrast, "Contrast", "Contraste") \
 	X(ResetBrightness, "Reset brightness and contrast", "Réinitialiser luminosité et contraste") \

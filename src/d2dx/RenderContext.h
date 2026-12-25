@@ -184,7 +184,7 @@ namespace d2dx
 			float screenSize[2] = { 0.0f, 0.0f };
 			float invScreenSize[2] = { 0.0f, 0.0f };
 			uint32_t flags[4] = { 0, 0, 0, 0 };
-			float effects[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+			float effects[4] = { 0.0f, 0.0f, 0.0f, 0.0f }; /* scanlines, sharpness, game width and height */
 		};
 
 		static_assert(sizeof(Constants) == 12 * 4, "size of Constants");
@@ -209,7 +209,19 @@ namespace d2dx
 		ComPtr<ID3D11DeviceContext1> _deviceContext1;
 		ComPtr<IDXGISwapChain1> _swapChain1;
 		ComPtr<IDXGISwapChain2> _swapChain2;
+		struct RenderTexture final
+		{
+			ComPtr<ID3D11RenderTargetView> rtv;
+			ComPtr<ID3D11ShaderResourceView> srv;
+			Size size = { 0, 0 };
+			DXGI_FORMAT format = DXGI_FORMAT_UNKNOWN;
+		};
+
 		ComPtr<ID3D11RenderTargetView> _backbufferRtv;
+		RenderTexture _scaledImage;
+		RenderTexture _passTextures[3];
+		RenderTexture _upscaledImage;
+		uint32_t _upscaleFactor = 1;
 		std::unique_ptr<RenderContextResources> _resources;
 		std::shared_ptr<ISimd> _simd;
 
@@ -242,6 +254,22 @@ namespace d2dx
 		int32_t GetAutoFpsLimit();
 		int32_t _appliedMonitor = 0;
 		void SaveScreenshot();
+		bool PrepareTexture(
+			_Inout_ RenderTexture& texture,
+			_In_ Size size,
+			_In_ DXGI_FORMAT format);
+
+		/* For the filters made of several passes: returns the upscaled game image, or nullptr. */
+		ID3D11ShaderResourceView* UpscaleGameImage(
+			_In_ FilteringOption filtering,
+			_In_ ID3D11ShaderResourceView* gameImage,
+			_Out_ Size* upscaledSize);
+
+		void DrawPass(
+			_In_ RenderContextPixelShader pixelShader,
+			_In_ ID3D11ShaderResourceView* input0,
+			_In_opt_ ID3D11ShaderResourceView* input1,
+			_In_ const RenderTexture& target);
 		void LimitFrameRate(
 			_In_ int32_t fps);
 

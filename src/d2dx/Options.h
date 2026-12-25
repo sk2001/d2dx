@@ -82,7 +82,12 @@ namespace d2dx
 		CatmullRom = 2,
 		Auto = 3,
 		Xbr = 4,
-		Count = 5
+		Fsr = 5,
+		Xbrz = 6,
+		Crt = 7,
+		ScaleFx = 8,
+		Anime4k = 9,
+		Count = 10
 	};
 
 	/* Language of the menu and of its notices. */
@@ -159,6 +164,11 @@ namespace d2dx
 			_In_ ScalingMode scaling);
 
 		/* Percent, 0 to 100. */
+		int32_t GetSharpness() const;
+
+		void SetSharpness(
+			_In_ int32_t sharpness);
+
 		int32_t GetScanlines() const;
 
 		void SetScanlines(
@@ -221,6 +231,7 @@ namespace d2dx
 		int32_t _fpsLimit = 0;
 		ScalingMode _scaling = ScalingMode::Auto;
 		int32_t _scanlines = 0;
+		int32_t _sharpness = 0;
 		int32_t _backgroundFpsLimit = 0;
 		int32_t _uiScale = 0;
 		Hotkey _hotkeys[(int32_t)HotkeyAction::Count] =

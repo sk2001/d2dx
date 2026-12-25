@@ -48,7 +48,22 @@ namespace d2dx
 		DisplayCatmullRomScale = 6,
 		ResolveAA = 7,
 		DisplayXbrScale = 8,
-		Count = 9
+		DisplayFsrEasuScale = 9,
+		DisplayXbrzScale = 10,
+		DisplayCrtScale = 11,
+		SharpenCas = 12,
+		SharpenRcas = 13,
+		ScaleFxPass0 = 14,
+		ScaleFxPass1 = 15,
+		ScaleFxPass2 = 16,
+		ScaleFxPass3 = 17,
+		ScaleFxPass4 = 18,
+		Anime4kConv0 = 19,
+		Anime4kConv1 = 20,
+		Anime4kConv2 = 21,
+		Anime4kConv3 = 22,
+		Anime4kDepthToSpace = 23,
+		Count = 24
 	};
 
 	enum class RenderContextTexture1D

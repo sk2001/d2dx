@@ -240,6 +240,7 @@ namespace
 		FLAG_OPTION("game", "autofpslimit", OptionsFlag::AutoFpsLimit, nullptr, true),
 		INT_OPTION("game", "backgroundfpslimit", o.GetBackgroundFpsLimit(), o.SetBackgroundFpsLimit(v)),
 		INT_OPTION("game", "scaling", o.GetScaling(), o.SetScaling((ScalingMode)v)),
+		INT_OPTION("game", "sharpness", o.GetSharpness(), o.SetSharpness(v)),
 		INT_OPTION("game", "scanlines", o.GetScanlines(), o.SetScanlines(v)),
 		INT_OPTION("game", "brightness", o.GetBrightness(), o.SetBrightness(v)),
 		INT_OPTION("game", "contrast", o.GetContrast(), o.SetContrast(v)),
@@ -573,6 +574,17 @@ void Options::SetScaling(
 	_In_ ScalingMode scaling)
 {
 	_scaling = ((int32_t)scaling >= 0 && (int32_t)scaling < (int32_t)ScalingMode::Count) ? scaling : ScalingMode::Auto;
+}
+
+int32_t Options::GetSharpness() const
+{
+	return _sharpness;
+}
+
+void Options::SetSharpness(
+	_In_ int32_t sharpness)
+{
+	_sharpness = min(100, max(0, sharpness));
 }
 
 int32_t Options::GetScanlines() const

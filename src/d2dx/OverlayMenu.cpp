@@ -326,13 +326,20 @@ void Overlay::DrawImageTab()
 {
 	Options& options = _d2dxContext->GetMutableOptions();
 
-	const char* filterings[] = { Tr(TextId::FilteringSharp), Tr(TextId::FilteringBilinear), "Catmull-Rom", Tr(TextId::Automatic), "xBR" };
+	const char* filterings[] = { Tr(TextId::FilteringSharp), Tr(TextId::FilteringBilinear), "Catmull-Rom", Tr(TextId::Automatic), "xBR", "FSR 1", "xBRZ", "CRT", "ScaleFX", "Anime4K" };
 	int32_t filtering = (int32_t)options.GetFiltering();
 	if (ImGui::Combo(Tr(TextId::Filtering), &filtering, filterings, IM_ARRAYSIZE(filterings)))
 	{
 		options.SetFiltering((FilteringOption)filtering);
 	}
 	Help(Tr(TextId::FilteringHelp));
+
+	int32_t sharpness = options.GetSharpness();
+	if (ImGui::SliderInt(Tr(TextId::Sharpness), &sharpness, 0, 100, "%d %%"))
+	{
+		options.SetSharpness(sharpness);
+	}
+	Help(Tr(TextId::SharpnessHelp));
 
 	int32_t brightness = options.GetBrightness();
 	if (ImGui::SliderInt(Tr(TextId::Brightness), &brightness, -50, 50, "%d %%"))

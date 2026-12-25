@@ -406,14 +406,36 @@ void RenderContext::Present()
 
 	SetRasterizerState(_resources->GetRasterizerState(false));
 
-	SetRenderTargets(_backbufferRtv.Get(), nullptr);
+	const FilteringOption filtering = _d2dxContext->GetOptions().GetFiltering();
 
+	ID3D11ShaderResourceView* gameImage = _d2dxContext->GetOptions().GetFlag(OptionsFlag::NoAntiAliasing) ?
+		_resources->GetFramebufferSrv(RenderContextFramebuffer::GammaCorrected) :
+		_resources->GetFramebufferSrv(RenderContextFramebuffer::Game);
+
+	Size upscaledSize{ 0, 0 };
+	ID3D11ShaderResourceView* upscaledImage = UpscaleGameImage(filtering, gameImage, &upscaledSize);
+
+	/* FSR and the sharpness setting need a second pass: the scaled image is first drawn aside. */
+	const bool sharpen =
+		(filtering == FilteringOption::Fsr || _d2dxContext->GetOptions().GetSharpness() > 0) &&
+		PrepareTexture(_scaledImage, _renderRect.size, DXGI_FORMAT_R10G10B10A2_UNORM);
+
+	SetRenderTargets(_backbufferRtv.Get(), nullptr);
 	_deviceContext->ClearRenderTargetView(_backbufferRtv.Get(), color);
-	UpdateViewport(_renderRect);
+
+	if (sharpen)
+	{
+		SetRenderTargets(_scaledImage.rtv.Get(), nullptr);
+		UpdateViewport({ 0, 0, _renderRect.size.width, _renderRect.size.height });
+	}
+	else
+	{
+		UpdateViewport(_renderRect);
+	}
 
 	RenderContextPixelShader pixelShader;
 	
-	switch (_d2dxContext->GetOptions().GetFiltering())
+	switch (filtering)
 	{
 	default:
 	case FilteringOption::HighQuality:
@@ -430,6 +452,21 @@ void RenderContext::Present()
 	case FilteringOption::Xbr:
 		pixelShader = RenderContextPixelShader::DisplayXbrScale;
 		break;
+	case FilteringOption::Fsr:
+		pixelShader = RenderContextPixelShader::DisplayFsrEasuScale;
+		break;
+	case FilteringOption::Xbrz:
+		pixelShader = RenderContextPixelShader::DisplayXbrzScale;
+		break;
+	case FilteringOption::Crt:
+		pixelShader = RenderContextPixelShader::DisplayCrtScale;
+		break;
+	case FilteringOption::ScaleFx:
+		pixelShader = RenderContextPixelShader::DisplayNonintegerScale;
+		break;
+	case FilteringOption::Anime4k:
+		pixelShader = RenderContextPixelShader::DisplayCatmullRomScale;
+		break;
 	case FilteringOption::Auto:
 		pixelShader = IsIntegerScale() ?
 			RenderContextPixelShader::DisplayIntegerScale :
@@ -440,13 +477,13 @@ void RenderContext::Present()
 	SetShaderState(
 		_resources->GetVertexShader(RenderContextVertexShader::Display),
 		_resources->GetPixelShader(pixelShader),
-		_d2dxContext->GetOptions().GetFlag(OptionsFlag::NoAntiAliasing) ? _resources->GetFramebufferSrv(RenderContextFramebuffer::GammaCorrected) : _resources->GetFramebufferSrv(RenderContextFramebuffer::Game),
+		upscaledImage ? upscaledImage : gameImage,
 		nullptr);
 
 	startVertexLocation = _vbWriteIndex;
 	vertexCount = UpdateVerticesWithFullScreenTriangle(
-		_gameSize,
-		_resources->GetFramebufferSize(),
+		upscaledImage ? upscaledSize : _gameSize,
+		upscaledImage ? upscaledSize : _resources->GetFramebufferSize(),
 		_renderRect);
 
 	_deviceContext->Draw(vertexCount, startVertexLocation);
@@ -456,6 +493,34 @@ void RenderContext::Present()
 		nullptr,
 		nullptr,
 		nullptr);
+
+	if (sharpen)
+	{
+		SetRenderTargets(_backbufferRtv.Get(), nullptr);
+		UpdateViewport(_renderRect);
+
+		SetShaderState(
+			_resources->GetVertexShader(RenderContextVertexShader::Display),
+			_resources->GetPixelShader(filtering == FilteringOption::Fsr ?
+				RenderContextPixelShader::SharpenRcas :
+				RenderContextPixelShader::SharpenCas),
+			_scaledImage.srv.Get(),
+			nullptr);
+
+		startVertexLocation = _vbWriteIndex;
+		vertexCount = UpdateVerticesWithFullScreenTriangle(
+			_renderRect.size,
+			_renderRect.size,
+			_renderRect);
+
+		_deviceContext->Draw(vertexCount, startVertexLocation);
+
+		SetShaderState(
+			nullptr,
+			nullptr,
+			nullptr,
+			nullptr);
+	}
 
 #ifndef NDEBUG
 	if (!(_frameCount & 255))
@@ -719,8 +784,11 @@ void RenderContext::UpdateViewport(
 	_constants.invScreenSize[0] = 1.0f / _constants.screenSize[0];
 	_constants.invScreenSize[1] = 1.0f / _constants.screenSize[1];
 	_constants.flags[0] = _d2dxContext->GetOptions().GetFlag(OptionsFlag::NoAntiAliasing) ? 0 : 1;
-	_constants.flags[1] = 0;
+	_constants.flags[1] = _upscaleFactor;
 	_constants.effects[0] = _d2dxContext->GetOptions().GetScanlines() / 100.0f;
+	_constants.effects[1] = _d2dxContext->GetOptions().GetSharpness() / 100.0f;
+	_constants.effects[2] = (float)_gameSize.width;
+	_constants.effects[3] = (float)_gameSize.height;
 	{
 		const float brightness = _d2dxContext->GetOptions().GetBrightness() / 100.0f;
 		const float contrast = _d2dxContext->GetOptions().GetContrast() / 100.0f;

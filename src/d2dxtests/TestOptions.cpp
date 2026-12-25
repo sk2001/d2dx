@@ -143,6 +143,30 @@ namespace d2dxtests
 			Assert::IsTrue(reloaded.GetFiltering() == FilteringOption::Xbr);
 		}
 
+		TEST_METHOD(TestNewFiltersAndSharpnessAreSaved)
+		{
+			const FilteringOption filters[] = { FilteringOption::Fsr, FilteringOption::Xbrz, FilteringOption::Crt,
+				FilteringOption::ScaleFx, FilteringOption::Anime4k };
+
+			for (FilteringOption filter : filters)
+			{
+				Options options;
+				options.SetFiltering(filter);
+				options.SetSharpness(65);
+
+				Options reloaded;
+				reloaded.ApplyCfg(options.ToCfgText().c_str());
+				Assert::IsTrue(reloaded.GetFiltering() == filter);
+				Assert::AreEqual(65, reloaded.GetSharpness());
+			}
+
+			Options options;
+			options.SetSharpness(500);
+			Assert::AreEqual(100, options.GetSharpness());
+			options.SetSharpness(-5);
+			Assert::AreEqual(0, options.GetSharpness());
+		}
+
 		TEST_METHOD(TestApplyCfgIgnoresUnknownAndInvalid)
 		{
 			Options options;

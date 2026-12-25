@@ -14,6 +14,10 @@ folders or files listed below.
 | [stb_image_write](https://github.com/nothings/stb) 1.19 by Sean Barrett | Writing screenshots and texture dumps | MIT or public domain (your choice) | end of `thirdparty/stb_image/stb_image_write.h` |
 | FNV hash by Glenn Fowler, Phong Vo and Landon Curt Noll | Hashing textures | Public domain | `thirdparty/fnv/license.txt` |
 | xBR level 2 algorithm by Hyllian | The xBR scaling filter | MIT | header of `src/d2dx/DisplayXbrScalePS.hlsl` |
+| FidelityFX Super Resolution 1.0 and CAS algorithms by AMD | The FSR 1 filter and the sharpness setting | MIT | headers of `DisplayFsrEasuScalePS.hlsl`, `SharpenRcasPS.hlsl`, `SharpenCasPS.hlsl` in `src/d2dx` |
+| xBRZ algorithm by Zenju, freescale approach by Hyllian | The xBRZ filter | GNU General Public License v3 | header of `src/d2dx/DisplayXbrzScalePS.hlsl` |
+| [ScaleFX](https://github.com/libretro/slang-shaders) by Sp00kyFox | The ScaleFX filter | MIT | headers of `src/d2dx/ScaleFxPass*.hlsl` |
+| [Anime4K](https://github.com/bloc97/Anime4K) v3.2 Upscale CNN x2 (S) by bloc97 | The Anime4K filter | MIT | headers of `src/d2dx/Anime4k*.hlsl` |
 | 3dfx Glide 3 headers | Definitions of the Glide API that D2DX implements | 3dfx Interactive header notice, kept as in the original D2DX project | `thirdparty/glide3/` |
 
 ## Notes

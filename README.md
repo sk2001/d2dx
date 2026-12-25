@@ -121,12 +121,13 @@ A profile file has the format of `d2dx-defaults.cfg`, which describes every sett
 | Key | Default | Description |
 |---|---|---|
 | `size` | `[-1,-1]` | Game size. `[-1,-1]` lets D2DX choose a size that suits your screen. |
-| `filtering` | `0` | `0` sharp, `1` bilinear, `2` Catmull-Rom, `3` sharp at integer scales and Catmull-Rom otherwise, `4` xBR (smooths jagged edges). |
+| `filtering` | `0` | `0` sharp, `1` bilinear, `2` Catmull-Rom, `3` sharp at integer scales and Catmull-Rom otherwise, `4` xBR (smooths jagged edges), `5` AMD FSR 1, `6` xBRZ, `7` CRT screen, `8` ScaleFX, `9` Anime4K. |
 | `oversize` | `false` | Experimental: lets the game size exceed the desktop size. |
 | `fpslimit` | `0` | Frame-rate cap. `0` means no limit. |
 | `autofpslimit` | `false` | Caps the frame rate at the refresh rate of the monitor minus 3 (for example 117 on a 120 Hz screen), which keeps variable refresh rate engaged. Combined with `fpslimit` (the lower one applies). |
 | `backgroundfpslimit` | `0` | Frame-rate cap while the window is not focused, 30 to 240. `0` means no limit. Only the display is slowed down, not the game logic. |
 | `scaling` | `0` | `0` automatic, `1` integer scale with black bars, `2` proportional, `3` stretched to the window. |
+| `sharpness` | `0` | 0 to 100 (percent). Sharpens the displayed image (CAS). With FSR 1, which always sharpens, makes it stronger. |
 | `scanlines` | `0` | 0 to 100 (percent). Darkens the gaps between game pixel rows, from a 2x scale. |
 | `brightness` | `0` | -50 to 50 (percent). |
 | `contrast` | `100` | 50 to 150 (percent). |
@@ -223,6 +224,9 @@ D2DX uses the following third party libraries:
 - pocketlzma by Robin Berg Pettersen
 - 9-tap Catmull-Rom texture filtering by TheRealMJP.
 - The xBR scaling algorithm by Hyllian.
+- The xBRZ scaling algorithm by Zenju (GPL v3).
+- ScaleFX by Sp00kyFox and Anime4K by bloc97 (both MIT).
+- FidelityFX Super Resolution 1.0 and Contrast Adaptive Sharpening algorithms by AMD.
 
 ## Recent release history
 

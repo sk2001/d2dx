@@ -22,7 +22,7 @@ cbuffer Constants : register(b0)
 	float2 c_screenSize : packoffset(c0);
 	float2 c_invScreenSize : packoffset(c0.z);
 	uint4 flagsx : packoffset(c1);
-	float4 effects : packoffset(c2); // x = scanline strength (0-1)
+	float4 effects : packoffset(c2); // x = scanline strength (0-1), y = sharpness (0-1), zw = game size
 };
 
 SamplerState PointSampler : register(s0);
