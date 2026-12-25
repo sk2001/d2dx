@@ -214,7 +214,12 @@ D2DX is free software, but if you enjoy the project and want to buy me a coffee,
 
 ## Recent release history
 
-Releases `v1.0`, `v1.1`, `v1.2` and `v1.3` are from this repository ([sk2001/diablo2](https://github.com/sk2001/diablo2/releases)). The `0.99.x` entries below are from the original [bolrog/d2dx](https://github.com/bolrog/d2dx) project.
+Releases `v1.0`, `v1.1`, `v1.2`, `v1.3` and `v1.3.1` are from this repository ([sk2001/diablo2](https://github.com/sk2001/diablo2/releases)). The `0.99.x` entries below are from the original [bolrog/d2dx](https://github.com/bolrog/d2dx) project.
+
+### v1.3.1 (2026-12-25)
+  - Fix a small memory leak when a log message cannot be queued.
+  - Detect file creation failures when writing the built-in resolution mod and other files.
+  - Read the file passed to `ReadTextFile`.
 
 ### v1.3 (2026-12-25)
   - Add an automatic frame-rate cap based on the monitor refresh rate (`autofpslimit`).
