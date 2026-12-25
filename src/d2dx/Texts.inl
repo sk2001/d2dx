@@ -104,6 +104,8 @@
 	X(ScanlinesHelp, "CRT screen effect, visible from a x2 scale.", "Effet d'écran cathodique, visible à partir d'une échelle x2.") \
 	X(AntiAliasing, "Anti-aliasing", "Anti-crénelage") \
 	X(AntiAliasingHelp, "Smooths jagged edges.", "Adoucit les contours en escalier.") \
+	X(SmoothTextures, "Smoothed textures (Scale2x)", "Textures lissées (Scale2x)") \
+	X(SmoothTexturesHelp, "Smooths sprites and scenery, not in-game text. Uses more memory and graphics power.", "Lisse les personnages et les décors, pas le texte en jeu. Demande plus de mémoire et de puissance graphique.") \
 	/* Performance */ \
 	X(LimitNone, "Unlimited", "Illimitée") \
 	X(LimitManual, "Manual", "Manuelle") \

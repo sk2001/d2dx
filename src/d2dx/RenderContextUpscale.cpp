@@ -60,7 +60,7 @@ void RenderContext::DrawPass(
 
 	const uint32_t startVertexLocation = _vbWriteIndex;
 	const uint32_t vertexCount = UpdateVerticesWithFullScreenTriangle(
-		_gameSize,
+		GetInternalSize(),
 		_resources->GetFramebufferSize(),
 		{ 0, 0, target.size.width, target.size.height });
 
@@ -81,7 +81,7 @@ ID3D11ShaderResourceView* RenderContext::UpscaleGameImage(
 	const int32_t factor = filtering == FilteringOption::ScaleFx ? 3 : (filtering == FilteringOption::Anime4k ? 2 : 1);
 
 	/* The display vertices carry the height of their source in 12 bits. */
-	if (factor == 1 || _gameSize.height * factor > 4095)
+	if (factor == 1 || GetInternalSize().height * factor > 4095)
 	{
 		return nullptr;
 	}
@@ -90,13 +90,13 @@ ID3D11ShaderResourceView* RenderContext::UpscaleGameImage(
 
 	for (int32_t i = 0; i < passTextureCount; ++i)
 	{
-		if (!PrepareTexture(_passTextures[i], _gameSize, DXGI_FORMAT_R16G16B16A16_FLOAT))
+		if (!PrepareTexture(_passTextures[i], GetInternalSize(), DXGI_FORMAT_R16G16B16A16_FLOAT))
 		{
 			return nullptr;
 		}
 	}
 
-	if (!PrepareTexture(_upscaledImage, _gameSize * factor, DXGI_FORMAT_R10G10B10A2_UNORM))
+	if (!PrepareTexture(_upscaledImage, GetInternalSize() * factor, DXGI_FORMAT_R10G10B10A2_UNORM))
 	{
 		return nullptr;
 	}

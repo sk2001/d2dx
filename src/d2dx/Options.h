@@ -38,6 +38,8 @@ namespace d2dx
 
 		DbgDumpTextures,
 
+		SmoothTextures, /* textures smoothed with Scale2x and rendering at twice the size */
+
 		Frameless,
 		Windowed,
 		Borderless,

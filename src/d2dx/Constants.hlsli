@@ -22,7 +22,8 @@ cbuffer Constants : register(b0)
 	float2 c_screenSize : packoffset(c0);
 	float2 c_invScreenSize : packoffset(c0.z);
 	uint4 flagsx : packoffset(c1);
-	float4 effects : packoffset(c2); // x = scanline strength (0-1), y = sharpness (0-1), zw = game size
+	float4 effects : packoffset(c2); // x = scanline strength (0-1), y = sharpness (0-1), zw = internal size
+	float4 c_textureScale : packoffset(c3); // x = how much the textures are enlarged
 };
 
 SamplerState PointSampler : register(s0);

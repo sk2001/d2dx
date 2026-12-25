@@ -411,6 +411,16 @@ namespace d2dxtests
 			Assert::IsTrue(options.ToCfgText().find("dumptextures") == std::string::npos);
 		}
 
+		TEST_METHOD(TestSmoothTexturesIsOffByDefaultAndSaved)
+		{
+			Options options;
+			Assert::IsFalse(options.GetFlag(OptionsFlag::SmoothTextures));
+
+			options.ApplyCfg("[game]\nsmoothtextures=true\n");
+			Assert::IsTrue(options.GetFlag(OptionsFlag::SmoothTextures));
+			Assert::IsTrue(options.ToCfgText().find("smoothtextures=true") != std::string::npos);
+		}
+
 		TEST_METHOD(TestCfgOutOfRangeValuesAreClamped)
 		{
 			Options options;

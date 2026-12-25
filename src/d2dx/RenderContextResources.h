@@ -89,7 +89,8 @@ namespace d2dx
 			_In_ uint32_t cbSizeBytes,
 			_In_ Size framebufferSize,
 			_In_ ID3D11Device* device,
-			_In_ const std::shared_ptr<ISimd>& simd);
+			_In_ const std::shared_ptr<ISimd>& simd,
+			_In_ int32_t textureScale);
 		
 		virtual ~RenderContextResources() noexcept {}
 
@@ -191,7 +192,8 @@ namespace d2dx
 
 		void CreateTextureCaches(
 			_In_ ID3D11Device* device,
-			_In_ const std::shared_ptr<ISimd>& simd);
+			_In_ const std::shared_ptr<ISimd>& simd,
+			_In_ int32_t textureScale);
 	
 		void CreateVideoTextures(
 			_In_ ID3D11Device* device);

@@ -170,6 +170,7 @@
     <ClInclude Include="Texts.inl" />
     <ClInclude Include="RenderContextResources.h" />
     <ClInclude Include="SurfaceIdTracker.h" />
+    <ClInclude Include="Scale2x.h" />
     <ClInclude Include="TextureCache.h" />
     <ClInclude Include="RenderContext.h" />
     <ClInclude Include="Batch.h" />

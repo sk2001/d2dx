@@ -370,6 +370,7 @@ void Overlay::DrawImageTab()
 	Help(Tr(TextId::ScanlinesHelp));
 
 	FlagBox(options, TextId::AntiAliasing, OptionsFlag::NoAntiAliasing, true, TextId::AntiAliasingHelp);
+	FlagBox(options, TextId::SmoothTextures, OptionsFlag::SmoothTextures, false, TextId::SmoothTexturesHelp, true);
 }
 
 void Overlay::DrawPerformanceTab()
@@ -622,7 +623,7 @@ bool Overlay::RestartNeeded() const
 	const OptionsFlag restartFlags[] =
 	{
 		OptionsFlag::AllowOversize, OptionsFlag::NoFpsFix, OptionsFlag::NoResMod, OptionsFlag::NoWide,
-		OptionsFlag::NoCompatModeFix,
+		OptionsFlag::NoCompatModeFix, OptionsFlag::SmoothTextures,
 	};
 
 	for (OptionsFlag flag : restartFlags)

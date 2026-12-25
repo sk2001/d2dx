@@ -77,7 +77,8 @@ namespace d2dx
 		virtual TextureCacheLocation UpdateTexture(
 			_In_ const Batch& batch,
 			_In_reads_(tmuDataSize) const uint8_t* tmuData,
-			_In_ uint32_t tmuDataSize) override;
+			_In_ uint32_t tmuDataSize,
+			_In_ bool smooth) override;
 
 		virtual void Draw(
 			_In_ const Batch& batch,
@@ -147,7 +148,11 @@ namespace d2dx
 		bool IsIntegerScale() const;
 
 		void UpdateViewport(
-			_In_ Rect rect);
+			_In_ Rect rect,
+			_In_ int32_t viewportScale = 1);
+
+		/* The size the game image is rendered at: the game size, or twice that with Scale2x. */
+		Size GetInternalSize() const { return { _gameSize.width * _textureScale, _gameSize.height * _textureScale }; }
 
 		void SetRenderTargets(
 			_In_opt_ ID3D11RenderTargetView* rtv0,
@@ -184,10 +189,11 @@ namespace d2dx
 			float screenSize[2] = { 0.0f, 0.0f };
 			float invScreenSize[2] = { 0.0f, 0.0f };
 			uint32_t flags[4] = { 0, 0, 0, 0 };
-			float effects[4] = { 0.0f, 0.0f, 0.0f, 0.0f }; /* scanlines, sharpness, game width and height */
+			float effects[4] = { 0.0f, 0.0f, 0.0f, 0.0f }; /* scanlines, sharpness, internal width and height */
+			float textureScale[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
 		};
 
-		static_assert(sizeof(Constants) == 12 * 4, "size of Constants");
+		static_assert(sizeof(Constants) == 16 * 4, "size of Constants");
 
 		struct DeviceContextState final
 		{
@@ -221,6 +227,7 @@ namespace d2dx
 		RenderTexture _scaledImage;
 		RenderTexture _passTextures[3];
 		RenderTexture _upscaledImage;
+		int32_t _textureScale = 1;
 		uint32_t _upscaleFactor = 1;
 		std::unique_ptr<RenderContextResources> _resources;
 		std::shared_ptr<ISimd> _simd;

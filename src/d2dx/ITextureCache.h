@@ -47,7 +47,8 @@ namespace d2dx
 			_In_ uint32_t contentKey,
 			_In_ const Batch& batch,
 			_In_reads_(tmuDataSize) const uint8_t* tmuData,
-			_In_ uint32_t tmuDataSize) = 0;
+			_In_ uint32_t tmuDataSize,
+			_In_ bool smooth = true) = 0;
 
 		virtual ID3D11ShaderResourceView* GetSrv(
 			_In_ uint32_t atlasIndex) const = 0;

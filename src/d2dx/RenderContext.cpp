@@ -270,6 +270,8 @@ RenderContext::RenderContext(
 
 	_vbCapacity = 4 * 1024 * 1024;
 
+	_textureScale = _d2dxContext->GetOptions().GetFlag(OptionsFlag::SmoothTextures) ? 2 : 1;
+
 	SetSizes(_gameSize, _windowSize);
 
 	SetCrashDiagnosticProvider(
@@ -285,9 +287,10 @@ RenderContext::RenderContext(
 	_resources = std::make_unique<RenderContextResources>(
 			_vbCapacity * sizeof(Vertex),
 			16 * sizeof(Constants),
-			renderTargetSize,
+			renderTargetSize * _textureScale,
 			_device.Get(),
-			simd);
+			simd,
+			_textureScale);
 
 	SetRasterizerState(_resources->GetRasterizerState(true));
 	_deviceContext->IASetInputLayout(_resources->GetInputLayout());
@@ -339,8 +342,8 @@ void RenderContext::Draw(
 
 bool RenderContext::IsIntegerScale() const
 {
-	float scaleX = ((float)_renderRect.size.width / _gameSize.width);
-	float scaleY = ((float)_renderRect.size.height / _gameSize.height);
+	float scaleX = ((float)_renderRect.size.width / GetInternalSize().width);
+	float scaleY = ((float)_renderRect.size.height / GetInternalSize().height);
 
 	return fabs(scaleX - floor(scaleX)) < 0.01 && fabs(scaleY - floor(scaleY)) < 0.01;
 }
@@ -358,7 +361,7 @@ void RenderContext::Present()
 		nullptr);
 
 	_deviceContext->ClearRenderTargetView(_resources->GetFramebufferRtv(RenderContextFramebuffer::GammaCorrected), color);
-	UpdateViewport({ 0,0,_gameSize.width, _gameSize.height });
+	UpdateViewport({ 0,0,GetInternalSize().width, GetInternalSize().height });
 
 	SetShaderState(
 		_resources->GetVertexShader(RenderContextVertexShader::Display),
@@ -368,9 +371,9 @@ void RenderContext::Present()
 
 	auto startVertexLocation = _vbWriteIndex;
 	uint32_t vertexCount = UpdateVerticesWithFullScreenTriangle(
-		_gameSize,
+		GetInternalSize(),
 		_resources->GetFramebufferSize(),
-		{ 0,0,_gameSize.width, _gameSize.height });
+		{ 0,0,GetInternalSize().width, GetInternalSize().height });
 
 	_deviceContext->Draw(vertexCount, startVertexLocation);
 
@@ -387,7 +390,7 @@ void RenderContext::Present()
 			nullptr);
 
 		_deviceContext->ClearRenderTargetView(_resources->GetFramebufferRtv(RenderContextFramebuffer::Game), color);
-		UpdateViewport({ 0,0,_gameSize.width, _gameSize.height });
+		UpdateViewport({ 0,0,GetInternalSize().width, GetInternalSize().height });
 
 		SetShaderState(
 			_resources->GetVertexShader(RenderContextVertexShader::Display),
@@ -397,9 +400,9 @@ void RenderContext::Present()
 
 		startVertexLocation = _vbWriteIndex;
 		vertexCount = UpdateVerticesWithFullScreenTriangle(
-			_gameSize,
+			GetInternalSize(),
 			_resources->GetFramebufferSize(),
-			{ 0,0,_gameSize.width, _gameSize.height });
+			{ 0,0,GetInternalSize().width, GetInternalSize().height });
 
 		_deviceContext->Draw(vertexCount, startVertexLocation);
 	}
@@ -482,7 +485,7 @@ void RenderContext::Present()
 
 	startVertexLocation = _vbWriteIndex;
 	vertexCount = UpdateVerticesWithFullScreenTriangle(
-		upscaledImage ? upscaledSize : _gameSize,
+		upscaledImage ? upscaledSize : GetInternalSize(),
 		upscaledImage ? upscaledSize : _resources->GetFramebufferSize(),
 		_renderRect);
 
@@ -627,7 +630,7 @@ void RenderContext::Present()
 	_deviceContext->ClearRenderTargetView(_resources->GetFramebufferRtv(RenderContextFramebuffer::Game), color);
 	_deviceContext->ClearRenderTargetView(_resources->GetFramebufferRtv(RenderContextFramebuffer::SurfaceId), color);
 
-	UpdateViewport({ 0,0,_gameSize.width, _gameSize.height });
+	UpdateViewport({ 0,0,_gameSize.width, _gameSize.height }, _textureScale);
 
 	SetRasterizerState(_resources->GetRasterizerState(true));
 
@@ -669,8 +672,8 @@ void RenderContext::WriteToScreen(
 		nullptr);
 
 	uint32_t startVertexLocation = _vbWriteIndex;
-	uint32_t vertexCount = UpdateVerticesWithFullScreenTriangle(_gameSize, _resources->GetVideoTextureSize(), { 0,0,_gameSize.width, _gameSize.height });
-	UpdateViewport({ 0,0,_gameSize.width, _gameSize.height });
+	uint32_t vertexCount = UpdateVerticesWithFullScreenTriangle(_gameSize, _resources->GetVideoTextureSize(), { 0,0,GetInternalSize().width, GetInternalSize().height });
+	UpdateViewport({ 0,0,GetInternalSize().width, GetInternalSize().height });
 	_deviceContext->Draw(vertexCount, startVertexLocation);
 
 	Present();
@@ -748,14 +751,16 @@ _Use_decl_annotations_
 TextureCacheLocation RenderContext::UpdateTexture(
 	const Batch& batch,
 	const uint8_t* tmuData,
-	uint32_t tmuDataSize)
+	uint32_t tmuDataSize,
+	bool smooth)
 {
 	if (!batch.IsValid())
 	{
 		return { -1, -1 };
 	}
 
-	const uint32_t contentKey = batch.GetHash();
+	/* An unsmoothed copy (text) is cached apart from a smoothed one of the same pixels. */
+	const uint32_t contentKey = _textureScale > 1 && !smooth ? batch.GetHash() ^ 0x5a5a5a5a : batch.GetHash();
 
 	ITextureCache* atlas = GetTextureCache(batch);
 
@@ -763,7 +768,7 @@ TextureCacheLocation RenderContext::UpdateTexture(
 
 	if (tcl._textureAtlas < 0)
 	{
-		tcl = atlas->InsertTexture(contentKey, batch, tmuData, tmuDataSize);
+		tcl = atlas->InsertTexture(contentKey, batch, tmuData, tmuDataSize, smooth);
 	}
 
 	return tcl;
@@ -771,24 +776,32 @@ TextureCacheLocation RenderContext::UpdateTexture(
 
 _Use_decl_annotations_
 void RenderContext::UpdateViewport(
-	Rect rect)
+	Rect rect,
+	int32_t viewportScale)
 {
+	/* The shaders keep working in the unscaled coordinates of rect; only the pixels covered are scaled. */
+	const Size screenSize = rect.size;
+	rect.offset.x *= viewportScale;
+	rect.offset.y *= viewportScale;
+	rect.size = rect.size * viewportScale;
+
 	CD3D11_VIEWPORT viewport{ (float)rect.offset.x, (float)rect.offset.y, (float)rect.size.width, (float)rect.size.height };
 	_deviceContext->RSSetViewports(1, &viewport);
 
 	CD3D11_RECT scissorRect{ rect.offset.x, rect.offset.y, rect.size.width, rect.size.height };
 	_deviceContext->RSSetScissorRects(1, &scissorRect);
 
-	_constants.screenSize[0] = (float)rect.size.width;
-	_constants.screenSize[1] = (float)rect.size.height;
+	_constants.screenSize[0] = (float)screenSize.width;
+	_constants.screenSize[1] = (float)screenSize.height;
 	_constants.invScreenSize[0] = 1.0f / _constants.screenSize[0];
 	_constants.invScreenSize[1] = 1.0f / _constants.screenSize[1];
 	_constants.flags[0] = _d2dxContext->GetOptions().GetFlag(OptionsFlag::NoAntiAliasing) ? 0 : 1;
-	_constants.flags[1] = _upscaleFactor;
+	_constants.flags[1] = _upscaleFactor * _textureScale;
 	_constants.effects[0] = _d2dxContext->GetOptions().GetScanlines() / 100.0f;
 	_constants.effects[1] = _d2dxContext->GetOptions().GetSharpness() / 100.0f;
-	_constants.effects[2] = (float)_gameSize.width;
-	_constants.effects[3] = (float)_gameSize.height;
+	_constants.effects[2] = (float)GetInternalSize().width;
+	_constants.effects[3] = (float)GetInternalSize().height;
+	_constants.textureScale[0] = (float)_textureScale;
 	{
 		const float brightness = _d2dxContext->GetOptions().GetBrightness() / 100.0f;
 		const float contrast = _d2dxContext->GetOptions().GetContrast() / 100.0f;

@@ -32,7 +32,8 @@ namespace d2dx
 			_In_ uint32_t capacity,
 			_In_ uint32_t texturesPerAtlas,
 			_In_ ID3D11Device* device,
-			_In_ const std::shared_ptr<ISimd>& simd);
+			_In_ const std::shared_ptr<ISimd>& simd,
+			_In_ int32_t scale = 1);
 		
 		virtual ~TextureCache() noexcept {}
 
@@ -46,7 +47,8 @@ namespace d2dx
 			_In_ uint32_t contentKey,
 			_In_ const Batch& batch,
 			_In_reads_(tmuDataSize) const uint8_t* tmuData,
-			_In_ uint32_t tmuDataSize) override;
+			_In_ uint32_t tmuDataSize,
+			_In_ bool smooth = true) override;
 		
 		virtual ID3D11ShaderResourceView* GetSrv(
 			_In_ uint32_t atlasIndex) const override;
@@ -61,6 +63,8 @@ namespace d2dx
 		uint32_t _capacity = 0;
 		uint32_t _texturesPerAtlas = 0;
 		int32_t _atlasCount = 0;
+		int32_t _scale = 1;
+		std::vector<uint8_t> _scaledPixels;
 		ComPtr<ID3D11DeviceContext> _deviceContext;
 		ComPtr<ID3D11Texture2D> _textures[4];
 		ComPtr<ID3D11ShaderResourceView> _srvs[4];

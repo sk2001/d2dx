@@ -192,7 +192,7 @@ void RenderContext::SetSizes(
 	if (_resources)
 	{
 		ResizeBackbuffer();
-		UpdateViewport({ 0,0,_gameSize.width, _gameSize.height });
+		UpdateViewport({ 0,0,_gameSize.width, _gameSize.height }, _textureScale);
 		Present();
 	}
 }

@@ -772,7 +772,7 @@ const Batch D2DXContext::PrepareBatchForSubmit(
 {
 	auto gameAddress = _gameHelper->IdentifyGameAddress(gameContext);
 
-	auto tcl = _renderContext->UpdateTexture(batch, _glideState.tmuMemory.items, _glideState.tmuMemory.capacity);
+	auto tcl = _renderContext->UpdateTexture(batch, _glideState.tmuMemory.items, _glideState.tmuMemory.capacity, !_isDrawingText);
 
 	if (tcl._textureAtlas < 0)
 	{

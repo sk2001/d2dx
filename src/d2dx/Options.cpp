@@ -236,6 +236,7 @@ namespace
 		PAIR_OPTION("game", "size", { v[0] = o.GetUserSpecifiedGameSize().width; v[1] = o.GetUserSpecifiedGameSize().height; }, o.SetUserSpecifiedGameSize({ a, b })),
 		INT_OPTION("game", "filtering", o.GetFiltering(), o.SetFiltering((FilteringOption)v)),
 		FLAG_OPTION("game", "oversize", OptionsFlag::AllowOversize, nullptr, true),
+		FLAG_OPTION("game", "smoothtextures", OptionsFlag::SmoothTextures, "-dxsmoothtextures", true),
 		INT_OPTION("game", "fpslimit", o.GetFpsLimit(), o.SetFpsLimit(v)),
 		FLAG_OPTION("game", "autofpslimit", OptionsFlag::AutoFpsLimit, nullptr, true),
 		INT_OPTION("game", "backgroundfpslimit", o.GetBackgroundFpsLimit(), o.SetBackgroundFpsLimit(v)),
