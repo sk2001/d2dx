@@ -149,6 +149,11 @@ bool BuiltinResMod::WriteConfig(
     bool succeeded = true;
 
     file = CreateFileA("d2dx_sgd2freeres.json", GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (file == INVALID_HANDLE_VALUE)
+    {
+        file = nullptr;
+    }
+
     if (!file)
     {
         succeeded = false;

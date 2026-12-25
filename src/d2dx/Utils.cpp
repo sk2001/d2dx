@@ -148,7 +148,11 @@ void d2dx::detail::Log(
     const char* s)
 {
     EnsureLogFileOpened();
-    QueueUserWorkItem(WriteToLogFileWorkItemFunc, _strdup(s), WT_EXECUTEDEFAULT);
+    char* copy = _strdup(s);
+    if (copy && !QueueUserWorkItem(WriteToLogFileWorkItemFunc, copy, WT_EXECUTEDEFAULT))
+    {
+        free(copy);
+    }
 }
 
 _Use_decl_annotations_
@@ -157,7 +161,7 @@ Buffer<char> d2dx::ReadTextFile(
 {
     FILE* cfgFile = nullptr;
 
-    errno_t err = fopen_s(&cfgFile, "d2dx.cfg", "r");
+    errno_t err = fopen_s(&cfgFile, filename, "r");
 
     if (err < 0 || !cfgFile)
     {
@@ -399,6 +403,11 @@ bool d2dx::DecompressLZMAToFile(
     }
 
     file = CreateFileA(filename, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (file == INVALID_HANDLE_VALUE)
+    {
+        file = nullptr;
+    }
+
     if (!file)
     {
         succeeded = false;
