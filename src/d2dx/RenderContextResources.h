@@ -140,11 +140,6 @@ namespace d2dx
 			return _framebufferSize;
 		}
 
-		ID3D11Texture2D* GetFramebufferTexture(RenderContextFramebuffer fb) const
-		{
-			return _framebuffers[(int32_t)fb].texture.Get();
-		}
-
 		ID3D11ShaderResourceView* GetFramebufferSrv(RenderContextFramebuffer fb) const
 		{
 			return _framebuffers[(int32_t)fb].srv.Get();

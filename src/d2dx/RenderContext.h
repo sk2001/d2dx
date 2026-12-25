@@ -159,9 +159,6 @@ namespace d2dx
 		void SetBlendState(
 			_In_ AlphaBlend alphaBlend);
 
-		void AdjustWindowPlacement(
-			_In_ HWND hWnd);
-
 		uint32_t UpdateVerticesWithFullScreenTriangle(
 			_In_ Size srcSize,
 			_In_ Size srcTextureSize,

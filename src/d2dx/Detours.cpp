@@ -272,7 +272,6 @@ typedef void(__stdcall* D2Gfx_DrawClippedImageFunc)(D2::CellContext* pData, int 
 typedef void(__stdcall* D2Gfx_DrawImageFastFunc)(D2::CellContext* pData, int nXpos, int nYpos, BYTE nPaletteIndex);
 typedef void(__stdcall* D2Gfx_DrawShadowFunc)(D2::CellContext* pData, int nXpos, int nYpos);
 typedef void(__fastcall* D2Win_DrawTextFunc)(const wchar_t* wStr, int xPos, int yPos, DWORD dwColor, DWORD centered);
-typedef void(__fastcall* D2Win_DrawTextExFunc)(const wchar_t* wStr, int xPos, int yPos, DWORD dwColor, DWORD centered, DWORD transparencyLevel);
 typedef void(__fastcall* D2Win_DrawFramedTextFunc)(const wchar_t* wStr, int xPos, int yPos, DWORD dwColor, DWORD centered);
 typedef void(__fastcall* D2Win_DrawRectangledTextFunc)(const wchar_t* wStr, int xPos, int yPos, DWORD rectColor, DWORD rectTransparency, DWORD color);
 typedef uint32_t(__stdcall* D2Client_DrawUnitFunc)(D2::UnitAny* unit, uint32_t b, uint32_t c, uint32_t d, uint32_t e);
@@ -285,7 +284,6 @@ D2Gfx_DrawClippedImageFunc D2Gfx_DrawClippedImage_Real = nullptr;
 D2Gfx_DrawImageFastFunc D2Gfx_DrawImageFast_Real = nullptr;
 D2Gfx_DrawShadowFunc D2Gfx_DrawShadow_Real = nullptr;
 D2Win_DrawTextFunc D2Win_DrawText_Real = nullptr;
-//D2Win_DrawTextExFunc D2Win_DrawTextEx_Real = nullptr;
 D2Win_DrawFramedTextFunc D2Win_DrawFramedText_Real = nullptr;
 D2Win_DrawRectangledTextFunc D2Win_DrawRectangledText_Real = nullptr;
 D2Client_DrawUnitFunc D2Client_DrawUnit_Real = nullptr;
@@ -432,29 +430,6 @@ void __fastcall D2Win_DrawText_Hooked(
 		D2Win_DrawText_Real(wStr, xPos, yPos, dwColor, centered);
 	}
 }
-
-//void __fastcall D2Win_DrawTextEx_Hooked(
-//	const wchar_t* wStr,
-//	int xPos,
-//	int yPos,
-//	DWORD dwColor,
-//	DWORD centered,
-//	DWORD transparency)
-//{
-//	auto d2InterceptionHandler = GetD2InterceptionHandler();
-//
-//	if (d2InterceptionHandler)
-//	{
-//		d2InterceptionHandler->BeginDrawText();
-//	}
-//
-//	D2Win_DrawTextEx_Real(wStr, xPos, yPos, dwColor, centered, transparency);
-//
-//	if (d2InterceptionHandler)
-//	{
-//		d2InterceptionHandler->EndDrawText();
-//	}
-//}
 
 void __fastcall D2Win_DrawFramedText_Hooked(
 	wchar_t* wStr,
@@ -747,7 +722,6 @@ void d2dx::AttachLateDetours(
 	D2Gfx_DrawImageFast_Real = (D2Gfx_DrawImageFastFunc)gameHelper->GetFunction(D2Function::D2Gfx_DrawImageFast);
 	D2Gfx_DrawShadow_Real = (D2Gfx_DrawShadowFunc)gameHelper->GetFunction(D2Function::D2Gfx_DrawShadow);
 	D2Win_DrawText_Real = (D2Win_DrawTextFunc)gameHelper->GetFunction(D2Function::D2Win_DrawText);
-	//D2Win_DrawTextEx_Real = (D2Win_DrawTextExFunc)gameHelper->GetFunction(D2Function::D2Win_DrawTextEx);
 	D2Win_DrawFramedText_Real = (D2Win_DrawFramedTextFunc)gameHelper->GetFunction(D2Function::D2Win_DrawFramedText);
 	D2Win_DrawRectangledText_Real = (D2Win_DrawRectangledTextFunc)gameHelper->GetFunction(D2Function::D2Win_DrawRectangledText);
 	D2Client_DrawUnit_Real = (D2Client_DrawUnitFunc)gameHelper->GetFunction(D2Function::D2Client_DrawUnit);
@@ -777,7 +751,6 @@ void d2dx::AttachLateDetours(
 	DetourAttach(&(PVOID&)D2Gfx_DrawImageFast_Real, D2Gfx_DrawImageFast_Hooked);
 	DetourAttach(&(PVOID&)D2Gfx_DrawShadow_Real, D2Gfx_DrawShadow_Hooked);
 	DetourAttach(&(PVOID&)D2Win_DrawText_Real, D2Win_DrawText_Hooked);
-	//DetourAttach(&(PVOID&)D2Win_DrawTextEx_Real, D2Win_DrawTextEx_Hooked);
 
 	if (D2Win_DrawFramedText_Real)
 	{

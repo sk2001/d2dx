@@ -134,32 +134,6 @@ void TextureCache::OnNewFrame()
 	_policy.OnNewFrame();
 }
 
-_Use_decl_annotations_
-void TextureCache::CopyPixels(
-	int32_t srcWidth,
-	int32_t srcHeight,
-	const uint8_t* __restrict srcPixels,
-	uint32_t srcPitch,
-	uint8_t* __restrict dstPixels,
-	uint32_t dstPitch)
-{
-	const int32_t srcSkip = srcPitch - srcWidth;
-	const int32_t dstSkip = dstPitch - srcWidth;
-
-	assert(srcSkip >= 0);
-	assert(dstSkip >= 0);
-
-	for (int32_t y = 0; y < srcHeight; ++y)
-	{
-		for (int32_t x = 0; x < srcWidth; ++x)
-		{
-			*dstPixels++ = *srcPixels++;
-		}
-		srcPixels += srcSkip;
-		dstPixels += dstSkip;
-	}
-}
-
 uint32_t TextureCache::GetUsedCount() const
 {
 	return _policy.GetUsedCount();

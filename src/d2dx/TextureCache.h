@@ -56,14 +56,6 @@ namespace d2dx
 		virtual uint32_t GetUsedCount() const override;
 
 	private:
-		void CopyPixels(
-			_In_ int32_t srcWidth,
-			_In_ int32_t srcHeight,
-			_In_reads_(srcPitch* srcHeight) const uint8_t* __restrict srcPixels,
-			_In_ uint32_t srcPitch,
-			_Out_writes_all_(dstPitch* srcHeight) uint8_t* __restrict dstPixels,
-			_In_ uint32_t dstPitch);
-
 		int32_t _width = 0;
 		int32_t _height = 0;
 		uint32_t _capacity = 0;

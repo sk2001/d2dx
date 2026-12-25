@@ -97,16 +97,6 @@ namespace d2dx
 			return _isChromaKeyEnabled_surfaceId & 16383;
 		}
 
-		inline int32_t GetS() const noexcept
-		{
-			return _s;
-		}
-
-		inline int32_t GetT() const noexcept
-		{
-			return _t;
-		}
-
 		inline void SetTexcoord(int32_t s, int32_t t) noexcept
 		{
 			assert(s >= 0 && s <= 511);

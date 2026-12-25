@@ -66,11 +66,6 @@ Overlay::~Overlay() noexcept
 	ImGui::DestroyContext();
 }
 
-bool Overlay::IsVisible() const
-{
-	return _visible;
-}
-
 _Use_decl_annotations_
 bool Overlay::MatchesHotkey(
 	HotkeyAction action,

@@ -156,20 +156,6 @@ namespace d2dx
 			_vertexCount = static_cast<uint16_t>(vertexCount);
 		}
 
-		inline uint32_t SelectColorAndAlpha(uint32_t iteratedColor, uint32_t constantColor) const noexcept
-		{
-			const auto rgbCombine = GetRgbCombine();
-			uint32_t result = (rgbCombine == RgbCombine::ConstantColor ? constantColor : iteratedColor) & 0x00FFFFFF;
-			result |= constantColor & 0xFF000000;
-
-			if (GetAlphaBlend() != AlphaBlend::SrcAlphaInvSrcAlpha)
-			{
-				result |= 0xFF000000;
-			}
-
-			return result;
-		}
-
 		inline uint32_t GetHash() const noexcept
 		{
 			return _textureHash;

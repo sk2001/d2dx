@@ -43,8 +43,6 @@ namespace d2dx
 
 		~Overlay() noexcept;
 
-		bool IsVisible() const;
-
 		/* Returns true if the message was consumed and must not reach the game. */
 		bool HandleMessage(
 			_In_ HWND hWnd,
