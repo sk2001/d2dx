@@ -119,7 +119,6 @@
       <Filter>thirdparty\detours</Filter>
     </ClInclude>
     <ClInclude Include="Detours.h" />
-    <ClInclude Include="dx256_bmp.h" />
     <ClInclude Include="D2DXConfigurator.h" />
     <ClInclude Include="BuiltinResMod.h" />
     <ClInclude Include="Metrics.h" />

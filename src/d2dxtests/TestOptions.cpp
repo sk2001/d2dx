@@ -130,7 +130,6 @@ namespace d2dxtests
 			Assert::IsTrue(options.GetFlag(OptionsFlag::ShowFps));
 			Assert::IsTrue(options.GetFlag(OptionsFlag::NoClipCursor));
 			Assert::IsTrue(options.GetFlag(OptionsFlag::NoVSync));
-			Assert::IsFalse(options.GetFlag(OptionsFlag::NoLogo));
 		}
 
 		TEST_METHOD(TestApplyCfgIgnoresUnknownAndInvalid)
@@ -229,6 +228,30 @@ namespace d2dxtests
 			Assert::AreEqual(0, options.GetUiScale());
 		}
 
+		TEST_METHOD(TestAssignHotkey)
+		{
+			Options options;
+			Hotkey hotkey;
+
+			hotkey.vk = VK_F9;
+			Assert::IsTrue(options.AssignHotkey(HotkeyAction::Menu, hotkey) == HotkeyResult::Ok);
+			Assert::AreEqual(std::string("f9"), options.GetHotkeyText(HotkeyAction::Menu));
+
+			hotkey.vk = 'I';
+			Assert::IsTrue(options.AssignHotkey(HotkeyAction::Menu, hotkey) == HotkeyResult::NeedsModifier);
+			hotkey.ctrl = true;
+			Assert::IsTrue(options.AssignHotkey(HotkeyAction::Menu, hotkey) == HotkeyResult::Ok);
+			Assert::IsTrue(options.AssignHotkey(HotkeyAction::Screenshot, hotkey) == HotkeyResult::Conflict);
+			Assert::AreEqual(std::string("ctrl+f12"), options.GetHotkeyText(HotkeyAction::Screenshot));
+
+			hotkey.vk = VK_NUMPAD1;
+			Assert::IsTrue(options.AssignHotkey(HotkeyAction::Menu, hotkey) == HotkeyResult::Unsupported);
+			hotkey.vk = VK_F4;
+			hotkey.alt = true;
+			Assert::IsTrue(options.AssignHotkey(HotkeyAction::Menu, hotkey) == HotkeyResult::Unsupported);
+			Assert::AreEqual(std::string("ctrl+i"), options.GetHotkeyText(HotkeyAction::Menu));
+		}
+
 		TEST_METHOD(TestFpsPosition)
 		{
 			Options options;
@@ -280,7 +303,7 @@ namespace d2dxtests
 				OptionsFlag::Frameless, OptionsFlag::Windowed, OptionsFlag::Borderless, OptionsFlag::AlwaysOnTop,
 				OptionsFlag::RememberPosition, OptionsFlag::AllowOversize, OptionsFlag::ShowFps,
 				OptionsFlag::NoClipCursor, OptionsFlag::NoFpsFix, OptionsFlag::NoResMod, OptionsFlag::NoWide,
-				OptionsFlag::NoLogo, OptionsFlag::NoVSync, OptionsFlag::NoAntiAliasing, OptionsFlag::NoCompatModeFix,
+				OptionsFlag::NoVSync, OptionsFlag::NoAntiAliasing, OptionsFlag::NoCompatModeFix,
 				OptionsFlag::NoTitleChange, OptionsFlag::NoMotionPrediction, OptionsFlag::AutoFpsLimit,
 				OptionsFlag::FpsGraph,
 			};
@@ -316,7 +339,7 @@ namespace d2dxtests
 			Options defaults;
 			Options restored;
 			restored.SetWindowScale(3);
-			restored.SetFlag(OptionsFlag::NoLogo, true);
+			restored.SetFlag(OptionsFlag::NoWide, true);
 			restored.ApplyCfg(defaults.ToCfgText().c_str());
 			Assert::AreEqual(defaults.ToCfgText(), restored.ToCfgText());
 		}

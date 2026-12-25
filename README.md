@@ -67,12 +67,17 @@ This repository, [sk2001/diablo2](https://github.com/sk2001/diablo2), is based o
 
 Press **CTRL-F1** during the game to open the settings menu (ESC or the same shortcut closes it). While it is open, the mouse and keyboard do not reach the game. Almost every setting can be changed live. A setting marked with `*` takes effect the next time the game starts.
 
+The settings are grouped in tabs: **Affichage** (window, scaling, game size), **Image**, **Performances**, **Compteur** (FPS counter and menu size), **Commandes** (hotkeys, mouse) and **Avancé** (presets, fixes, maintenance). Rest the mouse on a setting to read what it does. Settings that do not apply are hidden.
+
 The menu also has:
-  - **Save to d2dx.cfg**: writes every setting to the configuration file (the previous file is kept as `d2dx.cfg.bak`). A yellow notice shows when there are unsaved changes.
-  - **Defaults**: restores the default settings (not saved until you click Save).
-  - **Presets**: saves the current settings as a named preset in the `d2dx-presets` folder, and loads or deletes presets.
-  - **Diagnostic**: writes `d2dx-diagnostic.txt` (version, Windows, GPU, sizes, settings), useful for bug reports.
+  - **Enregistrer**: writes every setting to the configuration file (the previous file is kept as `d2dx.cfg.bak`).
+  - **Annuler les modifications**: goes back to the saved settings.
+  - **Valeurs par défaut**: restores the default settings, after a confirmation (not saved until you click Enregistrer).
+  - **Préréglages**: saves the current settings as a named preset in the `d2dx-presets` folder, and loads or deletes presets.
+  - **Exporter un diagnostic**: writes `d2dx-diagnostic.txt` (version, Windows, GPU, sizes, settings), useful for bug reports.
   - The build version, an optional FPS counter with a graph, and a frame-rate limiter.
+
+To change a hotkey, click it in **Commandes** and press the new keys. Letters, digits and other keys the game uses need Ctrl or Alt.
 
 ### Hotkeys
 
@@ -136,7 +141,6 @@ D2DX reads `d2dx.cfg` from the game folder. Copy `d2dx-defaults.cfg` (it describ
 | `nofpsfix` | No basic fps fix (precludes high fps support). |
 | `noresmod` | No built-in resolution mod (precludes widescreen support). |
 | `nowide` | No widescreen game size. |
-| `nologo` | No D2DX logo on the title screen. |
 | `novsync` | No vertical sync. |
 | `noaa` | No anti-aliasing of jagged edges. |
 | `nocompatmodefix` | "Windows XP compatibility mode" is not blocked. |
@@ -150,7 +154,7 @@ D2DX reads `d2dx.cfg` from the game folder. Copy `d2dx-defaults.cfg` (it describ
 | `-w` | Starts windowed. |
 | `-dxwindowed`, `-dxborderless` | Same as `windowed=true`, `borderless=true`. |
 | `-dxscale2`, `-dxscale3` | Window scale 2 or 3. |
-| `-dxnoclipcursor`, `-dxnofpsfix`, `-dxnoresmod`, `-dxnowide`, `-dxnologo`, `-dxnovsync`, `-dxnoaa`, `-dxnocompatmodefix`, `-dxnotitlechange`, `-dxnomop` | Same as the matching `[optouts]` keys (`-dxnomop` is `nomotionprediction`). |
+| `-dxnoclipcursor`, `-dxnofpsfix`, `-dxnoresmod`, `-dxnowide`, `-dxnovsync`, `-dxnoaa`, `-dxnocompatmodefix`, `-dxnotitlechange`, `-dxnomop` | Same as the matching `[optouts]` keys (`-dxnomop` is `nomotionprediction`). |
 
 Command-line switches are applied after the cfg file.
 
@@ -161,7 +165,7 @@ Command-line switches are applied after the cfg file.
 | `d2dx.cfg`, `d2dx.cfg.bak` | The menu, when you save. |
 | `d2dx-presets\` | The menu, presets. |
 | `screenshots\` | The screenshot hotkey. |
-| `d2dx-diagnostic.txt` | The menu, Diagnostic button. |
+| `d2dx-diagnostic.txt` | The menu, diagnostic export. |
 | `d2dx-crash.txt` | D2DX, after a fatal error or an unhandled exception. |
 
 ### Building from source
@@ -178,7 +182,7 @@ GitHub Actions builds the DLL and runs the tests on every push. Pushing a tag th
 
 ### Adding a setting
 
-Every setting saved in `d2dx.cfg` is described once, in the table at the top of `src/d2dx/Options.cpp`. That table drives reading the file, writing it and the command-line switches. To add one: add a line to the table, add the getter and setter (or a flag in `OptionsFlag`), add it to `d2dx-defaults.cfg` and to the tables above, and add a widget to the menu in `src/d2dx/Overlay.cpp` if it should be editable there.
+Every setting saved in `d2dx.cfg` is described once, in the table at the top of `src/d2dx/Options.cpp`. That table drives reading the file, writing it and the command-line switches. To add one: add a line to the table, add the getter and setter (or a flag in `OptionsFlag`), add it to `d2dx-defaults.cfg` and to the tables above, and add a widget to the menu in `src/d2dx/OverlayMenu.cpp` if it should be editable there.
 
 ## Troubleshooting
 
@@ -288,7 +292,7 @@ Releases `v1.0`, `v1.1`, `v1.2`, `v1.3` and `v1.3.1` are from this repository ([
   - Fix size of window being larger than desktop area with -dxscaleN.
 
 ### 0.99.517
-  - Fix in-game state detection, causing DX logo to show in-game and other issues.
+  - Fix in-game state detection.
 
 ### 0.99.516
   - High FPS (motion prediction) is now default enabled on supported game versions (1.12, 1.13c, 1.13d and 1.14d).
@@ -353,7 +357,6 @@ Releases `v1.0`, `v1.1`, `v1.2`, `v1.3` and `v1.3.1` are from this repository ([
   - Improve caching.
   - Remove registry fix (no longer needed).
   - Updated: Fix AA being applied to some UI elements (it should not).
-  - Updated: Fix d2dx logo.
 
 ### 0.99.422
   - Fix missing stars in Arcane Sanctuary.

@@ -210,9 +210,7 @@ namespace d2dx
 	private:		
 		void CheckMajorGameState();
 
-		void PrepareLogoTextureBatch();
 
-		void InsertLogoOnTitleScreen();
 
 		void DrawBatches(
 			_In_ uint32_t startVertexLocation);
@@ -273,7 +271,6 @@ namespace d2dx
 		Buffer<Vertex> _vertices;
 
 		Options _options;
-		Batch _logoTextureBatch;
 		
 		Size _customGameSize;
 		Size _suggestedGameSize;

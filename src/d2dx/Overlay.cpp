@@ -51,7 +51,7 @@ Overlay::Overlay(
 	io.LogFilename = nullptr;
 	io.MouseDrawCursor = true;
 
-	ImGui::StyleColorsDark();
+	io.Fonts->AddFontDefaultVector();
 
 	ImGui_ImplWin32_Init(hWnd);
 	ImGui_ImplDX11_Init(device, deviceContext);
@@ -87,6 +87,40 @@ void Overlay::ToggleMouseLock()
 	_renderContext->RefreshCursorClip();
 
 	ShowToast(options.GetFlag(OptionsFlag::NoClipCursor) ? "Souris libérée" : "Souris verrouillée dans la fenêtre");
+}
+
+_Use_decl_annotations_
+void Overlay::CaptureHotkey(
+	WPARAM wParam)
+{
+	if (wParam == VK_ESCAPE)
+	{
+		_capturingHotkey = -1;
+		return;
+	}
+
+	Hotkey hotkey;
+	hotkey.vk = (int32_t)wParam;
+	hotkey.ctrl = (GetKeyState(VK_CONTROL) & 0x8000) != 0;
+	hotkey.alt = (GetKeyState(VK_MENU) & 0x8000) != 0;
+	hotkey.shift = (GetKeyState(VK_SHIFT) & 0x8000) != 0;
+
+	switch (_d2dxContext->GetMutableOptions().AssignHotkey((HotkeyAction)_capturingHotkey, hotkey))
+	{
+	case HotkeyResult::Ok:
+		_status = "Raccourci modifié.";
+		_capturingHotkey = -1;
+		break;
+	case HotkeyResult::Unsupported:
+		_status = "Touche non prise en charge, essayez-en une autre.";
+		break;
+	case HotkeyResult::NeedsModifier:
+		_status = "Ajoutez Ctrl ou Alt : cette touche sert au jeu.";
+		break;
+	case HotkeyResult::Conflict:
+		_status = "Ce raccourci est déjà utilisé.";
+		break;
+	}
 }
 
 void Overlay::ResetToDefaults()
@@ -134,6 +168,11 @@ void Overlay::Toggle()
 		RefreshPresets();
 		_status.clear();
 	}
+
+	_capturingHotkey = -1;
+	_editingUiScale = false;
+	_popupOpen = false;
+	_closePopup = true;
 }
 
 void Overlay::SyncUiStateFromOptions()
@@ -148,11 +187,6 @@ void Overlay::SyncUiStateFromOptions()
 	_autoGameSize = gameSize.width <= 0 || gameSize.height <= 0;
 	_gameSize[0] = _autoGameSize ? 960 : gameSize.width;
 	_gameSize[1] = _autoGameSize ? 540 : gameSize.height;
-
-	for (int32_t i = 0; i < (int32_t)HotkeyAction::Count; ++i)
-	{
-		strcpy_s(_hotkeyText[i], options.GetHotkeyText((HotkeyAction)i).c_str());
-	}
 }
 
 _Use_decl_annotations_
@@ -183,6 +217,15 @@ bool Overlay::HandleMessage(
 	LRESULT* result)
 {
 	*result = 0;
+
+	/* While the menu waits for a new hotkey, the next key is that hotkey. Print Screen only sends a key up. */
+	if (_visible && _capturingHotkey >= 0 &&
+		(uMsg == WM_KEYDOWN || uMsg == WM_SYSKEYDOWN || (uMsg == WM_KEYUP && wParam == VK_SNAPSHOT)) &&
+		wParam != VK_CONTROL && wParam != VK_SHIFT && wParam != VK_MENU && wParam != VK_LWIN && wParam != VK_RWIN)
+	{
+		CaptureHotkey(wParam);
+		return true;
+	}
 
 	if ((uMsg == WM_KEYDOWN || uMsg == WM_SYSKEYDOWN) &&
 		!(_visible && ImGui::GetIO().WantTextInput))
@@ -227,7 +270,14 @@ bool Overlay::HandleMessage(
 
 	if (uMsg == WM_KEYDOWN && wParam == VK_ESCAPE)
 	{
-		Toggle();
+		if (_popupOpen)
+		{
+			_closePopup = true;
+		}
+		else
+		{
+			Toggle();
+		}
 		return true;
 	}
 
@@ -297,6 +347,7 @@ void Overlay::Render()
 
 	ImGui_ImplDX11_NewFrame();
 	ImGui_ImplWin32_NewFrame();
+	ApplyTheme(GetUiScale()); /* needs the display size, and must come before the frame starts */
 	ImGui::NewFrame();
 
 	if (showFps)
@@ -349,8 +400,7 @@ void Overlay::DrawToast(
 	int64_t nowTicks)
 {
 	ImGuiIO& io = ImGui::GetIO();
-	const float uiScale = GetUiScale();
-	ImGui::GetStyle().FontScaleMain = uiScale;
+	const float uiScale = _themeScale;
 
 	ImGui::SetNextWindowPos(ImVec2(8.0f * uiScale, io.DisplaySize.y - 8.0f * uiScale), ImGuiCond_Always, ImVec2(0.0f, 1.0f));
 	ImGui::SetNextWindowBgAlpha(0.6f);
@@ -367,8 +417,7 @@ void Overlay::DrawToast(
 
 void Overlay::DrawFps()
 {
-	const float uiScale = GetUiScale();
-	ImGui::GetStyle().FontScaleMain = uiScale;
+	const float uiScale = _themeScale;
 
 	ImGuiIO& io = ImGui::GetIO();
 	const Offset saved = _d2dxContext->GetOptions().GetFpsPosition();
@@ -442,301 +491,6 @@ void Overlay::DrawFps()
 	}
 
 	ImGui::End();
-}
-
-void Overlay::DrawUi()
-{
-	Options& options = _d2dxContext->GetMutableOptions();
-	ImGuiIO& io = ImGui::GetIO();
-
-	const float uiScale = GetUiScale();
-	ImGui::GetStyle().FontScaleMain = uiScale;
-
-	ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x * 0.5f, io.DisplaySize.y * 0.5f), ImGuiCond_FirstUseEver, ImVec2(0.5f, 0.5f));
-	ImGui::SetNextWindowSize(ImVec2(520.0f * uiScale, 0.0f), ImGuiCond_FirstUseEver);
-
-	bool open = true;
-	if (!ImGui::Begin("D2DX - Réglages###d2dxmenu", &open))
-	{
-		ImGui::End();
-		if (!open)
-		{
-			Toggle();
-		}
-		return;
-	}
-
-	ImGui::TextDisabled("Fermer : %s ou Échap", options.GetHotkeyText(HotkeyAction::Menu).c_str());
-
-	bool windowChanged = false;
-	bool windowModeChanged = false;
-
-	/* A setting marked with '*' can only be applied after restarting the game. */
-	auto flag = [&](const char* label, OptionsFlag f, bool inverted, bool restart, bool* changedOut)
-	{
-		bool value = options.GetFlag(f) != inverted;
-		const std::string fullLabel = std::string(label) + (restart ? " *" : "");
-		if (ImGui::Checkbox(fullLabel.c_str(), &value))
-		{
-			options.SetFlag(f, value != inverted);
-			if (changedOut)
-			{
-				*changedOut = true;
-			}
-		}
-	};
-
-	if (ImGui::CollapsingHeader("Fenêtre", ImGuiTreeNodeFlags_DefaultOpen))
-	{
-		const char* modes[] = { "Fenêtre avec cadre", "Fenêtre sans bordure", "Plein écran" };
-		if (ImGui::Combo("Mode (Alt+Entrée)", &_mode, modes, IM_ARRAYSIZE(modes)))
-		{
-			windowModeChanged = true;
-		}
-
-		int32_t scale = options.GetWindowScale();
-		if (ImGui::SliderInt("Échelle de la fenêtre", &scale, 1, 3))
-		{
-			options.SetWindowScale(scale);
-			windowChanged = true;
-		}
-
-		flag("Sans cadre (fenêtre avec cadre)", OptionsFlag::Frameless, false, false, &windowChanged);
-		flag("Toujours au premier plan", OptionsFlag::AlwaysOnTop, false, false, &windowChanged);
-		flag("Mémoriser la position après déplacement", OptionsFlag::RememberPosition, false, false, nullptr);
-
-		if (ImGui::Checkbox("Position centrée", &_positionCentered) ||
-			(!_positionCentered && ImGui::InputInt2("Position (x, y)", _position)))
-		{
-			options.SetWindowPosition(_positionCentered ? Offset{ -1, -1 } : Offset{ _position[0], _position[1] });
-			windowChanged = true;
-		}
-
-		int32_t monitor = options.GetMonitor();
-		if (ImGui::InputInt("Moniteur (0 = principal)", &monitor))
-		{
-			options.SetMonitor(monitor);
-			windowChanged = true;
-		}
-	}
-
-	if (ImGui::CollapsingHeader("Jeu", ImGuiTreeNodeFlags_DefaultOpen))
-	{
-		if (ImGui::Checkbox("Taille du jeu automatique *", &_autoGameSize) ||
-			(!_autoGameSize && ImGui::InputInt2("Taille du jeu (l, h) *", _gameSize)))
-		{
-			options.SetUserSpecifiedGameSize(_autoGameSize ? Size{ -1, -1 } : Size{ _gameSize[0], _gameSize[1] });
-		}
-
-		flag("Taille du jeu au-delà du bureau (expérimental)", OptionsFlag::AllowOversize, false, true, nullptr);
-
-		int32_t fpsLimit = options.GetFpsLimit();
-		if (ImGui::SliderInt("Limite de FPS", &fpsLimit, 0, 360, fpsLimit == 0 ? "Illimité" : "%d"))
-		{
-			options.SetFpsLimit(fpsLimit);
-		}
-
-		flag("Limite de FPS automatique (fréquence de l'écran - 3)", OptionsFlag::AutoFpsLimit, false, false, nullptr);
-
-		int32_t backgroundFpsLimit = options.GetBackgroundFpsLimit();
-		if (ImGui::SliderInt("Limite de FPS en arrière-plan", &backgroundFpsLimit, 0, 120, backgroundFpsLimit == 0 ? "Désactivée" : "%d"))
-		{
-			options.SetBackgroundFpsLimit(backgroundFpsLimit);
-		}
-
-		const char* scalings[] = { "Automatique", "Entière (bandes noires)", "Proportionnelle", "Étirée (déforme l'image)" };
-		int32_t scaling = (int32_t)options.GetScaling();
-		if (ImGui::Combo("Mise à l'échelle", &scaling, scalings, IM_ARRAYSIZE(scalings)))
-		{
-			options.SetScaling((ScalingMode)scaling);
-			windowChanged = true;
-		}
-
-		int32_t scanlines = options.GetScanlines();
-		if (ImGui::SliderInt("Scanlines (%)", &scanlines, 0, 100))
-		{
-			options.SetScanlines(scanlines);
-		}
-
-		int32_t brightness = options.GetBrightness();
-		if (ImGui::SliderInt("Luminosité (%)", &brightness, -50, 50))
-		{
-			options.SetBrightness(brightness);
-		}
-
-		int32_t contrast = options.GetContrast();
-		if (ImGui::SliderInt("Contraste (%)", &contrast, 50, 150))
-		{
-			options.SetContrast(contrast);
-		}
-
-		if (ImGui::SmallButton("Réinitialiser luminosité et contraste"))
-		{
-			options.SetBrightness(0);
-			options.SetContrast(100);
-		}
-
-		const char* filterings[] =
-		{
-			"Haute qualité (net)",
-			"Bilinéaire (flou)",
-			"Catmull-Rom (meilleure qualité)",
-			"Automatique (net aux échelles entières, sinon Catmull-Rom)"
-		};
-		int32_t filtering = (int32_t)options.GetFiltering();
-		if (ImGui::Combo("Filtrage", &filtering, filterings, IM_ARRAYSIZE(filterings)))
-		{
-			options.SetFiltering((FilteringOption)filtering);
-		}
-	}
-
-	if (ImGui::CollapsingHeader("Options avancées", ImGuiTreeNodeFlags_DefaultOpen))
-	{
-		int32_t uiScaleSetting = options.GetUiScale();
-		if (ImGui::SliderInt("Taille du menu (%)", &uiScaleSetting, 0, 300, uiScaleSetting == 0 ? "Auto" : "%d"))
-		{
-			options.SetUiScale(uiScaleSetting);
-		}
-
-		bool clipChanged = false;
-		flag("Garder la souris dans la fenêtre", OptionsFlag::NoClipCursor, true, false, &clipChanged);
-		if (clipChanged)
-		{
-			_renderContext->RefreshCursorClip();
-		}
-
-		flag("Anti-crénelage", OptionsFlag::NoAntiAliasing, true, false, nullptr);
-		flag("Changer le titre de la fenêtre", OptionsFlag::NoTitleChange, true, false, &windowChanged);
-		flag("Synchronisation verticale (VSync)", OptionsFlag::NoVSync, true, false, nullptr);
-		flag("Afficher les FPS", OptionsFlag::ShowFps, false, false, nullptr);
-		ImGui::BeginDisabled(!options.GetFlag(OptionsFlag::ShowFps));
-		ImGui::Indent();
-		flag("Graphique des FPS (10 dernières secondes)", OptionsFlag::FpsGraph, false, false, nullptr);
-		ImGui::TextDisabled("Glissez le compteur à la souris pour le déplacer.");
-		if (ImGui::SmallButton("Replacer le compteur en haut à gauche"))
-		{
-			options.SetFpsPosition({ -1, -1 });
-			SaveFpsPosition();
-		}
-		ImGui::Unindent();
-		ImGui::EndDisabled();
-		flag("Correctif FPS", OptionsFlag::NoFpsFix, true, true, nullptr);
-		flag("Mod de résolution intégré", OptionsFlag::NoResMod, true, true, nullptr);
-		flag("Résolutions larges", OptionsFlag::NoWide, true, true, nullptr);
-		flag("Logo D2DX", OptionsFlag::NoLogo, true, true, nullptr);
-		flag("Prédiction de mouvement (FPS élevés)", OptionsFlag::NoMotionPrediction, true, true, nullptr);
-		flag("Bloquer le mode de compatibilité Windows XP", OptionsFlag::NoCompatModeFix, true, true, nullptr);
-	}
-
-	bool restartNeeded =
-		options.GetFlag(OptionsFlag::AllowOversize) != _initial.GetFlag(OptionsFlag::AllowOversize) ||
-		options.GetFlag(OptionsFlag::NoFpsFix) != _initial.GetFlag(OptionsFlag::NoFpsFix) ||
-		options.GetFlag(OptionsFlag::NoResMod) != _initial.GetFlag(OptionsFlag::NoResMod) ||
-		options.GetFlag(OptionsFlag::NoWide) != _initial.GetFlag(OptionsFlag::NoWide) ||
-		options.GetFlag(OptionsFlag::NoLogo) != _initial.GetFlag(OptionsFlag::NoLogo) ||
-		options.GetFlag(OptionsFlag::NoMotionPrediction) != _initial.GetFlag(OptionsFlag::NoMotionPrediction) ||
-		options.GetFlag(OptionsFlag::NoCompatModeFix) != _initial.GetFlag(OptionsFlag::NoCompatModeFix) ||
-		options.GetUserSpecifiedGameSize().width != _initial.GetUserSpecifiedGameSize().width ||
-		options.GetUserSpecifiedGameSize().height != _initial.GetUserSpecifiedGameSize().height;
-
-	if (ImGui::CollapsingHeader("Raccourcis clavier"))
-	{
-		const char* labels[] = { "Ouvrir le menu", "Capture d'écran", "Verrouiller / libérer la souris" };
-
-		for (int32_t i = 0; i < (int32_t)HotkeyAction::Count; ++i)
-		{
-			if (ImGui::InputText(labels[i], _hotkeyText[i], IM_ARRAYSIZE(_hotkeyText[i]), ImGuiInputTextFlags_EnterReturnsTrue))
-			{
-				if (options.SetHotkey((HotkeyAction)i, _hotkeyText[i]))
-				{
-					strcpy_s(_hotkeyText[i], options.GetHotkeyText((HotkeyAction)i).c_str());
-					_status = "Raccourci modifié.";
-				}
-				else
-				{
-					strcpy_s(_hotkeyText[i], options.GetHotkeyText((HotkeyAction)i).c_str());
-					_status = "Raccourci invalide (exemple : ctrl+f1).";
-				}
-			}
-		}
-
-		ImGui::TextDisabled("Modificateurs ctrl, alt, shift + une touche (f1-f24, a-z, 0-9, insert, home...). Entrée pour valider.");
-	}
-
-	DrawPresets();
-
-	ImGui::Separator();
-
-	if (restartNeeded)
-	{
-		ImGui::TextColored(ImVec4(1.0f, 0.8f, 0.2f, 1.0f), "* Redémarrage du jeu nécessaire pour appliquer les changements.");
-	}
-	else
-	{
-		ImGui::TextDisabled("* = s'applique au prochain démarrage du jeu.");
-	}
-
-	if (ImGui::Button("Sauvegarder dans d2dx.cfg"))
-	{
-		if (SaveCfg())
-		{
-			_status = "Réglages sauvegardés (ancienne version : d2dx.cfg.bak).";
-		}
-		else
-		{
-			_status = "Échec de la sauvegarde de d2dx.cfg.";
-		}
-	}
-
-	ImGui::SameLine();
-
-	if (ImGui::Button("Valeurs par défaut"))
-	{
-		ResetToDefaults();
-		_status = "Valeurs par défaut rétablies (non sauvegardées).";
-	}
-
-	ImGui::SameLine();
-
-	if (ImGui::Button("Diagnostic"))
-	{
-		_status = ExportDiagnostic() ? "Diagnostic écrit dans d2dx-diagnostic.txt." : "Échec de l'écriture du diagnostic.";
-	}
-
-	ImGui::SameLine();
-
-	if (ImGui::Button("Fermer"))
-	{
-		open = false;
-	}
-
-	if (BuildCfgText() != _savedText)
-	{
-		ImGui::TextColored(ImVec4(1.0f, 0.8f, 0.2f, 1.0f), "Modifications non sauvegardées");
-	}
-
-	ImGui::TextDisabled("D2DX %s", D2DX_VERSION_STR);
-
-	if (!_status.empty())
-	{
-		ImGui::TextWrapped("%s", _status.c_str());
-	}
-
-	ImGui::End();
-
-	if (windowModeChanged)
-	{
-		_renderContext->RequestWindowUpdate(_mode);
-	}
-	else if (windowChanged)
-	{
-		_renderContext->RequestWindowUpdate(-1);
-	}
-
-	if (!open)
-	{
-		Toggle();
-	}
 }
 
 std::string Overlay::BuildCfgText() const
@@ -859,65 +613,36 @@ bool Overlay::LoadPreset(
 	}
 	fclose(file);
 
+	_d2dxContext->GetMutableOptions().ApplyCfg(text.c_str());
+	ApplyChangedOptions();
+	return true;
+}
+
+void Overlay::RevertToSaved()
+{
 	Options& options = _d2dxContext->GetMutableOptions();
-	options.ApplyCfg(text.c_str());
+	const bool dumpTextures = options.GetFlag(OptionsFlag::DbgDumpTextures);
+
+	options = Options();
+	options.SetFlag(OptionsFlag::DbgDumpTextures, dumpTextures); /* not stored in the file */
+	options.ApplyCfg(_savedText.c_str());
+	ApplyChangedOptions();
+}
+
+void Overlay::ApplyChangedOptions()
+{
+	const Options& options = _d2dxContext->GetOptions();
 
 	_mode = !options.GetFlag(OptionsFlag::Windowed) ? 2 : (options.GetFlag(OptionsFlag::Borderless) ? 1 : 0);
 	SyncUiStateFromOptions();
 
 	_renderContext->RefreshCursorClip();
 	_renderContext->RequestWindowUpdate(_mode);
-	return true;
 }
 
-void Overlay::DrawPresets()
+_Use_decl_annotations_
+bool Overlay::DeletePreset(
+	const std::string& name)
 {
-	if (!ImGui::CollapsingHeader("Préréglages"))
-	{
-		return;
-	}
-
-	const char* current = (_selectedPreset >= 0 && _selectedPreset < (int32_t)_presets.size()) ? _presets[_selectedPreset].c_str() : "(aucun)";
-	if (ImGui::BeginCombo("Préréglage", current))
-	{
-		for (int32_t i = 0; i < (int32_t)_presets.size(); ++i)
-		{
-			if (ImGui::Selectable(_presets[i].c_str(), i == _selectedPreset))
-			{
-				_selectedPreset = i;
-			}
-		}
-		ImGui::EndCombo();
-	}
-
-	const bool hasSelection = _selectedPreset >= 0 && _selectedPreset < (int32_t)_presets.size();
-
-	ImGui::BeginDisabled(!hasSelection);
-	if (ImGui::Button("Charger"))
-	{
-		_status = LoadPreset(_presets[_selectedPreset]) ? "Préréglage chargé (non sauvegardé dans d2dx.cfg)." : "Échec du chargement du préréglage.";
-	}
-	ImGui::SameLine();
-	if (ImGui::Button("Supprimer"))
-	{
-		const std::string path = std::string(PresetDirectory) + "\\" + _presets[_selectedPreset] + ".cfg";
-		_status = DeleteFileA(path.c_str()) ? "Préréglage supprimé." : "Échec de la suppression.";
-		RefreshPresets();
-	}
-	ImGui::EndDisabled();
-
-	ImGui::InputText("Nom", _presetName, IM_ARRAYSIZE(_presetName));
-	ImGui::SameLine();
-	if (ImGui::Button("Enregistrer le préréglage"))
-	{
-		if (SavePreset(_presetName))
-		{
-			_status = "Préréglage enregistré.";
-			RefreshPresets();
-		}
-		else
-		{
-			_status = "Nom invalide (lettres, chiffres, espace, - et _ seulement).";
-		}
-	}
+	return DeleteFileA((std::string(PresetDirectory) + "\\" + name + ".cfg").c_str()) != 0;
 }

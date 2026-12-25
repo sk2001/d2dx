@@ -80,8 +80,30 @@ namespace d2dx
 		void SaveFpsPosition();
 		void DrawToast(
 			_In_ int64_t nowTicks);
+		void ApplyTheme(
+			_In_ float uiScale);
+		/* The menu, in OverlayMenu.cpp. */
 		void DrawUi();
+		void DrawNavigation(
+			_In_ float footerHeight);
+		void DrawDisplayTab();
+		void DrawImageTab();
+		void DrawPerformanceTab();
+		void DrawCounterTab();
+		void DrawControlsTab();
+		void DrawAdvancedTab();
 		void DrawPresets();
+		void DrawFooter();
+		bool Confirm(
+			_In_z_ const char* title,
+			_In_z_ const char* text);
+		bool RestartNeeded() const;
+		void CaptureHotkey(
+			_In_ WPARAM wParam);
+		void RevertToSaved();
+		void ApplyChangedOptions();
+		bool DeletePreset(
+			_In_ const std::string& name);
 		std::string BuildCfgText() const;
 		bool SaveCfg();
 		bool WriteTextFile(
@@ -105,8 +127,16 @@ namespace d2dx
 		bool _autoGameSize = true;
 		int32_t _gameSize[2] = { 960, 540 };
 		std::string _status;
+		std::string _shownStatus;
+		double _statusUntil = 0.0;
 		std::string _savedText;
-		char _hotkeyText[3][48] = { { 0 }, { 0 }, { 0 } };
+		float _themeScale = 0.0f;
+		int32_t _tab = 0; /* kept while the game runs */
+		int32_t _capturingHotkey = -1;
+		int32_t _uiScaleSetting = 0;
+		bool _editingUiScale = false;
+		bool _popupOpen = false;
+		bool _closePopup = false;
 
 		std::vector<std::string> _presets;
 		int32_t _selectedPreset = -1;

@@ -250,7 +250,6 @@ namespace
 		FLAG_OPTION("optouts", "nofpsfix", OptionsFlag::NoFpsFix, "-dxnofpsfix", true),
 		FLAG_OPTION("optouts", "noresmod", OptionsFlag::NoResMod, "-dxnoresmod", true),
 		FLAG_OPTION("optouts", "nowide", OptionsFlag::NoWide, "-dxnowide", true),
-		FLAG_OPTION("optouts", "nologo", OptionsFlag::NoLogo, "-dxnologo", true),
 		FLAG_OPTION("optouts", "novsync", OptionsFlag::NoVSync, "-dxnovsync", true),
 		FLAG_OPTION("optouts", "noaa", OptionsFlag::NoAntiAliasing, "-dxnoaa", true),
 		FLAG_OPTION("optouts", "nocompatmodefix", OptionsFlag::NoCompatModeFix, "-dxnocompatmodefix", true),
@@ -497,6 +496,43 @@ bool Options::SetHotkey(
 
 	_hotkeys[(int32_t)action] = hotkey;
 	return true;
+}
+
+HotkeyResult Options::AssignHotkey(
+	_In_ HotkeyAction action,
+	_In_ const Hotkey& hotkey)
+{
+	/* The key is supported if its text reads back as the same key. Alt+F4 belongs to Windows. */
+	Hotkey parsed;
+	if (!ParseHotkey(FormatHotkey(hotkey).c_str(), &parsed) || parsed.vk != hotkey.vk ||
+		(hotkey.alt && hotkey.vk == VK_F4))
+	{
+		return HotkeyResult::Unsupported;
+	}
+
+	const bool typingKey =
+		(hotkey.vk >= 'A' && hotkey.vk <= 'Z') || (hotkey.vk >= '0' && hotkey.vk <= '9') ||
+		hotkey.vk == VK_SPACE || hotkey.vk == VK_TAB || hotkey.vk == VK_BACK || hotkey.vk == VK_DELETE ||
+		(hotkey.vk >= VK_LEFT && hotkey.vk <= VK_DOWN);
+
+	if (typingKey && !hotkey.ctrl && !hotkey.alt)
+	{
+		return HotkeyResult::NeedsModifier;
+	}
+
+	for (int32_t i = 0; i < (int32_t)HotkeyAction::Count; ++i)
+	{
+		const Hotkey& other = _hotkeys[i];
+
+		if (i != (int32_t)action && other.vk == hotkey.vk && other.ctrl == hotkey.ctrl &&
+			other.alt == hotkey.alt && other.shift == hotkey.shift)
+		{
+			return HotkeyResult::Conflict;
+		}
+	}
+
+	_hotkeys[(int32_t)action] = hotkey;
+	return HotkeyResult::Ok;
 }
 
 std::string Options::GetHotkeyText(

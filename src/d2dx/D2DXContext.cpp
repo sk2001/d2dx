@@ -26,7 +26,6 @@
 #include "Metrics.h"
 #include "Utils.h"
 #include "Vertex.h"
-#include "dx256_bmp.h"
 
 using namespace d2dx;
 using namespace DirectX::PackedVector;
@@ -408,7 +407,6 @@ void D2DXContext::DrawBatches(
 void D2DXContext::OnBufferSwap()
 {
 	CheckMajorGameState();
-	InsertLogoOnTitleScreen();
 
 	if (IsFeatureEnabled(Feature::UnitMotionPrediction) &&
 		_majorGameState == MajorGameState::InGame)
@@ -1044,87 +1042,6 @@ void D2DXContext::OnGammaCorrectionRGB(
 	}
 
 	_renderContext->LoadGammaTable(gammaTable, ARRAYSIZE(gammaTable));
-}
-
-void D2DXContext::PrepareLogoTextureBatch()
-{
-	if (_logoTextureBatch.IsValid())
-	{
-		return;
-	}
-
-	const uint8_t* srcPixels = dx_logo256 + 0x436;
-
-	Buffer<uint32_t> palette(256);
-	memcpy_s(palette.items, palette.capacity * sizeof(uint32_t), (uint32_t*)(dx_logo256 + 0x36), 256 * sizeof(uint32_t));
-
-	for (int32_t i = 0; i < 256; ++i)
-	{
-		palette.items[i] |= 0xFF000000;
-	}
-
-	_renderContext->SetPalette(D2DX_LOGO_PALETTE_INDEX, palette.items);
-
-	uint32_t hash = fnv_32a_buf((void*)srcPixels, sizeof(uint8_t) * 81 * 40, FNV1_32A_INIT);
-
-	uint8_t* data = _glideState.sideTmuMemory.items;
-
-	_logoTextureBatch.SetTextureStartAddress(0);
-	_logoTextureBatch.SetTextureHash(hash);
-	_logoTextureBatch.SetTextureSize(128, 128);
-	_logoTextureBatch.SetTextureCategory(TextureCategory::TitleScreen);
-	_logoTextureBatch.SetAlphaBlend(AlphaBlend::SrcAlphaInvSrcAlpha);
-	_logoTextureBatch.SetIsChromaKeyEnabled(true);
-	_logoTextureBatch.SetRgbCombine(RgbCombine::ColorMultipliedByTexture);
-	_logoTextureBatch.SetAlphaCombine(AlphaCombine::One);
-	_logoTextureBatch.SetPaletteIndex(D2DX_LOGO_PALETTE_INDEX);
-	_logoTextureBatch.SetVertexCount(6);
-
-	memset(data, 0, _logoTextureBatch.GetTextureWidth() * _logoTextureBatch.GetTextureHeight());
-
-	for (int32_t y = 0; y < 41; ++y)
-	{
-		for (int32_t x = 0; x < 80; ++x)
-		{
-			data[x + (40 - y) * 128] = *srcPixels++;
-		}
-	}
-}
-
-void D2DXContext::InsertLogoOnTitleScreen()
-{
-	if (_options.GetFlag(OptionsFlag::NoLogo) || _majorGameState != MajorGameState::TitleScreen || _batchCount <= 0)
-		return;
-
-	PrepareLogoTextureBatch();
-
-	auto tcl = _renderContext->UpdateTexture(_logoTextureBatch, _glideState.sideTmuMemory.items, _glideState.sideTmuMemory.capacity);
-
-	_logoTextureBatch.SetTextureAtlas(tcl._textureAtlas);
-	_logoTextureBatch.SetTextureIndex(tcl._textureIndex);
-	_logoTextureBatch.SetStartVertex(_vertexCount);
-
-	Size gameSize;
-	_renderContext->GetCurrentMetrics(&gameSize, nullptr, nullptr);
-
-	const int32_t x = gameSize.width - 90 - 16;
-	const int32_t y = gameSize.height - 50 - 16;
-	const uint32_t color = 0xFFFFa090;
-
-	Vertex vertex0(x, y, 0, 0, color, true, _logoTextureBatch.GetTextureIndex(), D2DX_LOGO_PALETTE_INDEX, D2DX_SURFACE_ID_USER_INTERFACE);
-	Vertex vertex1(x + 80, y, 80, 0, color, true, _logoTextureBatch.GetTextureIndex(), D2DX_LOGO_PALETTE_INDEX, D2DX_SURFACE_ID_USER_INTERFACE);
-	Vertex vertex2(x + 80, y + 41, 80, 41, color, true, _logoTextureBatch.GetTextureIndex(), D2DX_LOGO_PALETTE_INDEX, D2DX_SURFACE_ID_USER_INTERFACE);
-	Vertex vertex3(x, y + 41, 0, 41, color, true, _logoTextureBatch.GetTextureIndex(), D2DX_LOGO_PALETTE_INDEX, D2DX_SURFACE_ID_USER_INTERFACE);
-
-	assert((_vertexCount + 6) < _vertices.capacity);
-	_vertices.items[_vertexCount++] = vertex0;
-	_vertices.items[_vertexCount++] = vertex1;
-	_vertices.items[_vertexCount++] = vertex2;
-	_vertices.items[_vertexCount++] = vertex0;
-	_vertices.items[_vertexCount++] = vertex2;
-	_vertices.items[_vertexCount++] = vertex3;
-
-	_batches.items[_batchCount++] = _logoTextureBatch;
 }
 
 GameVersion D2DXContext::GetGameVersion() const

@@ -41,9 +41,6 @@
     <ClInclude Include="..\d2dx\D2DXContext.h">
       <Filter>d2dx</Filter>
     </ClInclude>
-    <ClInclude Include="..\d2dx\dx256_bmp.h">
-      <Filter>d2dx</Filter>
-    </ClInclude>
     <ClInclude Include="..\d2dx\TextureCache.h">
       <Filter>d2dx</Filter>
     </ClInclude>

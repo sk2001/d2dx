@@ -127,7 +127,6 @@
     <ClInclude Include="..\d2dx\Buffer.h" />
     <ClInclude Include="..\d2dx\D2DXContext.h" />
     <ClInclude Include="..\d2dx\Detours.h" />
-    <ClInclude Include="..\d2dx\dx256_bmp.h" />
     <ClInclude Include="..\d2dx\IGameHelper.h" />
     <ClInclude Include="..\d2dx\Metrics.h" />
     <ClInclude Include="..\d2dx\RenderContext.h" />

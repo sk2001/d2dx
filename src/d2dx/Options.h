@@ -30,7 +30,6 @@ namespace d2dx
 		NoFpsFix,
 		NoResMod,
 		NoWide,
-		NoLogo,
 		NoAntiAliasing,
 		NoCompatModeFix,
 		NoTitleChange,
@@ -66,6 +65,14 @@ namespace d2dx
 		Screenshot = 1,
 		MouseLock = 2,
 		Count = 3
+	};
+
+	enum class HotkeyResult
+	{
+		Ok,
+		Unsupported,
+		NeedsModifier,
+		Conflict
 	};
 
 	enum class FilteringOption
@@ -127,6 +134,12 @@ namespace d2dx
 		bool SetHotkey(
 			_In_ HotkeyAction action,
 			_In_z_ const char* text);
+
+		/* For a key pressed by the player. Unlike SetHotkey, refuses keys the game needs and keys already in use.
+		   Nothing changes unless the result is Ok. */
+		HotkeyResult AssignHotkey(
+			_In_ HotkeyAction action,
+			_In_ const Hotkey& hotkey);
 
 		std::string GetHotkeyText(
 			_In_ HotkeyAction action) const;
