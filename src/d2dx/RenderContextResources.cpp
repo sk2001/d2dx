@@ -26,6 +26,7 @@
 #include "DisplayIntegerScalePS_cso.h"
 #include "DisplayBilinearScalePS_cso.h"
 #include "DisplayCatmullRomScalePS_cso.h"
+#include "DisplayXbrScalePS_cso.h"
 #include "GamePS_cso.h"
 #include "GameVS_cso.h"
 #include "VideoPS_cso.h"
@@ -108,6 +109,9 @@ void RenderContextResources::CreateShadersAndInputLayout(
 
 	D2DX_CHECK_HR(
 		device->CreatePixelShader(DisplayCatmullRomScalePS_cso, ARRAYSIZE(DisplayCatmullRomScalePS_cso), NULL, &_pixelShaders[(int32_t)RenderContextPixelShader::DisplayCatmullRomScale]));
+
+	D2DX_CHECK_HR(
+		device->CreatePixelShader(DisplayXbrScalePS_cso, ARRAYSIZE(DisplayXbrScalePS_cso), NULL, &_pixelShaders[(int32_t)RenderContextPixelShader::DisplayXbrScale]));
 
 	D2DX_CHECK_HR(
 		device->CreatePixelShader(GammaPS_cso, ARRAYSIZE(GammaPS_cso), NULL, &_pixelShaders[(int32_t)RenderContextPixelShader::Gamma]));

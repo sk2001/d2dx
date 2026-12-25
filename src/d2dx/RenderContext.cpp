@@ -427,6 +427,9 @@ void RenderContext::Present()
 	case FilteringOption::CatmullRom:
 		pixelShader = RenderContextPixelShader::DisplayCatmullRomScale;
 		break;
+	case FilteringOption::Xbr:
+		pixelShader = RenderContextPixelShader::DisplayXbrScale;
+		break;
 	case FilteringOption::Auto:
 		pixelShader = IsIntegerScale() ?
 			RenderContextPixelShader::DisplayIntegerScale :

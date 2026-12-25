@@ -13,6 +13,7 @@ folders or files listed below.
 | PocketLzma by Robin Berg Pettersen | Decompressing the embedded resolution mod | BSD 2-Clause | `thirdparty/pocketlzma/pocketlzma-LICENSE.txt` |
 | [stb_image_write](https://github.com/nothings/stb) 1.19 by Sean Barrett | Writing screenshots and texture dumps | MIT or public domain (your choice) | end of `thirdparty/stb_image/stb_image_write.h` |
 | FNV hash by Glenn Fowler, Phong Vo and Landon Curt Noll | Hashing textures | Public domain | `thirdparty/fnv/license.txt` |
+| xBR level 2 algorithm by Hyllian | The xBR scaling filter | MIT | header of `src/d2dx/DisplayXbrScalePS.hlsl` |
 | 3dfx Glide 3 headers | Definitions of the Glide API that D2DX implements | 3dfx Interactive header notice, kept as in the original D2DX project | `thirdparty/glide3/` |
 
 ## Notes

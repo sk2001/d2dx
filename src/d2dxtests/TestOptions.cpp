@@ -132,6 +132,17 @@ namespace d2dxtests
 			Assert::IsTrue(options.GetFlag(OptionsFlag::NoVSync));
 		}
 
+		TEST_METHOD(TestXbrFilteringIsReadAndSaved)
+		{
+			Options options;
+			options.ApplyCfg("[game]\nfiltering=4\n");
+			Assert::IsTrue(options.GetFiltering() == FilteringOption::Xbr);
+
+			Options reloaded;
+			reloaded.ApplyCfg(options.ToCfgText().c_str());
+			Assert::IsTrue(reloaded.GetFiltering() == FilteringOption::Xbr);
+		}
+
 		TEST_METHOD(TestApplyCfgIgnoresUnknownAndInvalid)
 		{
 			Options options;

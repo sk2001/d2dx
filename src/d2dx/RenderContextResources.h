@@ -47,7 +47,8 @@ namespace d2dx
 		DisplayBilinearScale = 5,
 		DisplayCatmullRomScale = 6,
 		ResolveAA = 7,
-		Count = 8
+		DisplayXbrScale = 8,
+		Count = 9
 	};
 
 	enum class RenderContextTexture1D

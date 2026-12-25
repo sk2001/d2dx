@@ -93,7 +93,7 @@
 	X(FilteringSharp, "Sharp", "Net") \
 	X(FilteringBilinear, "Bilinear (blurry)", "Bilinéaire (flou)") \
 	X(Filtering, "Filtering", "Filtrage") \
-	X(FilteringHelp, "Automatic: sharp at integer scales, Catmull-Rom otherwise.", "Automatique : net aux échelles entières, Catmull-Rom sinon.") \
+	X(FilteringHelp, "Automatic: sharp at integer scales, Catmull-Rom otherwise. xBR: smooths the jagged edges.", "Automatique : net aux échelles entières, Catmull-Rom sinon. xBR : lisse les contours en escalier.") \
 	X(Brightness, "Brightness", "Luminosité") \
 	X(Contrast, "Contrast", "Contraste") \
 	X(ResetBrightness, "Reset brightness and contrast", "Réinitialiser luminosité et contraste") \

@@ -81,7 +81,8 @@ namespace d2dx
 		Bilinear = 1,
 		CatmullRom = 2,
 		Auto = 3,
-		Count = 4
+		Xbr = 4,
+		Count = 5
 	};
 
 	/* Language of the menu and of its notices. */

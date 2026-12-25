@@ -121,7 +121,7 @@ A profile file has the format of `d2dx-defaults.cfg`, which describes every sett
 | Key | Default | Description |
 |---|---|---|
 | `size` | `[-1,-1]` | Game size. `[-1,-1]` lets D2DX choose a size that suits your screen. |
-| `filtering` | `0` | `0` sharp, `1` bilinear, `2` Catmull-Rom, `3` sharp at integer scales and Catmull-Rom otherwise. |
+| `filtering` | `0` | `0` sharp, `1` bilinear, `2` Catmull-Rom, `3` sharp at integer scales and Catmull-Rom otherwise, `4` xBR (smooths jagged edges). |
 | `oversize` | `false` | Experimental: lets the game size exceed the desktop size. |
 | `fpslimit` | `0` | Frame-rate cap. `0` means no limit. |
 | `autofpslimit` | `false` | Caps the frame rate at the refresh rate of the monitor minus 3 (for example 117 on a 120 Hz screen), which keeps variable refresh rate engaged. Combined with `fpslimit` (the lower one applies). |
@@ -222,6 +222,7 @@ D2DX uses the following third party libraries:
 - stb_image by Sean Barrett
 - pocketlzma by Robin Berg Pettersen
 - 9-tap Catmull-Rom texture filtering by TheRealMJP.
+- The xBR scaling algorithm by Hyllian.
 
 ## Recent release history
 
