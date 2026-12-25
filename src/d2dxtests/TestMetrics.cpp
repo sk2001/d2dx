@@ -182,4 +182,71 @@ namespace d2dxtests
 			}
 		}
 	};
+
+	TEST_CLASS(TestMouseMapping)
+	{
+	public:
+		TEST_METHOD(TestGameToDisplayAtIntegerScale)
+		{
+			const Size game{ 640, 480 };
+			const Rect rect{ 160, 60, 1280, 960 };
+			auto p = d2dx::Metrics::MapGameToDisplay({ 0, 0 }, game, rect);
+			Assert::AreEqual(160, p.x);
+			Assert::AreEqual(60, p.y);
+			p = d2dx::Metrics::MapGameToDisplay({ 640, 480 }, game, rect);
+			Assert::AreEqual(1440, p.x);
+			Assert::AreEqual(1020, p.y);
+			p = d2dx::Metrics::MapGameToDisplay({ 100, 50 }, game, rect);
+			Assert::AreEqual(360, p.x);
+			Assert::AreEqual(160, p.y);
+		}
+
+		TEST_METHOD(TestDisplayToGameClampsTheMargins)
+		{
+			const Size game{ 640, 480 };
+			const Rect rect{ 160, 60, 1280, 960 };
+			auto p = d2dx::Metrics::MapDisplayToGame({ 0, 0 }, game, rect);
+			Assert::AreEqual(0, p.x);
+			Assert::AreEqual(0, p.y);
+			p = d2dx::Metrics::MapDisplayToGame({ 360, 160 }, game, rect);
+			Assert::AreEqual(100, p.x);
+			Assert::AreEqual(50, p.y);
+		}
+
+		TEST_METHOD(TestRoundTripStaysInsideTheGame)
+		{
+			const Size game{ 640, 480 };
+			const Rect rects[] = { { 0, 0, 640, 480 }, { 160, 60, 1280, 960 }, { 0, 0, 1920, 1080 }, { 240, 0, 1440, 1080 } };
+			for (const Rect& rect : rects)
+			{
+				for (int32_t x = 0; x < game.width; x += 13)
+				{
+					for (int32_t y = 0; y < game.height; y += 11)
+					{
+						auto display = d2dx::Metrics::MapGameToDisplay({ x, y }, game, rect);
+						auto back = d2dx::Metrics::MapDisplayToGame(display, game, rect);
+						Assert::IsTrue(abs(back.x - x) <= 1);
+						Assert::IsTrue(abs(back.y - y) <= 1);
+					}
+				}
+			}
+		}
+	};
+
+	TEST_CLASS(TestAutoFpsLimit)
+	{
+	public:
+		TEST_METHOD(TestStaysJustUnderTheRefreshRate)
+		{
+			Assert::AreEqual(117, d2dx::Metrics::ComputeAutoFpsLimit(120));
+			Assert::AreEqual(57, d2dx::Metrics::ComputeAutoFpsLimit(60));
+			Assert::AreEqual(141, d2dx::Metrics::ComputeAutoFpsLimit(144));
+		}
+
+		TEST_METHOD(TestNeverGoesBelowTheFloor)
+		{
+			Assert::AreEqual(24, d2dx::Metrics::ComputeAutoFpsLimit(25));
+			Assert::AreEqual(24, d2dx::Metrics::ComputeAutoFpsLimit(2));
+		}
+	};
 }

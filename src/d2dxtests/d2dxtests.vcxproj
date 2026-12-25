@@ -110,6 +110,7 @@
     <ClCompile Include="..\d2dx\TextureCachePolicyBitPmru.cpp" />
     <ClCompile Include="..\d2dx\Utils.cpp" />
     <ClCompile Include="TestBatch.cpp" />
+    <ClCompile Include="TestVertex.cpp" />
     <ClCompile Include="TestMetrics.cpp" />
     <ClCompile Include="TestOptions.cpp" />
     <ClCompile Include="TestCrashLog.cpp" />

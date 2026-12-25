@@ -26,6 +26,7 @@ using namespace std;
 static void GetWidthHeightFromTexInfo(const GrTexInfo* info, FxU32* w, FxU32* h);
 
 static GrLfbInfo_t lfbInfo = { 0 };
+static std::unique_ptr<uint8_t[]> lfbBuffer;
 static char tempString[2048];
 static bool initialized = false;
 
@@ -483,7 +484,8 @@ FX_ENTRY FxBool FX_CALL
 		{
 			if (!lfbInfo.lfbPtr)
 			{
-				lfbInfo.lfbPtr = (uint8_t*)malloc(640 * 480 * 4);
+				lfbBuffer.reset(new uint8_t[640 * 480 * 4]);
+				lfbInfo.lfbPtr = lfbBuffer.get();
 				lfbInfo.strideInBytes = 640 * 4;
 			}
 

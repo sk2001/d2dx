@@ -1177,13 +1177,7 @@ Offset D2DXContext::OnMouseMoveMessage(
 	Size desktopSize;
 	_renderContext->GetCurrentMetrics(&gameSize, &renderRect, &desktopSize);
 
-	const float scaleX = (float)renderRect.size.width / gameSize.width;
-	const float scaleY = (float)renderRect.size.height / gameSize.height;
-
-	pos.x = (int32_t)(pos.x * scaleX + renderRect.offset.x);
-	pos.y = (int32_t)(pos.y * scaleY + renderRect.offset.y);
-
-	return pos;
+	return Metrics::MapGameToDisplay(pos, gameSize, renderRect);
 }
 
 _Use_decl_annotations_

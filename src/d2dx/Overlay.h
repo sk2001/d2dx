@@ -101,7 +101,7 @@ namespace d2dx
 		int32_t _position[2] = { 0, 0 };
 		bool _autoGameSize = true;
 		int32_t _gameSize[2] = { 960, 540 };
-		char _status[160] = { 0 };
+		std::string _status;
 		std::string _savedText;
 		char _hotkeyText[3][48] = { { 0 }, { 0 }, { 0 } };
 
@@ -114,7 +114,7 @@ namespace d2dx
 		float _fps = 0.0f;
 		float _frameMs = 0.0f;
 
-		char _toast[320] = { 0 };
+		std::string _toast;
 		int64_t _toastUntilTicks = 0;
 	};
 }

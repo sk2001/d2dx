@@ -315,3 +315,37 @@ Buffer<Size> d2dx::Metrics::GetStandardDesktopSizes() noexcept
 
 	return standardDesktopSizes;
 }
+
+int32_t d2dx::Metrics::ComputeAutoFpsLimit(
+	int32_t refreshRate) noexcept
+{
+	return max(24, refreshRate - 3);
+}
+
+_Use_decl_annotations_
+Offset d2dx::Metrics::MapGameToDisplay(
+	Offset gamePos,
+	Size gameSize,
+	Rect renderRect) noexcept
+{
+	const float scaleX = (float)renderRect.size.width / gameSize.width;
+	const float scaleY = (float)renderRect.size.height / gameSize.height;
+
+	return {
+		(int32_t)(gamePos.x * scaleX + renderRect.offset.x),
+		(int32_t)(gamePos.y * scaleY + renderRect.offset.y) };
+}
+
+_Use_decl_annotations_
+Offset d2dx::Metrics::MapDisplayToGame(
+	Offset displayPos,
+	Size gameSize,
+	Rect renderRect) noexcept
+{
+	const float scaleX = (float)renderRect.size.width / gameSize.width;
+	const float scaleY = (float)renderRect.size.height / gameSize.height;
+
+	return {
+		(int32_t)(max(0.0f, displayPos.x - (float)renderRect.offset.x) / scaleX),
+		(int32_t)(max(0.0f, displayPos.y - (float)renderRect.offset.y) / scaleY) };
+}

@@ -36,6 +36,7 @@
     <ClCompile Include="TextureCache.cpp" />
     <ClCompile Include="dllmain.cpp" />
     <ClCompile Include="RenderContext.cpp" />
+    <ClCompile Include="RenderContextWindow.cpp" />
     <ClCompile Include="GameHelper.cpp" />
     <ClCompile Include="SimdSse2.cpp" />
     <ClCompile Include="Glide3x.cpp" />

@@ -23,6 +23,24 @@ namespace d2dx
 			_In_ ScalingMode mode,
 			_In_ bool wide) noexcept;
 
+		/* Frame-rate cap that stays just under the refresh rate of the display (refresh rate - 3, at least 24),
+		   so that frames are never queued up behind the display. */
+		int32_t ComputeAutoFpsLimit(
+			_In_ int32_t refreshRate) noexcept;
+
+		/* Converts a position in the game image to a position on the display. */
+		Offset MapGameToDisplay(
+			_In_ Offset gamePos,
+			_In_ Size gameSize,
+			_In_ Rect renderRect) noexcept;
+
+		/* Converts a position on the display to a position in the game image.
+		   Positions in the margins around the image are clamped to the left and top edges. */
+		Offset MapDisplayToGame(
+			_In_ Offset displayPos,
+			_In_ Size gameSize,
+			_In_ Rect renderRect) noexcept;
+
 		Buffer<Size> GetStandardDesktopSizes() noexcept;
 	}
 }

@@ -64,35 +64,29 @@ float d2dx::TimeEndMs(int64_t sinceThisTime)
 
 typedef NTSTATUS(WINAPI* RtlGetVersionPtr)(PRTL_OSVERSIONINFOW);
 
-static WindowsVersion* windowsVersion = nullptr;
-
 WindowsVersion d2dx::GetWindowsVersion()
 {
-    if (windowsVersion)
+    /* Read once; the static is initialized in a thread-safe way and needs no heap allocation. */
+    static const WindowsVersion cachedVersion = []() -> WindowsVersion
     {
-        return *windowsVersion;
-    }
-
-    HMODULE hMod = ::GetModuleHandleW(L"ntdll.dll");
-    if (hMod)
-    {
-        RtlGetVersionPtr fxPtr = (RtlGetVersionPtr)::GetProcAddress(hMod, "RtlGetVersion");
-        if (fxPtr != nullptr)
+        HMODULE hMod = ::GetModuleHandleW(L"ntdll.dll");
+        if (hMod)
         {
-            RTL_OSVERSIONINFOW rovi = { 0 };
-            rovi.dwOSVersionInfoSize = sizeof(rovi);
-            if (STATUS_SUCCESS == fxPtr(&rovi))
+            RtlGetVersionPtr fxPtr = (RtlGetVersionPtr)::GetProcAddress(hMod, "RtlGetVersion");
+            if (fxPtr != nullptr)
             {
-                windowsVersion = new WindowsVersion();
-                windowsVersion->major = rovi.dwMajorVersion;
-                windowsVersion->minor = rovi.dwMinorVersion;
-                windowsVersion->build = rovi.dwBuildNumber;
-                return *windowsVersion;
+                RTL_OSVERSIONINFOW rovi = { 0 };
+                rovi.dwOSVersionInfoSize = sizeof(rovi);
+                if (STATUS_SUCCESS == fxPtr(&rovi))
+                {
+                    return { rovi.dwMajorVersion, rovi.dwMinorVersion, rovi.dwBuildNumber };
+                }
             }
         }
-    }
-    WindowsVersion wv = { 0,0,0 };
-    return wv;
+        return { 0, 0, 0 };
+    }();
+
+    return cachedVersion;
 }
 
 WindowsVersion d2dx::GetActualWindowsVersion()

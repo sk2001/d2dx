@@ -264,7 +264,7 @@ namespace d2dxtests
 				OptionsFlag::RememberPosition, OptionsFlag::AllowOversize, OptionsFlag::ShowFps,
 				OptionsFlag::NoClipCursor, OptionsFlag::NoFpsFix, OptionsFlag::NoResMod, OptionsFlag::NoWide,
 				OptionsFlag::NoLogo, OptionsFlag::NoVSync, OptionsFlag::NoAntiAliasing, OptionsFlag::NoCompatModeFix,
-				OptionsFlag::NoTitleChange, OptionsFlag::NoMotionPrediction,
+				OptionsFlag::NoTitleChange, OptionsFlag::NoMotionPrediction, OptionsFlag::AutoFpsLimit,
 			};
 
 			for (OptionsFlag flag : savedFlags)

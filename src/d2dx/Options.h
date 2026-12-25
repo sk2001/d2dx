@@ -46,6 +46,7 @@ namespace d2dx
 		ShowFps,
 		RememberPosition,
 		AlwaysOnTop,
+		AutoFpsLimit,
 
 		Count
 	};

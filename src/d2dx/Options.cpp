@@ -230,6 +230,7 @@ namespace
 		INT_OPTION("game", "filtering", o.GetFiltering(), o.SetFiltering((FilteringOption)v)),
 		FLAG_OPTION("game", "oversize", OptionsFlag::AllowOversize, nullptr, true),
 		INT_OPTION("game", "fpslimit", o.GetFpsLimit(), o.SetFpsLimit(v)),
+		FLAG_OPTION("game", "autofpslimit", OptionsFlag::AutoFpsLimit, nullptr, true),
 		INT_OPTION("game", "backgroundfpslimit", o.GetBackgroundFpsLimit(), o.SetBackgroundFpsLimit(v)),
 		INT_OPTION("game", "scaling", o.GetScaling(), o.SetScaling((ScalingMode)v)),
 		INT_OPTION("game", "scanlines", o.GetScanlines(), o.SetScanlines(v)),

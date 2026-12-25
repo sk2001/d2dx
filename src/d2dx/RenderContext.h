@@ -236,6 +236,10 @@ namespace d2dx
 			_In_ bool wide) const;
 
 		bool _hasFocus = true;
+		int32_t _autoFpsLimit = 0;
+		double _autoFpsLimitCheckedMs = 0.0;
+
+		int32_t GetAutoFpsLimit();
 		int32_t _appliedMonitor = 0;
 		void SaveScreenshot();
 		void LimitFrameRate(

@@ -110,6 +110,7 @@ D2DX reads `d2dx.cfg` from the game folder. Copy `d2dx-defaults.cfg` (it describ
 | `filtering` | `0` | `0` sharp, `1` bilinear, `2` Catmull-Rom, `3` sharp at integer scales and Catmull-Rom otherwise. |
 | `oversize` | `false` | Experimental: lets the game size exceed the desktop size. |
 | `fpslimit` | `0` | Frame-rate cap. `0` means no limit. |
+| `autofpslimit` | `false` | Caps the frame rate at the refresh rate of the monitor minus 3 (for example 117 on a 120 Hz screen), which keeps variable refresh rate engaged. Combined with `fpslimit` (the lower one applies). |
 | `backgroundfpslimit` | `0` | Frame-rate cap while the window is not focused, 30 to 240. `0` means no limit. Only the display is slowed down, not the game logic. |
 | `scaling` | `0` | `0` automatic, `1` integer scale with black bars, `2` proportional, `3` stretched to the window. |
 | `scanlines` | `0` | 0 to 100 (percent). Darkens the gaps between game pixel rows, from a 2x scale. |
@@ -216,6 +217,7 @@ D2DX is free software, but if you enjoy the project and want to buy me a coffee,
 Releases `v1.0`, `v1.1` and `v1.2` are from this repository ([sk2001/diablo2](https://github.com/sk2001/diablo2/releases)). The `0.99.x` entries below are from the original [bolrog/d2dx](https://github.com/bolrog/d2dx) project.
 
 ### v1.2 (2026-12-24)
+  - Add an automatic frame-rate cap based on the monitor refresh rate (`autofpslimit`).
   - Fix the game minimizing when clicking outside of it in fullscreen mode.
   - Update stb_image_write to 1.19 and replace tomlc99 with tomlc17 (R261116) for reading `d2dx.cfg`.
   - Enable buffer security checks (`/GS`) in the Release build and build with warning level 4 without warnings.

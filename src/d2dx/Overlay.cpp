@@ -132,7 +132,7 @@ void Overlay::Toggle()
 		_mode = _renderContext->GetWindowMode();
 		SyncUiStateFromOptions();
 		RefreshPresets();
-		_status[0] = 0;
+		_status.clear();
 	}
 }
 
@@ -321,9 +321,7 @@ void Overlay::NotifyScreenshot(
 {
 	if (path)
 	{
-		char text[320];
-		sprintf_s(text, "Capture enregistrée : %s", path);
-		ShowToast(text);
+		ShowToast((std::string("Capture enregistrée : ") + path).c_str());
 	}
 	else
 	{
@@ -335,7 +333,7 @@ _Use_decl_annotations_
 void Overlay::ShowToast(
 	const char* text)
 {
-	strcpy_s(_toast, text);
+	_toast = text;
 
 	LARGE_INTEGER now, frequency;
 	QueryPerformanceCounter(&now);
@@ -358,7 +356,7 @@ void Overlay::DrawToast(
 		ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings |
 		ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoInputs))
 	{
-		ImGui::TextUnformatted(_toast);
+		ImGui::TextUnformatted(_toast.c_str());
 	}
 
 	ImGui::End();
@@ -413,9 +411,8 @@ void Overlay::DrawUi()
 	auto flag = [&](const char* label, OptionsFlag f, bool inverted, bool restart, bool* changedOut)
 	{
 		bool value = options.GetFlag(f) != inverted;
-		char fullLabel[160];
-		sprintf_s(fullLabel, "%s%s", label, restart ? " *" : "");
-		if (ImGui::Checkbox(fullLabel, &value))
+		const std::string fullLabel = std::string(label) + (restart ? " *" : "");
+		if (ImGui::Checkbox(fullLabel.c_str(), &value))
 		{
 			options.SetFlag(f, value != inverted);
 			if (changedOut)
@@ -474,6 +471,8 @@ void Overlay::DrawUi()
 		{
 			options.SetFpsLimit(fpsLimit);
 		}
+
+		flag("Limite de FPS automatique (fréquence de l'écran - 3)", OptionsFlag::AutoFpsLimit, false, false, nullptr);
 
 		int32_t backgroundFpsLimit = options.GetBackgroundFpsLimit();
 		if (ImGui::SliderInt("Limite de FPS en arrière-plan", &backgroundFpsLimit, 0, 120, backgroundFpsLimit == 0 ? "Désactivée" : "%d"))
@@ -576,12 +575,12 @@ void Overlay::DrawUi()
 				if (options.SetHotkey((HotkeyAction)i, _hotkeyText[i]))
 				{
 					strcpy_s(_hotkeyText[i], options.GetHotkeyText((HotkeyAction)i).c_str());
-					strcpy_s(_status, "Raccourci modifié.");
+					_status = "Raccourci modifié.";
 				}
 				else
 				{
 					strcpy_s(_hotkeyText[i], options.GetHotkeyText((HotkeyAction)i).c_str());
-					strcpy_s(_status, "Raccourci invalide (exemple : ctrl+f1).");
+					_status = "Raccourci invalide (exemple : ctrl+f1).";
 				}
 			}
 		}
@@ -606,11 +605,11 @@ void Overlay::DrawUi()
 	{
 		if (SaveCfg())
 		{
-			strcpy_s(_status, "Réglages sauvegardés (ancienne version : d2dx.cfg.bak).");
+			_status = "Réglages sauvegardés (ancienne version : d2dx.cfg.bak).";
 		}
 		else
 		{
-			strcpy_s(_status, "Échec de la sauvegarde de d2dx.cfg.");
+			_status = "Échec de la sauvegarde de d2dx.cfg.";
 		}
 	}
 
@@ -619,14 +618,14 @@ void Overlay::DrawUi()
 	if (ImGui::Button("Valeurs par défaut"))
 	{
 		ResetToDefaults();
-		strcpy_s(_status, "Valeurs par défaut rétablies (non sauvegardées).");
+		_status = "Valeurs par défaut rétablies (non sauvegardées).";
 	}
 
 	ImGui::SameLine();
 
 	if (ImGui::Button("Diagnostic"))
 	{
-		strcpy_s(_status, ExportDiagnostic() ? "Diagnostic écrit dans d2dx-diagnostic.txt." : "Échec de l'écriture du diagnostic.");
+		_status = ExportDiagnostic() ? "Diagnostic écrit dans d2dx-diagnostic.txt." : "Échec de l'écriture du diagnostic.";
 	}
 
 	ImGui::SameLine();
@@ -643,9 +642,9 @@ void Overlay::DrawUi()
 
 	ImGui::TextDisabled("D2DX %s", D2DX_VERSION_STR);
 
-	if (_status[0])
+	if (!_status.empty())
 	{
-		ImGui::TextWrapped("%s", _status);
+		ImGui::TextWrapped("%s", _status.c_str());
 	}
 
 	ImGui::End();
@@ -802,13 +801,13 @@ void Overlay::DrawPresets()
 	ImGui::BeginDisabled(!hasSelection);
 	if (ImGui::Button("Charger"))
 	{
-		strcpy_s(_status, LoadPreset(_presets[_selectedPreset]) ? "Préréglage chargé (non sauvegardé dans d2dx.cfg)." : "Échec du chargement du préréglage.");
+		_status = LoadPreset(_presets[_selectedPreset]) ? "Préréglage chargé (non sauvegardé dans d2dx.cfg)." : "Échec du chargement du préréglage.";
 	}
 	ImGui::SameLine();
 	if (ImGui::Button("Supprimer"))
 	{
 		const std::string path = std::string(PresetDirectory) + "\\" + _presets[_selectedPreset] + ".cfg";
-		strcpy_s(_status, DeleteFileA(path.c_str()) ? "Préréglage supprimé." : "Échec de la suppression.");
+		_status = DeleteFileA(path.c_str()) ? "Préréglage supprimé." : "Échec de la suppression.";
 		RefreshPresets();
 	}
 	ImGui::EndDisabled();
@@ -819,12 +818,12 @@ void Overlay::DrawPresets()
 	{
 		if (SavePreset(_presetName))
 		{
-			strcpy_s(_status, "Préréglage enregistré.");
+			_status = "Préréglage enregistré.";
 			RefreshPresets();
 		}
 		else
 		{
-			strcpy_s(_status, "Nom invalide (lettres, chiffres, espace, - et _ seulement).");
+			_status = "Nom invalide (lettres, chiffres, espace, - et _ seulement).";
 		}
 	}
 }
