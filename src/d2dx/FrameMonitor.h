@@ -61,6 +61,15 @@ namespace d2dx
 		static std::string FormatFrame(
 			_In_ const FrameSample& sample);
 
+		/* While disabled, nothing is measured or written. */
+		void SetEnabled(
+			_In_ bool enabled);
+
+		bool IsEnabled() const
+		{
+			return _enabled;
+		}
+
 		void AddTime(
 			_In_ FrameTimer timer,
 			_In_ int64_t startTicks);
@@ -106,6 +115,7 @@ namespace d2dx
 		uint32_t _hitches = 0;
 		uint32_t _linesLeft = 2000;
 		bool _wasInGame = false;
+		bool _enabled = true;
 	};
 
 	/* Adds the time until the end of the scope to one of the timers of the current frame. */

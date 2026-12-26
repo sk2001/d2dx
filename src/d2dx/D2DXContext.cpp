@@ -489,6 +489,7 @@ void D2DXContext::OnBufferSwap()
 	_readVertexState.isDirty = true;
 
 	FrameMonitor& frameMonitor = FrameMonitor::Instance();
+	frameMonitor.SetEnabled(_options.GetFlag(OptionsFlag::HitchLog));
 	frameMonitor.AddTime(FrameTimer::Swap, swapStart);
 	frameMonitor.EndFrame(
 		_majorGameState == MajorGameState::InGame,

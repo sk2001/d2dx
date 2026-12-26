@@ -10,6 +10,22 @@ namespace d2dxtests
 	TEST_CLASS(TestFrameMonitor)
 	{
 	public:
+		TEST_METHOD(WritesNothingWhenDisabled)
+		{
+			DeleteFileA("d2dx_hitches.txt");
+			FrameMonitor& monitor = FrameMonitor::Instance();
+			monitor.SetEnabled(false);
+
+			for (int32_t i = 0; i < 3; ++i)
+			{
+				monitor.EndFrame(true, true, 100, 10);
+				Sleep(50);
+			}
+
+			monitor.SetEnabled(true);
+			Assert::AreEqual(INVALID_FILE_ATTRIBUTES, GetFileAttributesA("d2dx_hitches.txt"));
+		}
+
 		TEST_METHOD(TestTimeOutsideD2dxIsTheRestOfTheFrame)
 		{
 			FrameSample sample;

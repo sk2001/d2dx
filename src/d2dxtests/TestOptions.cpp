@@ -432,6 +432,16 @@ namespace d2dxtests
 			Assert::IsTrue(options.GetFiltering() == FilteringOption::HighQuality);
 		}
 
+		TEST_METHOD(HitchLogIsOnUnlessTurnedOff)
+		{
+			Options options;
+			Assert::IsTrue(options.GetFlag(OptionsFlag::HitchLog));
+
+			options.ApplyCfg("[game]\nhitchlog=false\n");
+			Assert::IsFalse(options.GetFlag(OptionsFlag::HitchLog));
+			Assert::IsTrue(options.ToCfgText().find("hitchlog=false") != std::string::npos);
+		}
+
 		TEST_METHOD(TestApplyCommandLine)
 		{
 			Options options;

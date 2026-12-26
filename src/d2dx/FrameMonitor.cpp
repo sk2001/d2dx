@@ -192,6 +192,27 @@ std::string FrameMonitor::FormatFrame(
 }
 
 _Use_decl_annotations_
+void FrameMonitor::SetEnabled(
+	bool enabled)
+{
+	if (enabled == _enabled)
+	{
+		return;
+	}
+
+	/* The next frame starts over: the time spent disabled is not a slow frame. */
+	_enabled = enabled;
+	_frameStart = 0;
+	_sample = {};
+	_frames = 0;
+	_hitches = 0;
+	_worstMs = 0;
+	_cpuSum = 0;
+	_cpuSamples = 0;
+	_cpuMin = -1;
+}
+
+_Use_decl_annotations_
 void FrameMonitor::AddTime(
 	FrameTimer timer,
 	int64_t startTicks)
@@ -226,6 +247,11 @@ void FrameMonitor::EndFrame(
 	uint32_t vertices,
 	uint32_t batches)
 {
+	if (!_enabled)
+	{
+		return;
+	}
+
 	ULONG64 cycles = 0;
 	QueryThreadCycleTime(GetCurrentThread(), &cycles);
 	const uint64_t tsc = __rdtsc();
@@ -349,11 +375,14 @@ _Use_decl_annotations_
 ScopedFrameTimer::ScopedFrameTimer(
 	FrameTimer timer) :
 	_timer{ timer },
-	_start{ TimeStart() }
+	_start{ FrameMonitor::Instance().IsEnabled() ? TimeStart() : 0 }
 {
 }
 
 ScopedFrameTimer::~ScopedFrameTimer()
 {
-	FrameMonitor::Instance().AddTime(_timer, _start);
+	if (_start)
+	{
+		FrameMonitor::Instance().AddTime(_timer, _start);
+	}
 }

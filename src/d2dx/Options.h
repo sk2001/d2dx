@@ -49,6 +49,7 @@ namespace d2dx
 		AlwaysOnTop,
 		AutoFpsLimit,
 		FpsGraph,
+		HitchLog, /* d2dx_hitches.txt, see FrameMonitor */
 
 		Count
 	};
