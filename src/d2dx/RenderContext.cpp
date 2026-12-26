@@ -933,13 +933,25 @@ static LRESULT CALLBACK d2dxSubclassWndProc(
 	{
 		renderContext->SetHasFocus(wParam != 0);
 
+		/* The single game window is served by one thread. */
+		static bool deactivationHidden = false;
+
 		if (wParam)
 		{
 			renderContext->ClipCursor();
+
+			/* The keys and buttons released while the game was away would stay held down, and the music
+			   muted: the game is told of the deactivation hidden from it, just before the activation. */
+			if (deactivationHidden)
+			{
+				deactivationHidden = false;
+				DefSubclassProc(hWnd, WM_ACTIVATEAPP, FALSE, 0);
+			}
 		}
 		else
 		{
 			renderContext->UnclipCursor();
+			deactivationHidden = true;
 
 			/* Don't let the game see the deactivation: it would otherwise minimize the window
 			   when the user clicks outside of it. This applies to the framed and borderless
