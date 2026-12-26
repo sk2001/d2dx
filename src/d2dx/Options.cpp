@@ -25,7 +25,7 @@
 #include <climits>
 #include <cstring>
 
-#include "../../thirdparty/tomlc17/tomlc17.h"
+#include "../../thirdparty/tomlc17/src/tomlc17.h"
 
 using namespace d2dx;
 

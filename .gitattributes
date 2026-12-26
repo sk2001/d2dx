@@ -2,7 +2,6 @@
 * text=auto
 
 # Files that must stay LF in the working tree too.
-thirdparty/imgui/** text eol=lf
 .github/** text eol=lf
 .gitattributes text eol=lf
 

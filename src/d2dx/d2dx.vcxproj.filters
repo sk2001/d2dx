@@ -103,7 +103,7 @@
     <ClCompile Include="SurfaceIdTracker.cpp" />
     <ClCompile Include="UnitMotionPredictor.cpp" />
     <ClCompile Include="Options.cpp" />
-    <ClCompile Include="..\..\thirdparty\tomlc17\tomlc17.c">
+    <ClCompile Include="..\..\thirdparty\tomlc17\src\tomlc17.c">
       <Filter>thirdparty\tomlc17</Filter>
     </ClCompile>
     <ClCompile Include="WeatherMotionPredictor.cpp" />
@@ -157,7 +157,7 @@
     <ClInclude Include="D2Types.h" />
     <ClInclude Include="UnitMotionPredictor.h" />
     <ClInclude Include="Options.h" />
-    <ClInclude Include="..\..\thirdparty\tomlc17\tomlc17.h">
+    <ClInclude Include="..\..\thirdparty\tomlc17\src\tomlc17.h">
       <Filter>thirdparty\tomlc17</Filter>
     </ClInclude>
     <ClInclude Include="WeatherMotionPredictor.h" />

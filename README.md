@@ -226,7 +226,7 @@ Command-line switches are applied after the cfg file.
 
 ### Building from source
 
-You need Visual Studio 2022 or the Build Tools with the C++ desktop workload and CMake tools, [NASM](https://www.nasm.us/) (`winget install NASM.NASM`, or set `NASM_PATH` to `nasm.exe`) and Git LFS. The built-in resolution mod is built from the `thirdparty/sgd2fr` submodule:
+You need Visual Studio 2022 or the Build Tools with the C++ desktop workload and CMake tools, [NASM](https://www.nasm.us/) (`winget install NASM.NASM`, or set `NASM_PATH` to `nasm.exe`) and Git LFS. Dear ImGui and tomlc17 are submodules, and the built-in resolution mod is built from the `thirdparty/sgd2fr` submodule:
 
 ```
 git submodule update --init --recursive
