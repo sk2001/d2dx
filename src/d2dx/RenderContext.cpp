@@ -693,13 +693,19 @@ _Use_decl_annotations_
 void RenderContext::WriteToScreen(
 	const uint32_t* pixels,
 	int32_t width,
-	int32_t height)
+	int32_t height,
+	bool isCinematic)
 {
+	/* Only the picture of a cinematic is kept, without its black bands, to fill the screen. */
+	const Size cinematicSize = _resources->GetCinematicTextureSize();
+	ID3D11Texture2D* texture = isCinematic ? _resources->GetCinematicTexture() : _resources->GetVideoTexture();
+	const uint32_t* source = isCinematic ? pixels + width * ((height - cinematicSize.height) / 2) : pixels;
+
 	D3D11_MAPPED_SUBRESOURCE ms;
-	if (CheckDevice(_deviceContext->Map(_resources->GetVideoTexture(), 0, D3D11_MAP_WRITE_DISCARD, 0, &ms), "Map"))
+	if (CheckDevice(_deviceContext->Map(texture, 0, D3D11_MAP_WRITE_DISCARD, 0, &ms), "Map"))
 	{
-		memcpy(ms.pData, pixels, width * height * 4);
-		_deviceContext->Unmap(_resources->GetVideoTexture(), 0);
+		memcpy(ms.pData, source, width * (isCinematic ? cinematicSize.height : height) * 4);
+		_deviceContext->Unmap(texture, 0);
 	}
 
 	SetBlendState(AlphaBlend::Opaque);
@@ -707,15 +713,28 @@ void RenderContext::WriteToScreen(
 	SetShaderState(
 		_resources->GetVertexShader(RenderContextVertexShader::Display),
 		_resources->GetPixelShader(RenderContextPixelShader::Video),
-		_resources->GetVideoSrv(),
+		isCinematic ? _resources->GetCinematicSrv() : _resources->GetVideoSrv(),
 		nullptr);
 
 	uint32_t startVertexLocation = _vbWriteIndex;
-	uint32_t vertexCount = UpdateVerticesWithFullScreenTriangle(_gameSize, _resources->GetVideoTextureSize(), { 0,0,GetInternalSize().width, GetInternalSize().height });
+	uint32_t vertexCount = UpdateVerticesWithFullScreenTriangle(isCinematic ? cinematicSize : _gameSize,
+		isCinematic ? cinematicSize : _resources->GetVideoTextureSize(),
+		{ 0,0,GetInternalSize().width, GetInternalSize().height });
 	UpdateViewport({ 0,0,GetInternalSize().width, GetInternalSize().height });
 	_deviceContext->Draw(vertexCount, startVertexLocation);
 
+	/* For a cinematic, this frame is shown with the shape of its picture instead of that of the game. */
+	const Rect gameRenderRect = _renderRect;
+	if (isCinematic)
+	{
+		_renderRect = ComputeRenderRect(
+			cinematicSize,
+			_screenMode == ScreenMode::FullscreenDefault ? _desktopSize : _windowSize,
+			!_d2dxContext->GetOptions().GetFlag(OptionsFlag::NoWide));
+	}
+
 	Present();
+	_renderRect = gameRenderRect;
 }
 
 _Use_decl_annotations_

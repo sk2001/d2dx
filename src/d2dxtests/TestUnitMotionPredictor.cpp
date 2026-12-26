@@ -51,7 +51,7 @@ namespace d2dxtests
 		bool IsDeviceLost() const override { return {}; }
 		void Release() override {  }
 		Size GetWindowSize() const override { return { 0, 0 }; }
-		void WriteToScreen( _In_reads_(width * height) const uint32_t* pixels, _In_ int32_t width, _In_ int32_t height) override {  }
+		void WriteToScreen( _In_reads_(width * height) const uint32_t* pixels, _In_ int32_t width, _In_ int32_t height, bool isCinematic) override {  }
 		void SetPalette( _In_ int32_t paletteIndex, _In_reads_(256) const uint32_t* palette) override {  }
 		Options options;
 		const Options& GetOptions() const override { return options; }

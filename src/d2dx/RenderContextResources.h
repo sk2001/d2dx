@@ -152,6 +152,22 @@ namespace d2dx
 			return _texture1Ds[(int32_t)texture1d].srv.Get();
 		}
 
+		/* The picture of a cinematic: a video without its black bands. */
+		Size GetCinematicTextureSize() const
+		{
+			return { 640, 292 };
+		}
+
+		ID3D11Texture2D* GetCinematicTexture() const
+		{
+			return _cinematicTexture.Get();
+		}
+
+		ID3D11ShaderResourceView* GetCinematicSrv() const
+		{
+			return _cinematicTextureSrv.Get();
+		}
+
 		Size GetVideoTextureSize() const
 		{
 			return _videoTextureSize;
@@ -265,6 +281,9 @@ namespace d2dx
 		Size _videoTextureSize;
 		ComPtr<ID3D11Texture2D> _videoTexture;
 		ComPtr<ID3D11ShaderResourceView> _videoTextureSrv;
+
+		ComPtr<ID3D11Texture2D> _cinematicTexture;
+		ComPtr<ID3D11ShaderResourceView> _cinematicTextureSrv;
 
 		std::unique_ptr<ITextureCache> _textureCaches[7];
 

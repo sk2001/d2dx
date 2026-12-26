@@ -108,7 +108,8 @@ namespace d2dx
 		virtual void WriteToScreen(
 			_In_reads_(width* height) const uint32_t* pixels,
 			_In_ int32_t width,
-			_In_ int32_t height) override;
+			_In_ int32_t height,
+			_In_ bool isCinematic) override;
 
 		virtual void SetPalette(
 			_In_ int32_t paletteIndex,
