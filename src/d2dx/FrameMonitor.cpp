@@ -19,7 +19,10 @@
 #include "Utils.h"
 
 #include <intrin.h>
+#include <pdh.h>
 #include <psapi.h>
+
+#pragma comment(lib, "pdh.lib")
 
 using namespace d2dx;
 
@@ -27,6 +30,43 @@ namespace
 {
 	const char* const hitchFileName = "d2dx_hitches.txt";
 	SRWLOCK fileLock = SRWLOCK_INIT;
+
+	/*
+		The "% Processor Performance" counter of Windows: the speed of the processor cores while they run,
+		100% being the nominal frequency. More with a boost, less when the processor is slowed down.
+		It is an average since the previous reading, and reading it can take milliseconds.
+	*/
+	volatile LONG cpuPerformance = -1;
+	volatile LONG cpuSampling = 0;
+
+	DWORD WINAPI SampleCpuWorkItem(PVOID)
+	{
+		static PDH_HQUERY query = nullptr;
+		static PDH_HCOUNTER counter = nullptr;
+
+		if (!query)
+		{
+			/* The English name works whatever the language of Windows. */
+			if (PdhOpenQueryW(nullptr, 0, &query) != ERROR_SUCCESS ||
+				PdhAddEnglishCounterW(query, L"\\Processor Information(_Total)\\% Processor Performance", 0, &counter) != ERROR_SUCCESS)
+			{
+				/* Left as unknown: cpuSampling stays set, so there is no other attempt. */
+				return 0;
+			}
+		}
+
+		PDH_FMT_COUNTERVALUE value;
+
+		/* The first collection only gives a starting point, so formatting it fails. */
+		if (PdhCollectQueryData(query) == ERROR_SUCCESS &&
+			PdhGetFormattedCounterValue(counter, PDH_FMT_LONG | PDH_FMT_NOCAP100, nullptr, &value) == ERROR_SUCCESS)
+		{
+			InterlockedExchange(&cpuPerformance, value.longValue);
+		}
+
+		InterlockedExchange(&cpuSampling, 0);
+		return 0;
+	}
 
 	DWORD WINAPI AppendWorkItem(PVOID context)
 	{
@@ -193,11 +233,24 @@ void FrameMonitor::EndFrame(
 	if (_frameStart == 0)
 	{
 		StartSession();
-		MeasureCpuSpeed();
+		SampleCpuPerformance();
 		_summaryStart = TimeStart();
 	}
 	else
 	{
+		if (TimeEndMs(_cpuSampleStart) >= 1000.0f)
+		{
+			const int32_t cpu = cpuPerformance;
+			if (cpu >= 0)
+			{
+				_cpuSum += cpu;
+				++_cpuSamples;
+				_cpuMin = _cpuMin < 0 ? cpu : min(_cpuMin, cpu);
+			}
+
+			SampleCpuPerformance();
+		}
+
 		_sample.totalMs = TimeEndMs(_frameStart);
 		_sample.vertices = vertices;
 		_sample.batches = batches;
@@ -257,8 +310,8 @@ void FrameMonitor::WriteHitch(
 	const int32_t busy = tsc ? (int32_t)min(100ull, cycles * 100 / tsc) : 0;
 
 	char line[640];
-	sprintf_s(line, "HITCH %s | thread busy=%i%% cpu speed=%i%% free address space=%u MB",
-		FormatFrame(_sample).c_str(), busy, MeasureCpuSpeed(), GetFreeAddressSpaceMb());
+	sprintf_s(line, "HITCH %s | thread busy=%i%% cpu perf=%i%% free address space=%u MB",
+		FormatFrame(_sample).c_str(), busy, (int32_t)cpuPerformance, GetFreeAddressSpaceMb());
 	Append(line);
 }
 
@@ -267,38 +320,29 @@ void FrameMonitor::WriteSummary()
 	const PROCESS_MEMORY_COUNTERS_EX memory = GetMemoryCounters();
 
 	char line[384];
-	sprintf_s(line, "MINUTE frames in game=%u hitches=%u worst=%.1f | private=%u MB free address space=%u MB largest free block=%u MB cpu speed=%i%%",
+	sprintf_s(line, "MINUTE frames in game=%u hitches=%u worst=%.1f | private=%u MB free address space=%u MB largest free block=%u MB cpu perf avg=%i%% min=%i%%",
 		_frames, _hitches, _worstMs, (uint32_t)(memory.PrivateUsage >> 20),
-		GetFreeAddressSpaceMb(), GetLargestFreeBlockMb(), MeasureCpuSpeed());
+		GetFreeAddressSpaceMb(), GetLargestFreeBlockMb(),
+		_cpuSamples ? (int32_t)(_cpuSum / _cpuSamples) : -1, _cpuMin);
 	Append(line);
 
 	_frames = 0;
 	_hitches = 0;
 	_worstMs = 0;
+	_cpuSum = 0;
+	_cpuSamples = 0;
+	_cpuMin = -1;
 }
 
-/* Times a fixed amount of work (well under 1 ms): 100% is the fastest seen since the game started. */
-int32_t FrameMonitor::MeasureCpuSpeed()
+void FrameMonitor::SampleCpuPerformance()
 {
-	const int64_t start = TimeStart();
+	_cpuSampleStart = TimeStart();
 
-	uint32_t value = 1;
-	for (int32_t i = 0; i < 200000; ++i)
+	if (InterlockedCompareExchange(&cpuSampling, 1, 0) == 0 &&
+		!QueueUserWorkItem(SampleCpuWorkItem, nullptr, WT_EXECUTEDEFAULT))
 	{
-		value = value * 1664525u + 1013904223u;
+		InterlockedExchange(&cpuSampling, 0);
 	}
-
-	volatile uint32_t sink = value;
-	(void)sink;
-
-	const float ms = max(0.0001f, TimeEndMs(start));
-
-	if (_bestProbeMs == 0 || ms < _bestProbeMs)
-	{
-		_bestProbeMs = ms;
-	}
-
-	return (int32_t)(100.0f * _bestProbeMs / ms);
 }
 
 _Use_decl_annotations_

@@ -86,7 +86,8 @@ namespace d2dx
 
 		void WriteSummary();
 
-		int32_t MeasureCpuSpeed();
+		/* Asks another thread for a new CPU performance figure, once a second. */
+		void SampleCpuPerformance();
 
 		FrameSample _sample;
 		int64_t _frameStart = 0;
@@ -96,7 +97,10 @@ namespace d2dx
 		uint32_t _lastPageFaults = 0;
 		uint64_t _lastReads = 0;
 		uint64_t _lastReadBytes = 0;
-		float _bestProbeMs = 0;
+		int64_t _cpuSampleStart = 0;
+		uint32_t _cpuSum = 0;
+		uint32_t _cpuSamples = 0;
+		int32_t _cpuMin = -1;
 		float _worstMs = 0;
 		uint32_t _frames = 0;
 		uint32_t _hitches = 0;
