@@ -13,11 +13,10 @@ namespace d2dxtests
 	public:
 		TEST_METHOD(TextsDifferingOnlyAtTheEndGetDifferentIds)
 		{
-			/* The same buffer, as the game reuses it. */
 			wchar_t text[] = L"Potion of Healing 1";
-			const uint64_t first = TextMotionPredictor::MakeTextId(0x1234, text);
+			const uint32_t first = TextMotionPredictor::HashText(text);
 			text[18] = L'2';
-			Assert::IsTrue(first != TextMotionPredictor::MakeTextId(0x1234, text));
+			Assert::IsTrue(first != TextMotionPredictor::HashText(text));
 		}
 	};
 }

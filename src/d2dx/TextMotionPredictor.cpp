@@ -45,7 +45,7 @@ void TextMotionPredictor::Update(
 	{
 		TextMotion& tm = _textMotions.items[i];
 
-		if (!tm.id)
+		if (!tm.textAddress)
 		{
 			expiredTextIndex = i;
 			continue;
@@ -53,7 +53,7 @@ void TextMotionPredictor::Update(
 
 		if (abs((int64_t)_frame - (int64_t)tm.lastUsedFrame) > 2)
 		{
-			tm.id = 0;
+			tm.textAddress = 0;
 			expiredTextIndex = i;
 			continue;
 		}
@@ -72,7 +72,7 @@ void TextMotionPredictor::Update(
 	// Gradually (one change per frame) compact the list.
 	if (_textsCount > 0)
 	{
-		if (!_textMotions.items[_textsCount - 1].id)
+		if (!_textMotions.items[_textsCount - 1].textAddress)
 		{
 			// The last entry is expired. Shrink the list.
 			_textMotions.items[_textsCount - 1] = { };
@@ -91,81 +91,104 @@ void TextMotionPredictor::Update(
 }
 
 _Use_decl_annotations_
-uint64_t TextMotionPredictor::MakeTextId(
-	uint32_t returnAddress,
+uint32_t TextMotionPredictor::HashText(
 	const wchar_t* str)
 {
-	const uint32_t hash = fnv_32a_buf((void*)str, wcslen(str) * sizeof(wchar_t), FNV1_32A_INIT);
-
-	return
-		(((uint64_t)(returnAddress & 0xFFFFFF) << 40ULL) |
-		((uint64_t)((uintptr_t)str & 0xFFFFFF) << 16ULL)) ^
-		(uint64_t)hash;
+	return fnv_32a_buf((void*)str, wcslen(str) * sizeof(wchar_t), FNV1_32A_INIT);
 }
 
+/*
+	A text is followed by what it says and by the address the game draws it from. The game may draw the
+	same label from another buffer at the next frame: it is then the one of the same content that was
+	close to there, if there is only one, or the label would jump back instead of gliding.
+*/
 _Use_decl_annotations_
 Offset TextMotionPredictor::GetOffset(
-	uint64_t textId,
+	uintptr_t textAddress,
+	uint32_t textHash,
 	Offset posFromGame)
 {
-	OffsetF posFromGameF{ (float)posFromGame.x, (float)posFromGame.y };
+	/* How far a text can move between two frames, and how much closer than the others one must be. */
+	const int32_t searchX = 34;
+	const int32_t searchY = 17;
+	const float clearlyCloser = 15.0f;
+
+	const OffsetF posFromGameF{ (float)posFromGame.x, (float)posFromGame.y };
 	int32_t textIndex = -1;
+	int32_t nearIndex = -1;
+	float nearDistance = 0.0f;
+	bool isAmbiguous = false;
 
 	for (int32_t i = 0; i < _textsCount; ++i)
 	{
-		if (_textMotions.items[i].id == textId)
+		TextMotion& tm = _textMotions.items[i];
+
+		if (!tm.textAddress || tm.textHash != textHash)
 		{
-			bool resetCurrentPos = false;
+			continue;
+		}
 
-			if ((_gameHelper->ScreenOpenMode() & 1) && posFromGameF.x >= _gameSize.width / 2)
+		const int32_t dx = tm.gamePos.x - posFromGame.x;
+		const int32_t dy = tm.gamePos.y - posFromGame.y;
+		const bool isNear = abs(dx) <= searchX && abs(dy) <= searchY;
+
+		if (tm.textAddress == textAddress)
+		{
+			/* The texts beside an open panel do not glide, nor those that jumped far. */
+			const bool isBesidePanel =
+				((_gameHelper->ScreenOpenMode() & 1) && posFromGameF.x >= _gameSize.width / 2) ||
+				((_gameHelper->ScreenOpenMode() & 2) && posFromGameF.x <= _gameSize.width / 2);
+
+			if (isBesidePanel || !isNear)
 			{
-				resetCurrentPos = true;
-			}
-			else if ((_gameHelper->ScreenOpenMode() & 2) && posFromGameF.x <= _gameSize.width / 2)
-			{
-				resetCurrentPos = true;
-			}
-			else
-			{
-				auto distance = (posFromGameF - _textMotions.items[i].targetPos).Length();
-				if (distance > 32.0f)
-				{
-					resetCurrentPos = true;
-				}
+				tm.currentPos = posFromGameF;
 			}
 
-			_textMotions.items[i].targetPos = posFromGameF;
-			if (resetCurrentPos)
-			{
-				_textMotions.items[i].currentPos = posFromGameF;
-			}
-			_textMotions.items[i].lastUsedFrame = _frame;
 			textIndex = i;
 			break;
 		}
+
+		if (isNear)
+		{
+			const float distance = sqrtf((float)(dx * dx + dy * dy));
+
+			if (nearIndex < 0 || distance <= nearDistance - clearlyCloser)
+			{
+				nearIndex = i;
+				nearDistance = distance;
+				isAmbiguous = false;
+			}
+			else
+			{
+				isAmbiguous = true;
+				nearDistance = min(nearDistance, distance);
+			}
+		}
+	}
+
+	if (textIndex < 0 && nearIndex >= 0 && !isAmbiguous)
+	{
+		textIndex = nearIndex;
+		_textMotions.items[textIndex].textAddress = textAddress;
 	}
 
 	if (textIndex < 0)
 	{
-		if (_textsCount < (int32_t)_textMotions.capacity)
-		{
-			textIndex = _textsCount++;
-			_textMotions.items[textIndex].id = textId;
-			_textMotions.items[textIndex].targetPos = posFromGameF;
-			_textMotions.items[textIndex].currentPos = posFromGameF;
-			_textMotions.items[textIndex].lastUsedFrame = _frame;
-		}
-		else
+		if (_textsCount >= (int32_t)_textMotions.capacity)
 		{
 			D2DX_DEBUG_LOG("TMP: Too many texts.");
+			return { 0, 0 };
 		}
-	}
 
-	if (textIndex < 0)
-	{
-		return { 0, 0 };
+		textIndex = _textsCount++;
+		_textMotions.items[textIndex].textAddress = textAddress;
+		_textMotions.items[textIndex].textHash = textHash;
+		_textMotions.items[textIndex].currentPos = posFromGameF;
 	}
 
 	TextMotion& tm = _textMotions.items[textIndex];
+	tm.targetPos = posFromGameF;
+	tm.gamePos = posFromGame;
+	tm.lastUsedFrame = _frame;
 	return { (int32_t)(tm.currentPos.x - posFromGame.x), (int32_t)(tm.currentPos.y - posFromGame.y) };
 }

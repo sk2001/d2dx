@@ -4,6 +4,7 @@
 #include <set>
 
 #include "../d2dx/UnitMotionPredictor.h"
+#include "../d2dx/TextMotionPredictor.h"
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 using namespace d2dx;
@@ -104,6 +105,28 @@ namespace d2dxtests
 			Assert::IsTrue(expected.x != 0 || expected.y != 0);
 			Assert::AreEqual(expected.x, shadow.x);
 			Assert::AreEqual(expected.y, shadow.y);
+		}
+	};
+
+	TEST_CLASS(TestTextFollowing)
+	{
+	public:
+		TEST_METHOD(ALabelDrawnFromAnotherBufferKeepsGliding)
+		{
+			auto game = std::make_shared<FakeGameHelper>();
+			FakeRenderContext renderContext;
+			TextMotionPredictor predictor{ game };
+			predictor.Update(&renderContext);
+
+			predictor.GetOffset(1000, 42, { 100, 100 });
+			predictor.Update(&renderContext);
+			predictor.GetOffset(1000, 42, { 120, 100 });
+			predictor.Update(&renderContext);
+
+			/* Still on its way from 100 to 120, so it is drawn behind the position the game asks for. */
+			Assert::IsTrue(predictor.GetOffset(2000, 42, { 120, 100 }).x < 0);
+			/* Another text there starts where it is. */
+			Assert::AreEqual(0, predictor.GetOffset(3000, 43, { 120, 100 }).x);
 		}
 	};
 }

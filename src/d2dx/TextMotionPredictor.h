@@ -32,19 +32,21 @@ namespace d2dx
 		void Update(
 			_In_ IRenderContext* renderContext);
 
-		/* Tells the texts apart from one frame to the next: where they are drawn from, and what they say. */
-		static uint64_t MakeTextId(
-			_In_ uint32_t returnAddress,
+		/* What a text says, to follow it from one frame to the next. */
+		static uint32_t HashText(
 			_In_z_ const wchar_t* str);
 
 		Offset GetOffset(
-			_In_ uint64_t textId,
+			_In_ uintptr_t textAddress,
+			_In_ uint32_t textHash,
 			_In_ Offset posFromGame);
 
 	private:
 		struct TextMotion final
 		{
-			uint64_t id = 0;
+			uintptr_t textAddress = 0;
+			uint32_t textHash = 0;
+			Offset gamePos = { 0, 0 };
 			uint32_t lastUsedFrame = 0;
 			OffsetF targetPos = { 0, 0 };
 			OffsetF currentPos = { 0, 0 };

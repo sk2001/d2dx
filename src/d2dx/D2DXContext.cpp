@@ -1354,9 +1354,7 @@ Offset D2DXContext::BeginDrawText(
 
 	if (d2Function != D2Function::D2Win_DrawText && IsFeatureEnabled(Feature::TextMotionPrediction))
 	{
-		const uint64_t textId = TextMotionPredictor::MakeTextId(returnAddress, str);
-
-		offset = _textMotionPredictor.GetOffset(textId, pos);
+		offset = _textMotionPredictor.GetOffset((uintptr_t)str, TextMotionPredictor::HashText(str), pos);
 	}
 
 	if (_gameHelper->GetVersion() == GameVersion::Lod114d)
