@@ -24,12 +24,11 @@ the same name in [sk2001/d2dx](https://github.com/sk2001/d2dx).
 | [SMAA](https://github.com/iryoku/smaa) by Jorge Jimenez et al. | The SMAA anti-aliasing | MIT | `thirdparty/smaa/LICENSE.txt` |
 | ProggyClean and ProggyForever fonts by Tristan Grimmer and others | The text of the menu | MIT | comments in `thirdparty/imgui/imgui_draw.cpp` |
 | Catmull-Rom filtering by TheRealMJP | The Catmull-Rom filter | MIT | comment in `src/d2dx/DisplayCatmullRomScalePS.hlsl` |
-| 3dfx Glide 3 headers | Definitions of the Glide API that D2DX implements | 3dfx Interactive header notice, kept as in the original D2DX project | `thirdparty/glide3/` |
 
 ## Notes
 
-- The Glide headers come from the original D2DX project and carry the notice of 3dfx Interactive, Inc.
-  in their file headers. They are used only to describe the Glide API that Diablo II calls.
+- The Glide declarations in `src/d2dx/Glide.h` were written for D2DX: they only hold the names and values that
+  Diablo II and D2DX must agree on. Glide and 3dfx are trademarks of their owners.
 - Diablo II is a trademark of Blizzard Entertainment. This project is not affiliated with or endorsed
   by Blizzard Entertainment.
 - D2DX is based on [bolrog/d2dx](https://github.com/bolrog/d2dx) by Bolrog.

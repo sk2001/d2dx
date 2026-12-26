@@ -65,7 +65,7 @@
       <ConformanceMode>true</ConformanceMode>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
-      <AdditionalIncludeDirectories>.;../../thirdparty/glide3/;../../thirdparty/imgui/;$(IntDir)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>.;../../thirdparty/imgui/;$(IntDir)</AdditionalIncludeDirectories>
       <BufferSecurityCheck>true</BufferSecurityCheck>
       <ControlFlowGuard>Guard</ControlFlowGuard>
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
@@ -100,7 +100,7 @@
       <ConformanceMode>true</ConformanceMode>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
-      <AdditionalIncludeDirectories>.;../../thirdparty/glide3/;../../thirdparty/imgui/;$(IntDir)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>.;../../thirdparty/imgui/;$(IntDir)</AdditionalIncludeDirectories>
       <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
       <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
       <Optimization>MaxSpeed</Optimization>
@@ -132,15 +132,6 @@
     <ClInclude Include="..\..\thirdparty\detours\detver.h" />
     <ClInclude Include="..\..\thirdparty\detours\syelog.h" />
     <ClInclude Include="..\..\thirdparty\fnv\fnv.h" />
-    <ClInclude Include="..\..\thirdparty\glide3\3DFX.H" />
-    <ClInclude Include="..\..\thirdparty\glide3\FXDLL.H" />
-    <ClInclude Include="..\..\thirdparty\glide3\FXGLOB.H" />
-    <ClInclude Include="..\..\thirdparty\glide3\FXOS.H" />
-    <ClInclude Include="..\..\thirdparty\glide3\glide.h" />
-    <ClInclude Include="..\..\thirdparty\glide3\glidesys.h" />
-    <ClInclude Include="..\..\thirdparty\glide3\glideutl.h" />
-    <ClInclude Include="..\..\thirdparty\glide3\sst1init.h" />
-    <ClInclude Include="..\..\thirdparty\glide3\SST1VID.H" />
     <ClInclude Include="..\..\thirdparty\pocketlzma\pocketlzma.hpp" />
     <ClInclude Include="..\..\thirdparty\stb_image\stb_image_write.h" />
     <ClInclude Include="..\..\thirdparty\tomlc17\tomlc17.h" />
@@ -151,6 +142,7 @@
     <ClInclude Include="Detours.h" />
     <ClInclude Include="Buffer.h" />
     <ClInclude Include="D2DXConfigurator.h" />
+    <ClInclude Include="Glide.h" />
     <ClInclude Include="ErrorHandling.h" />
     <ClInclude Include="TextMotionPredictor.h" />
     <ClInclude Include="IBuiltinResMod.h" />

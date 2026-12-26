@@ -283,6 +283,8 @@ Releases `v1.0`, `v1.1`, `v1.2`, `v1.3`, `v1.3.1`, `v1.4`, `v1.5`, `v1.6` and `v
 **Added**
   - Filters: Anime4K L, ArtCNN and NNEDI3 (`filtering` 10, 11 and 12). ArtCNN needs a very fast graphics card.
   - SMAA anti-aliasing replaces FXAA.
+  - Declare the part of the Glide interface that D2DX uses in its own header, instead of the 3dfx SDK headers.
+  - Remove the screenshots of the game from the repository.
   - A log of stutters, `logs\d2dx_hitches.txt`: each slow frame with where the time went, what was read from disk and the filter in use, and a memory and processor summary every minute. It can be turned off (`hitchlog`, Advanced tab).
   - A guide to the performance of the settings in this readme.
   - The license texts of the included components in `THIRD-PARTY-LICENSES.txt`.

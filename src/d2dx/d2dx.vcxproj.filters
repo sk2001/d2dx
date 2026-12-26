@@ -123,33 +123,6 @@
     <ClInclude Include="pch.h" />
     <ClInclude Include="D2DXContext.h" />
     <ClInclude Include="Utils.h" />
-    <ClInclude Include="..\..\thirdparty\glide3\3DFX.H">
-      <Filter>thirdparty\glide3</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\thirdparty\glide3\FXDLL.H">
-      <Filter>thirdparty\glide3</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\thirdparty\glide3\FXGLOB.H">
-      <Filter>thirdparty\glide3</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\thirdparty\glide3\FXOS.H">
-      <Filter>thirdparty\glide3</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\thirdparty\glide3\glide.h">
-      <Filter>thirdparty\glide3</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\thirdparty\glide3\glidesys.h">
-      <Filter>thirdparty\glide3</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\thirdparty\glide3\glideutl.h">
-      <Filter>thirdparty\glide3</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\thirdparty\glide3\sst1init.h">
-      <Filter>thirdparty\glide3</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\thirdparty\glide3\SST1VID.H">
-      <Filter>thirdparty\glide3</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\thirdparty\fnv\fnv.h">
       <Filter>thirdparty\fnv</Filter>
     </ClInclude>
@@ -193,6 +166,7 @@
     <ClInclude Include="..\..\thirdparty\pocketlzma\pocketlzma.hpp">
       <Filter>thirdparty\pocketlzma</Filter>
     </ClInclude>
+    <ClInclude Include="Glide.h" />
     <ClInclude Include="ErrorHandling.h" />
   </ItemGroup>
   <ItemGroup>
@@ -201,9 +175,6 @@
   <ItemGroup>
     <Filter Include="thirdparty">
       <UniqueIdentifier>{e20ee881-3fee-44a0-a9bb-5a1470f78f87}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="thirdparty\glide3">
-      <UniqueIdentifier>{0a7e3803-d4b3-4b24-91b0-cf20ed4e0a2c}</UniqueIdentifier>
     </Filter>
     <Filter Include="shaders">
       <UniqueIdentifier>{ea41e1d5-aaf5-453a-893d-fba10779dbf8}</UniqueIdentifier>

@@ -44,7 +44,7 @@
 
 #include "../../thirdparty/fnv/fnv.h"
 #include "../../thirdparty/detours/detours.h"
-#include <glide.h>
+#include "Glide.h"
 
 #include <d3d11.h>
 #include <d3d11_1.h>
