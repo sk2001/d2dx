@@ -1,6 +1,6 @@
 # D2DX
 
-This repository ([sk2001/diablo2](https://github.com/sk2001/diablo2)) is based on [bolrog/d2dx](https://github.com/bolrog/d2dx), the original D2DX project by Bolrog, and adds an in-game settings menu and more options (see [Settings (this fork)](#settings-this-fork)). Releases of this version are on the [releases page](https://github.com/sk2001/diablo2/releases). The text below comes from the original project unless it says otherwise.
+This repository ([sk2001/d2dx](https://github.com/sk2001/d2dx)) is a fork of [bolrog/d2dx](https://github.com/bolrog/d2dx), the original D2DX project by Bolrog, and adds an in-game settings menu and more options (see [Settings (this fork)](#settings-this-fork)). Releases of this version are on the [releases page](https://github.com/sk2001/d2dx/releases). The text below comes from the original project unless it says otherwise.
 
 D2DX is a Glide-wrapper and mod that makes the classic Diablo II/LoD run well on modern PCs, while honoring the original look and feel of the game.
 Play in a window or in fullscreen, glitch-free, with or without enhancements like widescreen, true high framerate and anti-aliasing.
@@ -13,7 +13,7 @@ Update July 2021: I have been too busy to work on D2DX for a while, but hope to 
 
 ## Features
   - Turns the game into a well behaved DirectX 11 title on Windows 10 (also 7, 8 and 8.1).
-  - High quality scaling to fit modern screen sizes, including [widescreen aspect ratios](https://raw.githubusercontent.com/sk2001/diablo2/main/screenshots/d2dx2.png).
+  - High quality scaling to fit modern screen sizes, including [widescreen aspect ratios](https://raw.githubusercontent.com/sk2001/d2dx/main/screenshots/d2dx2.png).
   - High FPS mod using motion prediction, bypassing the internal 25 fps limit. Play at 60 fps and higher! ([video](https://imgur.com/a/J1F8Ctb))
   - [Anti-aliasing](https://github.com/bolrog/d2dx/wiki/Screenshots#anti-aliasing) (original wiki) of specific jagged edges in the game (sprites, walls, some floors).
   - Seamless windowed/fullscreen switching with (ALT-Enter).
@@ -62,7 +62,7 @@ Many of the default settings of D2DX can be changed. For a full list of command-
 
 ## Settings (this fork)
 
-This repository, [sk2001/diablo2](https://github.com/sk2001/diablo2), is based on [bolrog/d2dx](https://github.com/bolrog/d2dx) and adds an in-game settings menu and more options. Everything below is specific to this version; the original features are described above and in the [original wiki](https://github.com/bolrog/d2dx/wiki/).
+This repository, [sk2001/d2dx](https://github.com/sk2001/d2dx), is a fork of [bolrog/d2dx](https://github.com/bolrog/d2dx) and adds an in-game settings menu and more options. Everything below is specific to this version; the original features are described above and in the [original wiki](https://github.com/bolrog/d2dx/wiki/).
 
 ### In-game menu
 
@@ -280,7 +280,7 @@ D2DX uses the following third party libraries:
 
 ## Recent release history
 
-Releases `v1.0`, `v1.1`, `v1.2`, `v1.3`, `v1.3.1`, `v1.4`, `v1.5`, `v1.6` and `v1.7` are from this repository ([sk2001/diablo2](https://github.com/sk2001/diablo2/releases)). The `0.99.x` entries below are from the original [bolrog/d2dx](https://github.com/bolrog/d2dx) project.
+Releases `v1.0`, `v1.1`, `v1.2`, `v1.3`, `v1.3.1`, `v1.4`, `v1.5`, `v1.6` and `v1.7` were published from the earlier repository of this version ([sk2001/diablo2](https://github.com/sk2001/diablo2/releases)). The `0.99.x` entries below are from the original [bolrog/d2dx](https://github.com/bolrog/d2dx) project.
 
 ### v1.8 (not released yet)
 
