@@ -321,8 +321,8 @@ void __stdcall D2Gfx_DrawClippedImage_Hooked(
 	auto d2InterceptionHandler = GetD2InterceptionHandler();
 	if (d2InterceptionHandler)
 	{
-		d2InterceptionHandler->BeginDrawImage(cellContext, (uint32_t)nDrawMode, { nXpos, nYpos }, D2Function::D2Gfx_DrawClippedImage);
-		D2Gfx_DrawClippedImage_Real(cellContext, nXpos, nYpos, pCropRect, nDrawMode);
+		auto offset = d2InterceptionHandler->BeginDrawImage(cellContext, (uint32_t)nDrawMode, { nXpos, nYpos }, D2Function::D2Gfx_DrawClippedImage);
+		D2Gfx_DrawClippedImage_Real(cellContext, nXpos + offset.x, nYpos + offset.y, pCropRect, nDrawMode);
 		d2InterceptionHandler->EndDrawImage();
 	}
 	else
@@ -342,8 +342,8 @@ void __stdcall D2Gfx_DrawShiftedImage_Hooked(
 	auto d2InterceptionHandler = GetD2InterceptionHandler();
 	if (d2InterceptionHandler)
 	{
-		d2InterceptionHandler->BeginDrawImage(cellContext, (uint32_t)nDrawMode, { nXpos, nYpos }, D2Function::D2Gfx_DrawShiftedImage);
-		D2Gfx_DrawShiftedImage_Real(cellContext, nXpos, nYpos, dwGamma, nDrawMode, nGlobalPaletteShift);
+		auto offset = d2InterceptionHandler->BeginDrawImage(cellContext, (uint32_t)nDrawMode, { nXpos, nYpos }, D2Function::D2Gfx_DrawShiftedImage);
+		D2Gfx_DrawShiftedImage_Real(cellContext, nXpos + offset.x, nYpos + offset.y, dwGamma, nDrawMode, nGlobalPaletteShift);
 		d2InterceptionHandler->EndDrawImage();
 	}
 	else
@@ -363,8 +363,8 @@ void __stdcall D2Gfx_DrawVerticalCropImage_Hooked(
 	auto d2InterceptionHandler = GetD2InterceptionHandler();
 	if (d2InterceptionHandler)
 	{
-		d2InterceptionHandler->BeginDrawImage(cellContext, (uint32_t)nDrawMode, { nXpos, nYpos }, D2Function::D2Gfx_DrawVerticalCropImage);
-		D2Gfx_DrawVerticalCropImage_Real(cellContext, nXpos, nYpos, nSkipLines, nDrawLines, nDrawMode);
+		auto offset = d2InterceptionHandler->BeginDrawImage(cellContext, (uint32_t)nDrawMode, { nXpos, nYpos }, D2Function::D2Gfx_DrawVerticalCropImage);
+		D2Gfx_DrawVerticalCropImage_Real(cellContext, nXpos + offset.x, nYpos + offset.y, nSkipLines, nDrawLines, nDrawMode);
 		d2InterceptionHandler->EndDrawImage();
 	}
 	else
@@ -382,8 +382,8 @@ void __stdcall D2Gfx_DrawImageFast_Hooked(
 	auto d2InterceptionHandler = GetD2InterceptionHandler();
 	if (d2InterceptionHandler)
 	{
-		d2InterceptionHandler->BeginDrawImage(cellContext, (uint32_t)-1, { nXpos, nYpos }, D2Function::D2Gfx_DrawImageFast);
-		D2Gfx_DrawImageFast_Real(cellContext, nXpos, nYpos, nPaletteIndex);
+		auto offset = d2InterceptionHandler->BeginDrawImage(cellContext, (uint32_t)-1, { nXpos, nYpos }, D2Function::D2Gfx_DrawImageFast);
+		D2Gfx_DrawImageFast_Real(cellContext, nXpos + offset.x, nYpos + offset.y, nPaletteIndex);
 		d2InterceptionHandler->EndDrawImage();
 	}
 	else
