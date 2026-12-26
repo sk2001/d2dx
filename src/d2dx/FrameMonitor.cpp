@@ -163,6 +163,31 @@ namespace
 
 		return (uint32_t)(largest >> 20);
 	}
+
+	/* The figures of the last minute, counted by the rendering thread. */
+	struct Summary final
+	{
+		uint32_t frames;
+		uint32_t hitches;
+		float worstMs;
+		int32_t cpuAverage;
+		int32_t cpuMin;
+	};
+
+	DWORD WINAPI SummaryWorkItem(PVOID context)
+	{
+		const Summary* summary = (const Summary*)context;
+		const PROCESS_MEMORY_COUNTERS_EX memory = GetMemoryCounters();
+
+		char line[384];
+		sprintf_s(line, "MINUTE frames in game=%u hitches=%u worst=%.1f | private=%u MB free address space=%u MB largest free block=%u MB cpu perf avg=%i%% min=%i%%",
+			summary->frames, summary->hitches, summary->worstMs, (uint32_t)(memory.PrivateUsage >> 20),
+			GetFreeAddressSpaceMb(), GetLargestFreeBlockMb(), summary->cpuAverage, summary->cpuMin);
+		Append(line);
+
+		delete summary;
+		return 0;
+	}
 }
 
 FrameMonitor& FrameMonitor::Instance()
@@ -345,14 +370,14 @@ void FrameMonitor::WriteHitch(
 
 void FrameMonitor::WriteSummary()
 {
-	const PROCESS_MEMORY_COUNTERS_EX memory = GetMemoryCounters();
+	/* Looking through the whole address space takes time: it is done away from the rendering thread. */
+	Summary* summary = new (std::nothrow) Summary{ _frames, _hitches, _worstMs,
+		_cpuSamples ? (int32_t)(_cpuSum / _cpuSamples) : -1, _cpuMin };
 
-	char line[384];
-	sprintf_s(line, "MINUTE frames in game=%u hitches=%u worst=%.1f | private=%u MB free address space=%u MB largest free block=%u MB cpu perf avg=%i%% min=%i%%",
-		_frames, _hitches, _worstMs, (uint32_t)(memory.PrivateUsage >> 20),
-		GetFreeAddressSpaceMb(), GetLargestFreeBlockMb(),
-		_cpuSamples ? (int32_t)(_cpuSum / _cpuSamples) : -1, _cpuMin);
-	Append(line);
+	if (summary && !QueueUserWorkItem(SummaryWorkItem, summary, WT_EXECUTEDEFAULT))
+	{
+		delete summary;
+	}
 
 	_frames = 0;
 	_hitches = 0;
