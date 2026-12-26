@@ -287,6 +287,7 @@ Ported from [jackrayner/d2dx](https://github.com/jackrayner/d2dx) by Jack Rayner
   - Render at the size of the game, so that a larger size can be chosen while it runs.
   - Keep the frame time precise in long sessions, which the motion prediction relies on.
   - State that the embedded SGD2FreeRes is modified, and credit RapidJSON, which it uses.
+  - Update the embedded SGD2FreeRes to 3.0.3.1, which should reduce the black patches at the edges of large resolutions.
 
 ### v1.0 (2026-12-26)
 
