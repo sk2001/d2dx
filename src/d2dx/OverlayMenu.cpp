@@ -326,7 +326,7 @@ void Overlay::DrawImageTab()
 {
 	Options& options = _d2dxContext->GetMutableOptions();
 
-	const char* filterings[] = { Tr(TextId::FilteringSharp), Tr(TextId::FilteringBilinear), "Catmull-Rom", Tr(TextId::Automatic), "xBR", "FSR 1", "xBRZ", "CRT", "ScaleFX", "Anime4K", "Anime4K L" };
+	const char* filterings[] = { Tr(TextId::FilteringSharp), Tr(TextId::FilteringBilinear), "Catmull-Rom", Tr(TextId::Automatic), "xBR", "FSR 1", "xBRZ", "CRT", "ScaleFX", "Anime4K", "Anime4K L", "ArtCNN" };
 	int32_t filtering = (int32_t)options.GetFiltering();
 	if (ImGui::Combo(Tr(TextId::Filtering), &filtering, filterings, IM_ARRAYSIZE(filterings)))
 	{
