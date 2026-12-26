@@ -21,6 +21,8 @@
 #include "IGameHelper.h"
 #include "IRenderContext.h"
 
+#include <unordered_map>
+
 namespace d2dx
 {
 	class UnitMotionPredictor final
@@ -63,6 +65,19 @@ namespace d2dx
 			int64_t dtLastPosChange = 0;
 		};
 
+		static uint64_t Key(uint32_t unitType, uint32_t unitId)
+		{
+			return ((uint64_t)unitType << 32) | unitId;
+		}
+
+		/* The place of a unit in the lists, or -1. */
+		int32_t IndexOf(uint32_t unitType, uint32_t unitId) const
+		{
+			const auto found = _unitIndices.find(Key(unitType, unitId));
+			return found == _unitIndices.end() ? -1 : found->second;
+		}
+
+		std::unordered_map<uint64_t, int32_t> _unitIndices;
 		std::shared_ptr<IGameHelper> _gameHelper;
 		uint32_t _frame = 0;
 		Buffer<UnitIdAndType> _unitIdAndTypes;

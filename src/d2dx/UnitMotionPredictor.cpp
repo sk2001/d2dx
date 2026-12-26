@@ -53,6 +53,7 @@ void UnitMotionPredictor::Update(
 
 		if (!unit)
 		{
+			_unitIndices.erase(Key(uiat.unitType, uiat.unitId));
 			uiat.unitId = 0;
 			expiredUnitIndex = i;
 			continue;
@@ -150,6 +151,8 @@ void UnitMotionPredictor::Update(
 			_unitIdAndTypes.items[expiredUnitIndex] = _unitIdAndTypes.items[_unitsCount - 1];
 			_unitMotions.items[expiredUnitIndex] = _unitMotions.items[_unitsCount - 1];
 			_unitScreenPositions.items[expiredUnitIndex] = _unitScreenPositions.items[_unitsCount - 1];
+			const UnitIdAndType& moved = _unitIdAndTypes.items[expiredUnitIndex];
+			_unitIndices[Key(moved.unitType, moved.unitId)] = expiredUnitIndex;
 			_unitIdAndTypes.items[_unitsCount - 1] = { 0,0 };
 			_unitMotions.items[_unitsCount - 1] = { };
 			_unitScreenPositions.items[_unitsCount - 1] = { 0, 0 };
@@ -164,20 +167,27 @@ _Use_decl_annotations_
 Offset UnitMotionPredictor::GetOffset(
 	const D2::UnitAny* unit)
 {
-	int32_t unitIndex = -1;
-
 	auto unitId = _gameHelper->GetUnitId(unit);
-	auto unitType = _gameHelper->GetUnitType(unit);
+	auto unitType = (uint32_t)_gameHelper->GetUnitType(unit);
+	int32_t unitIndex = IndexOf(unitType, unitId);
 
-	for (int32_t i = 0; i < _unitsCount; ++i)
+	if (unitIndex >= 0)
 	{
-		if (_unitIdAndTypes.items[i].unitId == unitId &&
-			_unitIdAndTypes.items[i].unitType == (uint32_t)unitType)
-		{
-			_unitMotions.items[i].lastUsedFrame = _frame;
-			unitIndex = i;
-			break;
-		}
+		_unitMotions.items[unitIndex].lastUsedFrame = _frame;
+	}
+	else if (_unitsCount < (int32_t)_unitIdAndTypes.capacity)
+	{
+		unitIndex = _unitsCount++;
+		_unitIdAndTypes.items[unitIndex].unitId = unitId;
+		_unitIdAndTypes.items[unitIndex].unitType = unitType;
+		_unitMotions.items[unitIndex] = { };
+		_unitMotions.items[unitIndex].lastUsedFrame = _frame;
+		_unitScreenPositions.items[unitIndex] = { 0, 0 };
+		_unitIndices[Key(unitType, unitId)] = unitIndex;
+	}
+	else
+	{
+		D2DX_DEBUG_LOG("UMP: Too many units.");
 	}
 
 	if (unitIndex < 0)
@@ -210,17 +220,11 @@ void UnitMotionPredictor::SetUnitScreenPos(
 	int32_t x,
 	int32_t y)
 {
-	auto unitId = _gameHelper->GetUnitId(unit);
-	auto unitType = _gameHelper->GetUnitType(unit);
+	const int32_t unitIndex = IndexOf((uint32_t)_gameHelper->GetUnitType(unit), _gameHelper->GetUnitId(unit));
 
-	for (int32_t unitIndex = 0; unitIndex < _unitsCount; ++unitIndex)
+	if (unitIndex >= 0)
 	{
-		if (_unitIdAndTypes.items[unitIndex].unitId == unitId &&
-			_unitIdAndTypes.items[unitIndex].unitType == (uint32_t)unitType)
-		{
-			_unitScreenPositions.items[unitIndex] = { x, y };
-			break;
-		}
+		_unitScreenPositions.items[unitIndex] = { x, y };
 	}
 }
 

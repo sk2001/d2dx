@@ -88,6 +88,12 @@ namespace d2dxtests
 			game->gone.insert(70001);
 			predictor.Update(&renderContext);
 
+			/* The first unit comes back: it gets a place of its own. */
+			game->gone.clear();
+			predictor.GetOffset(first);
+			predictor.SetUnitScreenPos(first, 10, 10);
+			Assert::AreEqual(0, predictor.GetOffsetForShadow(10, 10).x);
+
 			const Offset expected = predictor.GetOffset(second);
 			const Offset shadow = predictor.GetOffsetForShadow(200, 200);
 
