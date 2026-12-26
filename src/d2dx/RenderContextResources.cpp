@@ -551,6 +551,20 @@ void RenderContextResources::CreateFramebuffers(
 			&_framebuffers[(int32_t)RenderContextFramebuffer::SurfaceId].rtv));
 }
 
+void RenderContextResources::SetFramebufferSize(
+	Size framebufferSize,
+	ID3D11Device* device)
+{
+	for (auto& framebuffer : _framebuffers)
+	{
+		framebuffer.srv = nullptr;
+		framebuffer.rtv = nullptr;
+		framebuffer.texture = nullptr;
+	}
+
+	CreateFramebuffers(framebufferSize, device);
+}
+
 _Use_decl_annotations_
 void RenderContextResources::CreateRasterizerState(
 	ID3D11Device* device)

@@ -263,10 +263,6 @@ RenderContext::RenderContext(
 	float color[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
 	_deviceContext->ClearRenderTargetView(_backbufferRtv.Get(), color);
 
-	Size renderTargetSize = _d2dxContext->GetSuggestedCustomResolution();
-	renderTargetSize.width = max(1024, renderTargetSize.width);
-	renderTargetSize.height = max(768, renderTargetSize.height);
-
 	/* Room for the largest frame: the game is a 32-bit process, and the driver can keep several copies. */
 	_vbCapacity = D2DX_MAX_VERTICES_PER_FRAME;
 
@@ -287,7 +283,7 @@ RenderContext::RenderContext(
 	_resources = std::make_unique<RenderContextResources>(
 			_vbCapacity * sizeof(Vertex),
 			16 * sizeof(Constants),
-			renderTargetSize * _textureScale,
+			GetInternalSize(),
 			_device.Get());
 
 	SetRasterizerState(_resources->GetRasterizerState(true));

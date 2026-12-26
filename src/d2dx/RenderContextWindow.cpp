@@ -47,6 +47,21 @@ void RenderContext::SetSizes(
 	_gameSize = gameSize;
 	_windowSize = windowSize;
 
+	/* The game is rendered into images of its own size, so that any size can be chosen while it runs. */
+	if (_resources && !(_resources->GetFramebufferSize() == GetInternalSize()))
+	{
+		SetShaderState(nullptr, nullptr, nullptr, nullptr);
+		SetRenderTargets(nullptr, nullptr);
+		_resources->SetFramebufferSize(GetInternalSize(), _device.Get());
+
+		const float black[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+		_deviceContext->ClearRenderTargetView(_resources->GetFramebufferRtv(RenderContextFramebuffer::Game), black);
+		_deviceContext->ClearRenderTargetView(_resources->GetFramebufferRtv(RenderContextFramebuffer::SurfaceId), black);
+		SetRenderTargets(
+			_resources->GetFramebufferRtv(RenderContextFramebuffer::Game),
+			_resources->GetFramebufferRtv(RenderContextFramebuffer::SurfaceId));
+	}
+
 	auto displaySize = _screenMode == ScreenMode::FullscreenDefault ? _desktopSize : _windowSize;
 
 	_renderRect = ComputeRenderRect(
