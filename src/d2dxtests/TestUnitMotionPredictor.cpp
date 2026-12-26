@@ -12,7 +12,7 @@ namespace d2dxtests
 {
 	struct FakeGameHelper final : IGameHelper
 	{
-		mutable uint32_t ids[3] = { 0, 1, 2 };
+		mutable uint32_t ids[3] = { 0, 70001, 70002 };
 		mutable Offset positions[3] = { { 0, 0 }, { 0, 0 }, { 0, 0 } };
 		std::set<uint32_t> gone;
 
@@ -29,10 +29,10 @@ namespace d2dxtests
 		void* GetFunction( _In_ D2Function function) const override { return {}; }
 		DrawParameters GetDrawParameters( _In_ const D2::CellContext* cellContext) const override { return {}; }
 		D2::UnitAny* GetPlayerUnit() const override { return {}; }
-		Offset GetUnitPos( _In_ const D2::UnitAny* unit) const override { return positions[*(const uint32_t*)unit]; }
+		Offset GetUnitPos( _In_ const D2::UnitAny* unit) const override { return positions[(const uint32_t*)unit - ids]; }
 		D2::UnitType GetUnitType( _In_ const D2::UnitAny* unit) const override { return D2::UnitType::Monster; }
 		uint32_t GetUnitId( _In_ const D2::UnitAny* unit) const override { return *(const uint32_t*)unit; }
-		D2::UnitAny* FindUnit( _In_ uint32_t unitId, _In_ D2::UnitType unitType) const override { return gone.count(unitId) ? nullptr : (D2::UnitAny*)&ids[unitId]; }
+		D2::UnitAny* FindUnit( _In_ uint32_t unitId, _In_ D2::UnitType unitType) const override { for (auto& id : ids) { if (id && id == unitId && !gone.count(id)) { return (D2::UnitAny*)&id; } } return nullptr; }
 		int32_t GetCurrentAct() const override { return {}; }
 		bool IsGameMenuOpen() const override { return {}; }
 		bool IsInGame() const override { return {}; }
@@ -85,7 +85,7 @@ namespace d2dxtests
 			predictor.Update(&renderContext);
 			game->positions[2] = { 65536, 0 };
 			predictor.Update(&renderContext);
-			game->gone.insert(1);
+			game->gone.insert(70001);
 			predictor.Update(&renderContext);
 
 			const Offset expected = predictor.GetOffset(second);
