@@ -280,7 +280,7 @@ D2DX uses the following third party libraries:
 
 Releases from `v1.0` on are on the [releases page](https://github.com/sk2001/d2dx/releases) of this repository. The `0.99.x` entries below are from the original [bolrog/d2dx](https://github.com/bolrog/d2dx) project.
 
-### v1.1 (not released yet)
+### v1.1 (2026-12-26)
 
 Ported from [jackrayner/d2dx](https://github.com/jackrayner/d2dx) by Jack Rayner, part of it first written by Jason Newcomb:
   - Fill the screen with the cinematics, without their black bands.
