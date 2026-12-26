@@ -23,6 +23,14 @@ namespace d2dxtests
 			const std::string content = ReadLog();
 			const size_t first = content.find("repeated 7");
 			Assert::IsTrue(first != std::string::npos);
+
+			/* Every line starts with its date and time: "2026-12-26 12:43:08.412 ". */
+			const size_t previousEnd = content.rfind('\n', first);
+			const size_t lineStart = previousEnd == std::string::npos ? 0 : previousEnd + 1;
+			Assert::AreEqual((size_t)24, first - lineStart);
+			Assert::AreEqual('-', content[lineStart + 4]);
+			Assert::AreEqual(':', content[lineStart + 13]);
+			Assert::AreEqual('.', content[lineStart + 19]);
 			Assert::IsTrue(content.find("repeated 7", first + 1) == std::string::npos);
 		}
 
@@ -38,7 +46,7 @@ namespace d2dxtests
 			const size_t next = content.find("after 42\n");
 			Assert::IsTrue(cut != std::string::npos && next != std::string::npos);
 			Assert::IsTrue(next > cut && next - cut < 1100);
-			Assert::AreEqual('\n', content[next - 1]);
+			Assert::AreEqual('\n', content[next - 25]);
 		}
 
 	private:

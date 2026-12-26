@@ -129,6 +129,11 @@ void d2dx::detail::Log(
 
     if (logFile)
     {
+        /* Same format as the stutter log, so that the two files can be read side by side. */
+        SYSTEMTIME t;
+        GetLocalTime(&t);
+        fprintf(logFile, "%04u-%02u-%02u %02u:%02u:%02u.%03u ",
+            t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond, t.wMilliseconds);
         fwrite(s, strlen(s), 1, logFile);
         fflush(logFile);
     }
