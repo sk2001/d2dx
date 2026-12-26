@@ -1061,7 +1061,7 @@ void D2DXContext::OnTexDownloadTable(
 	}
 
 	assert(false && "Too many palettes.");
-	D2DX_LOG("Too many palettes.");
+	D2DX_LOG_ONCE("Too many palettes.");
 }
 
 _Use_decl_annotations_

@@ -53,6 +53,17 @@ namespace d2dx
 		d2dx::detail::LogFormat(fmt, __VA_ARGS__); \
 	}
 
+	/* For a message that would otherwise be written again and again while the game runs. */
+#define D2DX_LOG_ONCE(fmt, ...) \
+	{ \
+		static bool isLogged = false; \
+		if (!isLogged) \
+		{ \
+			isLogged = true; \
+			D2DX_LOG(fmt, __VA_ARGS__) \
+		} \
+	}
+
 	struct WindowsVersion 
 	{
 		uint32_t major;

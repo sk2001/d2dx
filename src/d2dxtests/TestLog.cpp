@@ -13,12 +13,37 @@ namespace d2dxtests
 	TEST_CLASS(TestLog)
 	{
 	public:
+		TEST_METHOD(WritesARepeatedMessageOnce)
+		{
+			for (int32_t i = 0; i < 100; ++i)
+			{
+				D2DX_LOG_ONCE("repeated %i", 7);
+			}
+
+			const std::string content = ReadLog();
+			const size_t first = content.find("repeated 7");
+			Assert::IsTrue(first != std::string::npos);
+			Assert::IsTrue(content.find("repeated 7", first + 1) == std::string::npos);
+		}
+
 		TEST_METHOD(CutsLongMessagesAndKeepsTheOrder)
 		{
 			const std::string longText(5000, 'x');
 			D2DX_LOG("long %s", longText.c_str());
 			D2DX_LOG("after %i", 42);
 
+			const std::string content = ReadLog();
+
+			const size_t cut = content.find("long xxx");
+			const size_t next = content.find("after 42\n");
+			Assert::IsTrue(cut != std::string::npos && next != std::string::npos);
+			Assert::IsTrue(next > cut && next - cut < 1100);
+			Assert::AreEqual('\n', content[next - 1]);
+		}
+
+	private:
+		static std::string ReadLog()
+		{
 			/* The log is still open for writing, so it is read in shared mode. */
 			FILE* file = _fsopen(D2DX_LOG_PATH("d2dx_log.txt"), "r", _SH_DENYNO);
 			Assert::IsNotNull(file);
@@ -29,12 +54,7 @@ namespace d2dxtests
 				content += buffer;
 			}
 			fclose(file);
-
-			const size_t cut = content.find("long xxx");
-			const size_t next = content.find("after 42\n");
-			Assert::IsTrue(cut != std::string::npos && next != std::string::npos);
-			Assert::IsTrue(next > cut && next - cut < 1100);
-			Assert::AreEqual('\n', content[next - 1]);
+			return content;
 		}
 	};
 }
