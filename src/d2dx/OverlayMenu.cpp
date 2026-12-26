@@ -370,6 +370,10 @@ void Overlay::DrawImageTab()
 	Help(Tr(TextId::ScanlinesHelp));
 
 	FlagBox(options, TextId::AntiAliasing, OptionsFlag::NoAntiAliasing, true, TextId::AntiAliasingHelp);
+	if (!options.GetFlag(OptionsFlag::NoAntiAliasing))
+	{
+		FlagBox(options, TextId::Smaa, OptionsFlag::Smaa, false, TextId::SmaaHelp);
+	}
 	FlagBox(options, TextId::SmoothTextures, OptionsFlag::SmoothTextures, false, TextId::SmoothTexturesHelp, true);
 }
 

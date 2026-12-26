@@ -246,6 +246,11 @@ namespace d2dx
 		RenderTexture _scaledImage;
 		RenderTexture _passTextures[5];
 		RenderTexture _upscaledImage;
+		RenderTexture _smaaEdges;
+		RenderTexture _smaaWeights;
+
+		/* Anti-aliases the gamma corrected image into the game framebuffer. Returns false if it could not. */
+		bool DrawSmaa();
 		int32_t _textureScale = 1;
 		bool _frameHasText = false;
 		bool _deviceLost = false;

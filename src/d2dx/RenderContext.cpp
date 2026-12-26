@@ -411,7 +411,10 @@ void RenderContext::Present()
 
 	_deviceContext->Draw(vertexCount, startVertexLocation);
 
-	if (!_d2dxContext->GetOptions().GetFlag(OptionsFlag::NoAntiAliasing))
+	const bool antiAliasing = !_d2dxContext->GetOptions().GetFlag(OptionsFlag::NoAntiAliasing);
+	const bool smaa = antiAliasing && _d2dxContext->GetOptions().GetFlag(OptionsFlag::Smaa) && DrawSmaa();
+
+	if (antiAliasing && !smaa)
 	{
 		SetShaderState(
 			nullptr,

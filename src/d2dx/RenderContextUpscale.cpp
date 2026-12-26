@@ -43,6 +43,56 @@ bool RenderContext::PrepareTexture(
 	return true;
 }
 
+bool RenderContext::DrawSmaa()
+{
+	const Size size = _resources->GetFramebufferSize();
+
+	if (!PrepareTexture(_smaaEdges, size, DXGI_FORMAT_R8G8_UNORM) ||
+		!PrepareTexture(_smaaWeights, size, DXGI_FORMAT_R8G8B8A8_UNORM))
+	{
+		return false;
+	}
+
+	ID3D11ShaderResourceView* const scene = _resources->GetFramebufferSrv(RenderContextFramebuffer::GammaCorrected);
+	ID3D11ShaderResourceView* const ids = _resources->GetFramebufferSrv(RenderContextFramebuffer::SurfaceId);
+	const float clear[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+
+	const auto pass = [this](RenderContextPixelShader shader, ID3D11RenderTargetView* target,
+		ID3D11ShaderResourceView* input0, ID3D11ShaderResourceView* input1, ID3D11ShaderResourceView* input2)
+	{
+		/* A texture cannot be read and written at once, so the inputs are released first. */
+		SetShaderState(nullptr, nullptr, nullptr, nullptr);
+		SetRenderTargets(target, nullptr);
+		UpdateViewport({ 0, 0, GetInternalSize().width, GetInternalSize().height });
+
+		SetShaderState(
+			_resources->GetVertexShader(RenderContextVertexShader::Display),
+			_resources->GetPixelShader(shader),
+			input0,
+			input1);
+		_deviceContext->PSSetShaderResources(2, 1, &input2);
+
+		const uint32_t startVertexLocation = _vbWriteIndex;
+		const uint32_t vertexCount = UpdateVerticesWithFullScreenTriangle(
+			GetInternalSize(),
+			_resources->GetFramebufferSize(),
+			{ 0, 0, GetInternalSize().width, GetInternalSize().height });
+		_deviceContext->Draw(vertexCount, startVertexLocation);
+
+		ID3D11ShaderResourceView* none = nullptr;
+		_deviceContext->PSSetShaderResources(2, 1, &none);
+		SetShaderState(nullptr, nullptr, nullptr, nullptr);
+	};
+
+	/* The edge and weight passes only write where there is something: the rest must be empty. */
+	_deviceContext->ClearRenderTargetView(_smaaEdges.rtv.Get(), clear);
+	pass(RenderContextPixelShader::SmaaEdge, _smaaEdges.rtv.Get(), scene, ids, nullptr);
+	_deviceContext->ClearRenderTargetView(_smaaWeights.rtv.Get(), clear);
+	pass(RenderContextPixelShader::SmaaWeight, _smaaWeights.rtv.Get(), _smaaEdges.srv.Get(), _resources->GetSmaaAreaSrv(), _resources->GetSmaaSearchSrv());
+	pass(RenderContextPixelShader::SmaaBlend, _resources->GetFramebufferRtv(RenderContextFramebuffer::Game), scene, _smaaWeights.srv.Get(), ids);
+	return true;
+}
+
 _Use_decl_annotations_
 void RenderContext::DrawPass(
 	RenderContextPixelShader pixelShader,

@@ -43,6 +43,11 @@
 #include "Anime4kConv2PS_cso.h"
 #include "Anime4kConv3PS_cso.h"
 #include "Anime4kDepthToSpacePS_cso.h"
+#include "SmaaBlendPS_cso.h"
+#include "../../thirdparty/smaa/AreaTex.h"
+#include "../../thirdparty/smaa/SearchTex.h"
+#include "SmaaWeightPS_cso.h"
+#include "SmaaEdgePS_cso.h"
 #include "Nnedi3ComposePS_cso.h"
 #include "Nnedi3CombineYPS_cso.h"
 #include "Nnedi3XPS_cso.h"
@@ -84,6 +89,7 @@ RenderContextResources::RenderContextResources(
 	CreateTexture1Ds(device);
 	CreateTextureCaches(device);
 	CreateVideoTextures(device);
+	CreateSmaaTextures(device);
 	CreateShadersAndInputLayout(device);
 	CreateRasterizerState(device);
 	CreateSamplerStates(device);
@@ -91,6 +97,22 @@ RenderContextResources::RenderContextResources(
 	CreateFramebuffers(framebufferSize, device);
 	CreateVertexBuffer(vbSizeBytes, device);
 	CreateConstantBuffer(cbSizeBytes, device);
+}
+
+void RenderContextResources::CreateSmaaTextures(
+	ID3D11Device* device)
+{
+	const auto create = [device](DXGI_FORMAT format, UINT width, UINT height, const void* bytes, UINT pitch, ID3D11ShaderResourceView** srv)
+	{
+		const D3D11_SUBRESOURCE_DATA data{ bytes, pitch, 0 };
+		CD3D11_TEXTURE2D_DESC desc(format, width, height, 1, 1, D3D11_BIND_SHADER_RESOURCE, D3D11_USAGE_IMMUTABLE);
+		ComPtr<ID3D11Texture2D> texture;
+		D2DX_CHECK_HR(device->CreateTexture2D(&desc, &data, &texture));
+		D2DX_CHECK_HR(device->CreateShaderResourceView(texture.Get(), nullptr, srv));
+	};
+
+	create(DXGI_FORMAT_R8G8_UNORM, AREATEX_WIDTH, AREATEX_HEIGHT, areaTexBytes, AREATEX_PITCH, _smaaAreaSrv.GetAddressOf());
+	create(DXGI_FORMAT_R8_UNORM, SEARCHTEX_WIDTH, SEARCHTEX_HEIGHT, searchTexBytes, SEARCHTEX_PITCH, _smaaSearchSrv.GetAddressOf());
 }
 
 void RenderContextResources::OnNewFrame()
@@ -257,6 +279,15 @@ void RenderContextResources::CreateShadersAndInputLayout(
 
 	D2DX_CHECK_HR(
 		device->CreatePixelShader(Nnedi3ComposePS_cso, ARRAYSIZE(Nnedi3ComposePS_cso), NULL, &_pixelShaders[(int32_t)RenderContextPixelShader::Nnedi3Compose]));
+
+	D2DX_CHECK_HR(
+		device->CreatePixelShader(SmaaEdgePS_cso, ARRAYSIZE(SmaaEdgePS_cso), NULL, &_pixelShaders[(int32_t)RenderContextPixelShader::SmaaEdge]));
+
+	D2DX_CHECK_HR(
+		device->CreatePixelShader(SmaaWeightPS_cso, ARRAYSIZE(SmaaWeightPS_cso), NULL, &_pixelShaders[(int32_t)RenderContextPixelShader::SmaaWeight]));
+
+	D2DX_CHECK_HR(
+		device->CreatePixelShader(SmaaBlendPS_cso, ARRAYSIZE(SmaaBlendPS_cso), NULL, &_pixelShaders[(int32_t)RenderContextPixelShader::SmaaBlend]));
 
 	D2DX_CHECK_HR(
 		device->CreatePixelShader(Anime4kDepthToSpacePS_cso, ARRAYSIZE(Anime4kDepthToSpacePS_cso), NULL, &_pixelShaders[(int32_t)RenderContextPixelShader::Anime4kDepthToSpace]));

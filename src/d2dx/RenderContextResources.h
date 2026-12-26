@@ -86,7 +86,10 @@ namespace d2dx
 		Nnedi3X = 44,
 		Nnedi3CombineY = 45,
 		Nnedi3Compose = 46,
-		Count = 47
+		SmaaEdge = 47,
+		SmaaWeight = 48,
+		SmaaBlend = 49,
+		Count = 50
 	};
 
 	enum class RenderContextTexture1D
@@ -123,6 +126,10 @@ namespace d2dx
 		{
 			return _vertexShaders[(int32_t)vertexShader].Get();
 		}
+
+		/* The two lookup tables of SMAA. */
+		ID3D11ShaderResourceView* GetSmaaAreaSrv() const { return _smaaAreaSrv.Get(); }
+		ID3D11ShaderResourceView* GetSmaaSearchSrv() const { return _smaaSearchSrv.Get(); }
 
 		ID3D11PixelShader* GetPixelShader(RenderContextPixelShader pixelShader) const 
 		{
@@ -238,6 +245,11 @@ namespace d2dx
 		ComPtr<ID3D11InputLayout> _inputLayout;
 		ComPtr<ID3D11VertexShader> _vertexShaders[(int32_t)RenderContextVertexShader::Count];
 		ComPtr<ID3D11PixelShader> _pixelShaders[(int32_t)RenderContextPixelShader::Count];
+		ComPtr<ID3D11ShaderResourceView> _smaaAreaSrv;
+		ComPtr<ID3D11ShaderResourceView> _smaaSearchSrv;
+
+		void CreateSmaaTextures(
+			_In_ ID3D11Device* device);
 		ComPtr<ID3D11PixelShader> _gammaPS;
 		ComPtr<ID3D11PixelShader> _resolveAAPS;
 
