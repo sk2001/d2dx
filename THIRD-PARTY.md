@@ -10,10 +10,10 @@ the same name in [sk2001/d2dx](https://github.com/sk2001/d2dx).
 | [Dear ImGui](https://github.com/ocornut/imgui) 1.93.1 | In-game settings menu | MIT | `thirdparty/imgui/LICENSE.txt` |
 | SGD2FreeRes by Mir Drualga, modified by sk2001 | Built-in resolution mod (built from the `thirdparty/sgd2fr` submodule, embedded in the DLL and loaded by D2DX) | GNU Affero General Public License v3 or later, with additional permissions for use with Diablo II | `thirdparty/sgd2fr/LICENSE.md`, `thirdparty/sgd2fr/COPYING`; [source](https://github.com/sk2001/SlashGaming-Diablo-II-Free-Resolution), see `thirdparty/sgd2freeres/MODIFICATIONS.md` |
 | [RapidJSON](https://github.com/Tencent/rapidjson) by Tencent and Milo Yip | Used inside SGD2FreeRes | MIT | `thirdparty/sgd2freeres/rapidjson - license.txt` |
-| [Microsoft Detours](https://github.com/microsoft/Detours) 4.0.1 | Hooking of Windows and game functions | MIT | `thirdparty/detours/` (headers and libraries) |
+| [Microsoft Detours](https://github.com/microsoft/Detours) 4.0.1 | Hooking of Windows and game functions | MIT | `thirdparty/detours/LICENSE.md` |
 | [tomlc17](https://github.com/cktan/tomlc17) R261116 | Reading `d2dx.cfg` | MIT | `tomlc17-LICENSE.txt` |
 | PocketLzma by Robin Berg Pettersen | Decompressing the embedded resolution mod | BSD 2-Clause | `thirdparty/pocketlzma/pocketlzma-LICENSE.txt` |
-| [stb_image_write](https://github.com/nothings/stb) 1.19 by Sean Barrett | Writing screenshots and texture dumps | MIT or public domain (your choice) | end of `thirdparty/stb_image/stb_image_write.h` |
+| [stb_image_write](https://github.com/nothings/stb) 1.19 by Sean Barrett | Writing screenshots and texture dumps | MIT or public domain (your choice) | end of `thirdparty/stb/stb_image_write.h` |
 | FNV hash by Glenn Fowler, Phong Vo and Landon Curt Noll | Hashing textures | Public domain | `thirdparty/fnv/license.txt` |
 | xBR level 2 algorithm by Hyllian | The xBR scaling filter | MIT | header of `src/d2dx/DisplayXbrScalePS.hlsl` |
 | FidelityFX Super Resolution 1.0 and CAS algorithms by AMD | The FSR 1 filter and the sharpness setting | MIT | headers of `DisplayFsrEasuScalePS.hlsl`, `SharpenRcasPS.hlsl`, `SharpenCasPS.hlsl` in `src/d2dx` |

@@ -25,8 +25,6 @@
 
 using namespace d2dx;
 
-#pragma comment(lib, "../../thirdparty/detours/detours.lib")
-
 static bool hasDetoured = false;
 static bool hasDetachedDetours = false;
 static bool hasLateDetoured = false;

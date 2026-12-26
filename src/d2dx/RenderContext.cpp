@@ -21,7 +21,7 @@
 #include "D2DXContextFactory.h"
 #include "RenderContext.h"
 #include "Version.h"
-#include "../../thirdparty/stb_image/stb_image_write.h"
+#include "../../thirdparty/stb/stb_image_write.h"
 #include "Metrics.h"
 #include "TextureCache.h"
 #include "Vertex.h"

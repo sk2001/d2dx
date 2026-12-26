@@ -9,3 +9,15 @@
 	path = thirdparty/tomlc17
 	url = https://github.com/cktan/tomlc17.git
 	shallow = true
+[submodule "thirdparty/stb"]
+	path = thirdparty/stb
+	url = https://github.com/nothings/stb.git
+	shallow = true
+[submodule "thirdparty/smaa"]
+	path = thirdparty/smaa
+	url = https://github.com/iryoku/smaa.git
+	shallow = true
+[submodule "thirdparty/detours"]
+	path = thirdparty/detours
+	url = https://github.com/microsoft/Detours.git
+	shallow = true
