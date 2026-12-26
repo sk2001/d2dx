@@ -26,6 +26,7 @@
 #include "TextureCache.h"
 #include "Vertex.h"
 #include "Utils.h"
+#include "FrameMonitor.h"
 
 #define MAX_FRAME_LATENCY 1
 #undef ALLOW_SET_SOURCE_SIZE
@@ -268,7 +269,8 @@ RenderContext::RenderContext(
 	renderTargetSize.width = max(1024, renderTargetSize.width);
 	renderTargetSize.height = max(768, renderTargetSize.height);
 
-	_vbCapacity = 4 * 1024 * 1024;
+	/* Room for the largest frame: the game is a 32-bit process, and the driver can keep several copies. */
+	_vbCapacity = D2DX_MAX_VERTICES_PER_FRAME;
 
 	_textureScale = _d2dxContext->GetOptions().GetFlag(OptionsFlag::SmoothTextures) ? 2 : 1;
 
@@ -593,6 +595,8 @@ void RenderContext::Present()
 		}
 	}
 
+	const int64_t presentStart = TimeStart();
+
 	switch (syncStrategy)
 	{
 	case RenderContextSyncStrategy::AllowTearing:
@@ -609,6 +613,8 @@ void RenderContext::Present()
 		D2DX_CHECK_HR(_swapChain1->Present(1, 0));
 		break;
 	}
+
+	FrameMonitor::Instance().AddTime(FrameTimer::Present, presentStart);
 
 	{
 		const Options& options = _d2dxContext->GetOptions();
@@ -633,6 +639,7 @@ void RenderContext::Present()
 
 		if (fpsLimit > 0)
 		{
+			ScopedFrameTimer timer{ FrameTimer::Limiter };
 			LimitFrameRate(fpsLimit);
 		}
 	}
@@ -723,6 +730,7 @@ uint32_t RenderContext::BulkWriteVertices(
 	{
 		mapType = D3D11_MAP_WRITE_DISCARD;
 		_vbWriteIndex = 0;
+		FrameMonitor::Instance().AddVertexBufferDiscard();
 		assert(vertexCount <= _vbCapacity);
 		vertexCount = min(vertexCount, _vbCapacity);
 	}
@@ -761,6 +769,7 @@ uint32_t RenderContext::UpdateVerticesWithFullScreenTriangle(
 	{
 		mapType = D3D11_MAP_WRITE_DISCARD;
 		_vbWriteIndex = 0;
+		FrameMonitor::Instance().AddVertexBufferDiscard();
 	}
 
 	D3D11_MAPPED_SUBRESOURCE mappedSubResource = { 0 };
@@ -795,6 +804,8 @@ TextureCacheLocation RenderContext::UpdateTexture(
 
 	if (tcl._textureAtlas < 0)
 	{
+		ScopedFrameTimer timer{ FrameTimer::Upload };
+		FrameMonitor::Instance().AddUpload(batch.GetTextureWidth() * batch.GetTextureHeight() * _textureScale * _textureScale);
 		tcl = atlas->InsertTexture(contentKey, batch, tmuData, tmuDataSize, smooth);
 	}
 

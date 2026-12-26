@@ -27,6 +27,7 @@
 #include "Metrics.h"
 #include "Utils.h"
 #include "Vertex.h"
+#include "FrameMonitor.h"
 
 using namespace d2dx;
 using namespace DirectX::PackedVector;
@@ -269,6 +270,8 @@ void D2DXContext::OnTexDownload(
 	int32_t width,
 	int32_t height)
 {
+	ScopedFrameTimer timer{ FrameTimer::Submit };
+
 	assert(tmu == 0 && (startAddress & 255) == 0);
 	if (!(tmu == 0 && (startAddress & 255) == 0))
 	{
@@ -292,6 +295,8 @@ void D2DXContext::OnTexSource(
 	int32_t width,
 	int32_t height)
 {
+	ScopedFrameTimer timer{ FrameTimer::Submit };
+
 	assert(tmu == 0 && (startAddress & 255) == 0);
 	if (!(tmu == 0 && (startAddress & 255) == 0))
 	{
@@ -420,6 +425,8 @@ void D2DXContext::DrawBatches(
 
 void D2DXContext::OnBufferSwap()
 {
+	const int64_t swapStart = TimeStart();
+
 	CheckMajorGameState();
 
 	if (IsFeatureEnabled(Feature::UnitMotionPrediction) &&
@@ -465,6 +472,9 @@ void D2DXContext::OnBufferSwap()
 		_sleeps = 0;
 	}
 
+	const uint32_t frameVertexCount = _vertexCount;
+	const uint32_t frameBatchCount = _batchCount;
+
 	_batchCount = 0;
 	_vertexCount = 0;
 
@@ -477,6 +487,14 @@ void D2DXContext::OnBufferSwap()
 	_avgDir = { 0.0f, 0.0f };
 
 	_readVertexState.isDirty = true;
+
+	FrameMonitor& frameMonitor = FrameMonitor::Instance();
+	frameMonitor.AddTime(FrameTimer::Swap, swapStart);
+	frameMonitor.EndFrame(
+		_majorGameState == MajorGameState::InGame,
+		GetForegroundWindow() == _renderContext->GetHWnd(),
+		frameVertexCount,
+		frameBatchCount);
 }
 
 _Use_decl_annotations_
@@ -571,6 +589,8 @@ void D2DXContext::OnDrawPoint(
 	const void* pt,
 	uint32_t gameContext)
 {
+	ScopedFrameTimer timer{ FrameTimer::Submit };
+
 	Batch batch = _scratchBatch;
 	batch.SetGameAddress(GameAddress::Unknown);
 	batch.SetStartVertex(_vertexCount);
@@ -616,6 +636,8 @@ void D2DXContext::OnDrawLine(
 	const void* v2,
 	uint32_t gameContext)
 {
+	ScopedFrameTimer timer{ FrameTimer::Submit };
+
 	Batch batch = _scratchBatch;
 	batch.SetGameAddress(GameAddress::DrawLine);
 	batch.SetStartVertex(_vertexCount);
@@ -838,6 +860,8 @@ void D2DXContext::OnDrawVertexArray(
 	uint8_t** pointers,
 	uint32_t gameContext)
 {
+	ScopedFrameTimer timer{ FrameTimer::Submit };
+
 	assert(mode == GR_TRIANGLE_STRIP || mode == GR_TRIANGLE_FAN);
 
 	if (count < 3 || (mode != GR_TRIANGLE_STRIP && mode != GR_TRIANGLE_FAN))
@@ -916,6 +940,8 @@ void D2DXContext::OnDrawVertexArrayContiguous(
 	uint32_t stride,
 	uint32_t gameContext)
 {
+	ScopedFrameTimer timer{ FrameTimer::Submit };
+
 	assert(count == 4);
 	assert(mode == GR_TRIANGLE_FAN);
 	assert(stride == sizeof(D2::Vertex));
@@ -968,6 +994,8 @@ void D2DXContext::OnTexDownloadTable(
 	GrTexTable_t type,
 	void* data)
 {
+	ScopedFrameTimer timer{ FrameTimer::Submit };
+
 	if (type != GR_TEXTABLE_PALETTE)
 	{
 		assert(false && "Unhandled table type.");
@@ -1139,6 +1167,7 @@ int32_t D2DXContext::OnSleep(
 	}
 
 	++_sleeps;
+	FrameMonitor::Instance().AddSleep(ms);
 
 	if (_majorGameState == MajorGameState::InGame)
 	{
@@ -1203,6 +1232,8 @@ Options& D2DXContext::GetMutableOptions()
 
 void D2DXContext::OnBufferClear()
 {
+	ScopedFrameTimer timer{ FrameTimer::Submit };
+
 	if (_majorGameState == MajorGameState::InGame)
 	{
 		if (IsFeatureEnabled(Feature::UnitMotionPrediction))

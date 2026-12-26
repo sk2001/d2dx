@@ -177,6 +177,7 @@ Command-line switches are applied after the cfg file.
 | `d2dx-profiles\` | D2DX and the menu: the profiles, their backups, and `active.txt` (the profile in use). |
 | `screenshots\` | The screenshot hotkey. |
 | `d2dx-diagnostic.txt` | The menu, diagnostic export. |
+| `d2dx_hitches.txt` | D2DX: each frame of a game slower than 33 ms, with where the time went, and a memory and CPU speed summary every minute. |
 | `d2dx-crash.txt` | D2DX, after a fatal error or an unhandled exception. |
 
 ### Building from source

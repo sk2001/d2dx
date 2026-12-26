@@ -1,0 +1,27 @@
+#include "pch.h"
+#include "CppUnitTest.h"
+#include "../d2dx/FrameMonitor.h"
+
+using namespace Microsoft::VisualStudio::CppUnitTestFramework;
+using namespace d2dx;
+
+namespace d2dxtests
+{
+	TEST_CLASS(TestFrameMonitor)
+	{
+	public:
+		TEST_METHOD(TestTimeOutsideD2dxIsTheRestOfTheFrame)
+		{
+			FrameSample sample;
+			sample.totalMs = 50.0f;
+			sample.timerMs[(int32_t)FrameTimer::Submit] = 5.0f;
+			sample.timerMs[(int32_t)FrameTimer::Swap] = 10.0f;
+			sample.timerMs[(int32_t)FrameTimer::Present] = 8.0f;
+
+			const std::string text = FrameMonitor::FormatFrame(sample);
+
+			Assert::IsTrue(text.find("total=50.0 outside=35.0 submit=5.0") == 0);
+			Assert::IsTrue(text.find("swap=10.0 (present=8.0") != std::string::npos);
+		}
+	};
+}

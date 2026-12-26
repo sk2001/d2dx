@@ -98,6 +98,7 @@
       <CompileAs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">CompileAsCpp</CompileAs>
     </ClCompile>
     <ClCompile Include="..\d2dx\SimdSse2.cpp" />
+    <ClCompile Include="..\d2dx\FrameMonitor.cpp" />
     <ClCompile Include="..\d2dx\Metrics.cpp" />
     <ClCompile Include="..\d2dx\Options.cpp" />
     <ClCompile Include="..\d2dx\ProfileStore.cpp" />
@@ -118,6 +119,7 @@
     <ClCompile Include="TestVertex.cpp" />
     <ClCompile Include="TestMetrics.cpp" />
     <ClCompile Include="TestFpsHistory.cpp" />
+    <ClCompile Include="TestFrameMonitor.cpp" />
     <ClCompile Include="TestOptions.cpp" />
     <ClCompile Include="TestProfileStore.cpp" />
     <ClCompile Include="TestLocalization.cpp">

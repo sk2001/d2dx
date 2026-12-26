@@ -1,0 +1,119 @@
+/*
+	This file is part of D2DX.
+
+	D2DX is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
+
+	D2DX is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
+
+	You should have received a copy of the GNU General Public License
+	along with D2DX.  If not, see <https://www.gnu.org/licenses/>.
+*/
+#pragma once
+
+#include <cstdint>
+#include <string>
+
+namespace d2dx
+{
+	enum class FrameTimer
+	{
+		Submit,		/* draw calls and texture calls of the game */
+		Upload,		/* new textures sent to the GPU, part of Submit */
+		Swap,		/* the whole buffer swap */
+		Present,	/* part of Swap */
+		Limiter,	/* part of Swap */
+		Count
+	};
+
+	struct FrameSample
+	{
+		float totalMs = 0;
+		float timerMs[(int32_t)FrameTimer::Count] = {};
+		uint32_t uploads = 0;
+		uint32_t uploadedBytes = 0;
+		uint32_t vertices = 0;
+		uint32_t batches = 0;
+		uint32_t sleepMs = 0;
+		uint32_t vertexBufferDiscards = 0;
+	};
+
+	/*
+		Writes d2dx_hitches.txt: one line for each frame of a game that took too long, and a summary
+		every minute, to tell apart the causes of stutters (D2DX, the game, memory, a slowed down CPU).
+		Only the thread that renders the game may call it.
+	*/
+	class FrameMonitor final
+	{
+	public:
+		static constexpr float HitchMs = 33.4f;
+
+		static FrameMonitor& Instance();
+
+		static std::string FormatFrame(
+			_In_ const FrameSample& sample);
+
+		void AddTime(
+			_In_ FrameTimer timer,
+			_In_ int64_t startTicks);
+
+		void AddUpload(
+			_In_ uint32_t bytes);
+
+		void AddSleep(
+			_In_ int32_t ms);
+
+		void AddVertexBufferDiscard();
+
+		void EndFrame(
+			_In_ bool isInGame,
+			_In_ bool hasFocus,
+			_In_ uint32_t vertices,
+			_In_ uint32_t batches);
+
+	private:
+		void WriteHitch(
+			_In_ uint64_t cycles,
+			_In_ uint64_t tsc,
+			_In_ uint32_t pageFaults);
+
+		void WriteSummary();
+
+		int32_t MeasureCpuSpeed();
+
+		FrameSample _sample;
+		int64_t _frameStart = 0;
+		int64_t _summaryStart = 0;
+		uint64_t _lastCycles = 0;
+		uint64_t _lastTsc = 0;
+		uint32_t _lastPageFaults = 0;
+		float _bestProbeMs = 0;
+		float _worstMs = 0;
+		uint32_t _frames = 0;
+		uint32_t _hitches = 0;
+		uint32_t _linesLeft = 2000;
+		bool _wasInGame = false;
+	};
+
+	/* Adds the time until the end of the scope to one of the timers of the current frame. */
+	class ScopedFrameTimer final
+	{
+	public:
+		explicit ScopedFrameTimer(
+			_In_ FrameTimer timer);
+
+		~ScopedFrameTimer();
+
+		ScopedFrameTimer(const ScopedFrameTimer&) = delete;
+		ScopedFrameTimer& operator=(const ScopedFrameTimer&) = delete;
+
+	private:
+		FrameTimer _timer;
+		int64_t _start;
+	};
+}
