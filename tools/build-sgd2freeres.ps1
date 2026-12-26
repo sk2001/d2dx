@@ -65,7 +65,7 @@ try {
         Remove-Item -Recurse -Force "${drive}:\build"
     }
 
-    Invoke-Checked $cmake -S "${drive}:\" -B "${drive}:\build" -A Win32 -DCMAKE_POLICY_VERSION_MINIMUM=3.5 "-DCMAKE_ASM_NASM_COMPILER=$nasm"
+    Invoke-Checked $cmake -S "${drive}:\" -B "${drive}:\build" -A Win32 "-DCMAKE_POLICY_VERSION_MINIMUM=3.5" "-DCMAKE_ASM_NASM_COMPILER=$nasm"
     Invoke-Checked $cmake --build "${drive}:\build" --config Release --target SGD2FreeRes --parallel
 
     Invoke-Checked $cmake -S (Join-Path $PSScriptRoot 'pack-lzma') -B (Join-Path $out 'pack-lzma') -A Win32
