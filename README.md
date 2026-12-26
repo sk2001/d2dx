@@ -223,6 +223,7 @@ Command-line switches are applied after the cfg file.
 | `logs\d2dx-diagnostic.txt` | The menu, diagnostic export. |
 | `logs\d2dx_hitches.txt` | D2DX, unless `hitchlog` is `false`: each frame of a game slower than 33 ms, with where the time went, what was read from disk and the filter in use, and a memory and processor performance summary every minute (100% is the nominal frequency). |
 | `logs\d2dx-crash.txt` | D2DX, after a fatal error or an unhandled exception. |
+| `logs\d2dx-crash.dmp` | D2DX, after an unhandled exception: a minidump to open in Visual Studio or WinDbg, with the symbols of the release. It holds parts of the memory of the game, so only share it with someone you trust. |
 
 ### Building from source
 
@@ -285,6 +286,14 @@ D2DX uses the following third party libraries:
 ## Recent release history
 
 Releases from `v1.0` on are on the [releases page](https://github.com/sk2001/d2dx/releases) of this repository. The `0.99.x` entries below are from the original [bolrog/d2dx](https://github.com/bolrog/d2dx) project.
+
+### v1.2 (2026-12-26)
+
+  - Build the resolution mod from its sources, instead of embedding a patched copy of SGD2FreeRes 3.0.3.1. It no longer requires the Visual C++ Redistributable, and supports 1.09d, 1.13c, 1.13d and 1.14d as before.
+  - Report a resolution mod that fails to load, and carry on without it.
+  - Write a minidump when the game crashes. The symbols of each release are published next to it.
+  - Compile Detours from its sources, and use the third-party libraries as submodules.
+  - Include the Apache License 2.0 text in the third-party licenses.
 
 ### v1.1 (2026-12-26)
 

@@ -85,7 +85,12 @@ namespace d2dx
 		_In_z_ const char* message,
 		_In_opt_z_ const char* details);
 
-	/* Logs unhandled exceptions to d2dx-crash.txt before letting the usual handlers run. */
+	/* Writes a minidump of this process. exceptionInfo may be null. Returns false if it could not be written. */
+	bool WriteMiniDump(
+		_In_z_ const char* path,
+		_In_opt_ struct _EXCEPTION_POINTERS* exceptionInfo);
+
+	/* Logs unhandled exceptions to d2dx-crash.txt and writes d2dx-crash.dmp before letting the usual handlers run. */
 	void InstallCrashHandler();
 
 	WindowsVersion GetActualWindowsVersion();

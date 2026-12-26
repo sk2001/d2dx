@@ -57,6 +57,19 @@ namespace d2dxtests
 			DeleteFileA(path);
 		}
 
+		TEST_METHOD(TestWriteMiniDump)
+		{
+			const char* path = "d2dx-test-crash.dmp";
+			Assert::IsTrue(d2dx::WriteMiniDump(path, nullptr));
+			Assert::IsTrue(ReadFile(path).rfind("MDMP", 0) == 0);
+			DeleteFileA(path);
+		}
+
+		TEST_METHOD(TestWriteMiniDumpFailsForAnInvalidPath)
+		{
+			Assert::IsFalse(d2dx::WriteMiniDump("no-such-directory\\x.dmp", nullptr));
+		}
+
 		TEST_METHOD(TestWriteCrashLogFailsForAnInvalidPath)
 		{
 			Assert::IsFalse(d2dx::WriteCrashLog("no-such-directory\\\\x.txt", "message", nullptr));

@@ -44,10 +44,11 @@ jobs:
             "Embedded SGD2FreeRes: https://github.com/sk2001/SlashGaming-Diablo-II-Free-Resolution/tree/$mod"
             "SGD2MAPI used by it: https://github.com/sk2001/SlashGaming-Diablo-II-API/tree/$api"
           ) | Set-Content package/SOURCE.txt
+          Compress-Archive -Path src/d2dx/Release/glide3x.pdb -DestinationPath "d2dx-${{ github.ref_name }}-symbols.zip"
           Compress-Archive -Path package/* -DestinationPath "d2dx-${{ github.ref_name }}.zip"
 
       - name: Create GitHub release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ github.ref_name }}" "d2dx-${{ github.ref_name }}.zip" --title "${{ github.ref_name }}" --generate-notes
+        run: gh release create "${{ github.ref_name }}" "d2dx-${{ github.ref_name }}.zip" "d2dx-${{ github.ref_name }}-symbols.zip" --title "${{ github.ref_name }}" --generate-notes

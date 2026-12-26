@@ -49,7 +49,7 @@ BuiltinResMod::BuiltinResMod(
 
         if (!WriteResourceToFile(hModule, IDR_SGD2FR_DLL, "dll", "d2dx_sgd2freeres.dll"))
         {
-            D2DX_LOG("Failed to write d2dx_sgd2freeres.mpq");
+            D2DX_LOG("Failed to write d2dx_sgd2freeres.dll");
         }
 
         if (!WriteConfig(gameSize))
@@ -58,7 +58,11 @@ BuiltinResMod::BuiltinResMod(
         }
 
         D2DX_LOG("Initializing SGD2FreeRes.");
-        LoadLibraryA("d2dx_sgd2freeres.dll");
+        if (!LoadLibraryA("d2dx_sgd2freeres.dll"))
+        {
+            D2DX_LOG("Failed to load d2dx_sgd2freeres.dll (error %lu), won't use built-in resolution mod.", GetLastError());
+            return;
+        }
 
         _isActive = true;
         return;
