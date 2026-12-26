@@ -47,11 +47,25 @@ namespace d2dx
 		uint32_t GetUsedCount() const;
 
 	private:
+		/* The slot of the hash table where the search for a key starts. */
+		uint32_t HomeSlot(
+			_In_ uint32_t contentKey) const;
+
+		void AddToTable(
+			_In_ int32_t index);
+
+		void RemoveFromTable(
+			_In_ int32_t index);
+
 		uint32_t _capacity = 0;
-		std::shared_ptr<ISimd> _simd;
 		Buffer<uint32_t> _contentKeys;
 		Buffer<uint32_t> _usedInFrameBits;
 		Buffer<uint32_t> _mruBits;
 		uint32_t _usedCount = 0;
+
+		/* Finds the entry of a key without going through all of them: open addressing with linear
+		   probing, each slot holding an entry index plus one, or zero if it is free. */
+		Buffer<uint16_t> _slots;
+		uint32_t _slotShift = 0;
 	};
 }

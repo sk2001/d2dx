@@ -24,6 +24,8 @@
 #include "../d2dx/SimdSse2.h"
 #include "../d2dx/Types.h"
 #include "../d2dx/TextureCache.h"
+#include "../d2dx/TextureCachePolicyBitPmru.h"
+#include <algorithm>
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 using namespace d2dx;
@@ -33,6 +35,38 @@ namespace d2dxtests
 	TEST_CLASS(TestTextureCache)
 	{
 	public:
+		/* Many more keys than entries, so that entries are replaced all the time. */
+		TEST_METHOD(LookupStaysRightWhenTexturesAreReplaced)
+		{
+			const uint32_t capacity = 64;
+			TextureCachePolicyBitPmru policy(capacity, std::make_shared<SimdSse2>());
+			std::array<uint32_t, capacity> keyAt{};
+			uint32_t random = 1;
+
+			for (int32_t step = 0; step < 100000; ++step)
+			{
+				random = random * 1664525u + 1013904223u;
+				const uint32_t key = 1 + (random >> 16) % 300;
+				const int32_t index = policy.Find(key, -1);
+
+				if (index >= 0)
+				{
+					Assert::AreEqual(key, keyAt[index]);
+				}
+				else
+				{
+					Assert::IsTrue(std::find(keyAt.begin(), keyAt.end(), key) == keyAt.end());
+					bool evicted = false;
+					keyAt[policy.Insert(key, evicted)] = key;
+				}
+
+				if (step % 50 == 0)
+				{
+					policy.OnNewFrame();
+				}
+			}
+		}
+
 		TEST_METHOD(CreateAtlas)
 		{
 			auto simd = std::make_shared<SimdSse2>();

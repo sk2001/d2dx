@@ -30,11 +30,71 @@ TextureCachePolicyBitPmru::TextureCachePolicyBitPmru(
 	_capacity{ capacity },
 	_contentKeys{ capacity, true },
 	_usedInFrameBits{ capacity >> 5, true },
-	_mruBits{ capacity >> 5, true },
-	_simd{ simd }
+	_mruBits{ capacity >> 5, true }
 {
 	assert(!(capacity & 63));
+	assert(capacity < 0xFFFF);
 	assert(simd);
+
+	/* At most half of the slots are used, which keeps the searches short. */
+	uint32_t slotBits = 1;
+	while ((1u << slotBits) < capacity * 2)
+	{
+		++slotBits;
+	}
+
+	_slots = Buffer<uint16_t>(1u << slotBits, true);
+	_slotShift = 32 - slotBits;
+}
+
+_Use_decl_annotations_
+uint32_t TextureCachePolicyBitPmru::HomeSlot(
+	uint32_t contentKey) const
+{
+	return (contentKey * 2654435761u) >> _slotShift;
+}
+
+_Use_decl_annotations_
+void TextureCachePolicyBitPmru::AddToTable(
+	int32_t index)
+{
+	const uint32_t mask = _slots.capacity - 1;
+	uint32_t slot = HomeSlot(_contentKeys.items[index]);
+
+	while (_slots.items[slot])
+	{
+		slot = (slot + 1) & mask;
+	}
+
+	_slots.items[slot] = (uint16_t)(index + 1);
+}
+
+_Use_decl_annotations_
+void TextureCachePolicyBitPmru::RemoveFromTable(
+	int32_t index)
+{
+	const uint32_t mask = _slots.capacity - 1;
+	uint32_t hole = HomeSlot(_contentKeys.items[index]);
+
+	while (_slots.items[hole] != index + 1)
+	{
+		assert(_slots.items[hole]);
+		hole = (hole + 1) & mask;
+	}
+
+	/* The following entries are moved back, so that no search stops at the hole before reaching them. */
+	for (uint32_t slot = (hole + 1) & mask; _slots.items[slot]; slot = (slot + 1) & mask)
+	{
+		const uint32_t home = HomeSlot(_contentKeys.items[_slots.items[slot] - 1]);
+
+		if (((slot - home) & mask) >= ((slot - hole) & mask))
+		{
+			_slots.items[hole] = _slots.items[slot];
+			hole = slot;
+		}
+	}
+
+	_slots.items[hole] = 0;
 }
 
 _Use_decl_annotations_
@@ -57,13 +117,18 @@ int32_t TextureCachePolicyBitPmru::Find(
 		return lastIndex;
 	}
 
-	int32_t findIndex = _simd->IndexOfUInt32(_contentKeys.items, _capacity, contentKey);
+	const uint32_t mask = _slots.capacity - 1;
 
-	if (findIndex >= 0)
+	for (uint32_t slot = HomeSlot(contentKey); _slots.items[slot]; slot = (slot + 1) & mask)
 	{
-		_usedInFrameBits.items[findIndex >> 5] |= 1 << (findIndex & 31);
-		_mruBits.items[findIndex >> 5] |= 1 << (findIndex & 31);
-		return findIndex;
+		const int32_t findIndex = _slots.items[slot] - 1;
+
+		if (_contentKeys.items[findIndex] == contentKey)
+		{
+			_usedInFrameBits.items[findIndex >> 5] |= 1 << (findIndex & 31);
+			_mruBits.items[findIndex >> 5] |= 1 << (findIndex & 31);
+			return findIndex;
+		}
 	}
 
 	return -1;
@@ -129,12 +194,17 @@ int32_t TextureCachePolicyBitPmru::Insert(
 
 	evicted = _contentKeys.items[replacementIndex] != 0;
 
-	if (!evicted)
+	if (evicted)
+	{
+		RemoveFromTable(replacementIndex);
+	}
+	else
 	{
 		++_usedCount;
 	}
 
 	_contentKeys.items[replacementIndex] = contentKey;
+	AddToTable(replacementIndex);
 
 	return replacementIndex;
 }
