@@ -113,9 +113,11 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="..\d2dx\TextureCache.cpp" />
+    <ClCompile Include="..\d2dx\UnitMotionPredictor.cpp" />
     <ClCompile Include="..\d2dx\TextureCachePolicyBitPmru.cpp" />
     <ClCompile Include="..\d2dx\Utils.cpp" />
     <ClCompile Include="TestBatch.cpp" />
+    <ClCompile Include="TestUnitMotionPredictor.cpp" />
     <ClCompile Include="TestVertex.cpp" />
     <ClCompile Include="TestMetrics.cpp" />
     <ClCompile Include="TestFpsHistory.cpp" />

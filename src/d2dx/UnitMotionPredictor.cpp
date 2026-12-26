@@ -141,6 +141,7 @@ void UnitMotionPredictor::Update(
 		{
 			// The last entry is expired. Shrink the list.
 			_unitMotions.items[_unitsCount - 1] = { };
+			_unitScreenPositions.items[_unitsCount - 1] = { 0, 0 };
 			--_unitsCount;
 		}
 		else if (expiredUnitIndex >= 0 && expiredUnitIndex < (_unitsCount - 1))
@@ -148,8 +149,10 @@ void UnitMotionPredictor::Update(
 			// Some entry is expired. Move the last entry to that place, and shrink the list.
 			_unitIdAndTypes.items[expiredUnitIndex] = _unitIdAndTypes.items[_unitsCount - 1];
 			_unitMotions.items[expiredUnitIndex] = _unitMotions.items[_unitsCount - 1];
+			_unitScreenPositions.items[expiredUnitIndex] = _unitScreenPositions.items[_unitsCount - 1];
 			_unitIdAndTypes.items[_unitsCount - 1] = { 0,0 };
 			_unitMotions.items[_unitsCount - 1] = { };
+			_unitScreenPositions.items[_unitsCount - 1] = { 0, 0 };
 			--_unitsCount;
 		}
 	}
