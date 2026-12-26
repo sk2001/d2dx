@@ -14,6 +14,12 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          lfs: true
+
+      # Needed to build the built-in resolution mod from its submodule.
+      - uses: ilammy/setup-nasm@v1
 
       - name: Set up MSBuild
         uses: microsoft/setup-msbuild@v3

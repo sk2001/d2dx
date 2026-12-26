@@ -226,7 +226,13 @@ Command-line switches are applied after the cfg file.
 
 ### Building from source
 
-You need Visual Studio 2022 or the Build Tools with the C++ desktop workload. From the repository root:
+You need Visual Studio 2022 or the Build Tools with the C++ desktop workload and CMake tools, [NASM](https://www.nasm.us/) (`winget install NASM.NASM`, or set `NASM_PATH` to `nasm.exe`) and Git LFS. The built-in resolution mod is built from the `thirdparty/sgd2fr` submodule:
+
+```
+git submodule update --init --recursive
+```
+
+Then, from the repository root:
 
 ```
 msbuild src\d2dx\d2dx.vcxproj /p:Configuration=Release /p:Platform=Win32 /p:PostBuildEventUseInBuild=false

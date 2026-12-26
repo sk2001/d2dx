@@ -1,0 +1,3 @@
+[submodule "thirdparty/sgd2fr"]
+	path = thirdparty/sgd2fr
+	url = https://github.com/sk2001/SlashGaming-Diablo-II-Free-Resolution.git

@@ -14,6 +14,12 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          lfs: true
+
+      # Needed to build the built-in resolution mod from its submodule.
+      - uses: ilammy/setup-nasm@v1
 
       - name: Set up MSBuild
         uses: microsoft/setup-msbuild@v3
@@ -31,6 +37,13 @@ jobs:
           Copy-Item LICENSE.txt package/
           Copy-Item THIRD-PARTY.md package/
           Copy-Item THIRD-PARTY-LICENSES.txt package/
+          $mod = git -C thirdparty/sgd2fr rev-parse HEAD
+          $api = git -C thirdparty/sgd2fr/external/SlashGaming-Diablo-II-API rev-parse HEAD
+          @(
+            "D2DX: $env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/tree/${{ github.ref_name }}"
+            "Embedded SGD2FreeRes: https://github.com/sk2001/SlashGaming-Diablo-II-Free-Resolution/tree/$mod"
+            "SGD2MAPI used by it: https://github.com/sk2001/SlashGaming-Diablo-II-API/tree/$api"
+          ) | Set-Content package/SOURCE.txt
           Compress-Archive -Path package/* -DestinationPath "d2dx-${{ github.ref_name }}.zip"
 
       - name: Create GitHub release
