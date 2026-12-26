@@ -48,6 +48,9 @@ namespace d2dxtests
 		void Draw( _In_ const Batch& batch, _In_ uint32_t startVertexLocation) override {  }
 		void Present() override {  }
 		void SetFrameHasText(bool hasText) override {  }
+		bool IsDeviceLost() const override { return {}; }
+		void Release() override {  }
+		Size GetWindowSize() const override { return { 0, 0 }; }
 		void WriteToScreen( _In_reads_(width * height) const uint32_t* pixels, _In_ int32_t width, _In_ int32_t height) override {  }
 		void SetPalette( _In_ int32_t paletteIndex, _In_reads_(256) const uint32_t* palette) override {  }
 		Options options;

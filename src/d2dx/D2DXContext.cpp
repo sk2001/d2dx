@@ -494,6 +494,67 @@ void D2DXContext::OnBufferSwap()
 		GetForegroundWindow() == _renderContext->GetHWnd(),
 		frameVertexCount,
 		frameBatchCount);
+
+	RecoverRenderContextIfLost();
+}
+
+void D2DXContext::RecoverRenderContextIfLost()
+{
+	if (!_renderContext->IsDeviceLost())
+	{
+		return;
+	}
+
+	const HWND hWnd = _renderContext->GetHWnd();
+	const ScreenMode screenMode = _renderContext->GetScreenMode();
+	const Size windowSize = _renderContext->GetWindowSize();
+	Size gameSize{ 0, 0 };
+	_renderContext->GetCurrentMetrics(&gameSize, nullptr, nullptr);
+
+	_renderContext->Release();
+	_renderContext = nullptr;
+
+	/* The driver may need a moment before a device can be made again. */
+	_skipCountingSleep = true;
+
+	for (int32_t attempt = 1; !_renderContext; ++attempt)
+	{
+		try
+		{
+			_renderContext = std::make_shared<RenderContext>(hWnd, gameSize, windowSize, screenMode, this);
+		}
+		catch (...)
+		{
+			RenderContext::Detach(hWnd);
+
+			if (attempt >= 20)
+			{
+				_skipCountingSleep = false;
+				throw;
+			}
+
+			Sleep(500);
+		}
+	}
+
+	_skipCountingSleep = false;
+
+	/* The textures come back as the game draws them; the palettes and the gamma are sent again here. */
+	for (int32_t i = 0; i < D2DX_MAX_GAME_PALETTES; ++i)
+	{
+		if (_paletteKeys.items[i])
+		{
+			_renderContext->SetPalette(i, _glideState.palettes.items + 256 * i);
+		}
+	}
+
+	if (_hasGammaTable)
+	{
+		_renderContext->LoadGammaTable(_glideState.gammaTable.items, _glideState.gammaTable.capacity);
+	}
+
+	_readVertexState.isDirty = true;
+	D2DX_LOG("Graphics device restored.");
 }
 
 _Use_decl_annotations_
@@ -1054,10 +1115,7 @@ void D2DXContext::OnTexDownloadTable(
 				palette[j] |= 0xFF000000;
 			}
 
-			if (_options.GetFlag(OptionsFlag::DbgDumpTextures))
-			{
-				memcpy(_glideState.palettes.items + 256 * i, palette, 1024);
-			}
+			memcpy(_glideState.palettes.items + 256 * i, palette, 1024);
 
 			_renderContext->SetPalette(i, palette);
 			return;
@@ -1089,6 +1147,7 @@ void D2DXContext::OnLoadGammaTable(
 		_glideState.gammaTable.items[i] = ((blue[i] & 0xFF) << 16) | ((green[i] & 0xFF) << 8) | (red[i] & 0xFF);
 	}
 
+	_hasGammaTable = true;
 	_renderContext->LoadGammaTable(_glideState.gammaTable.items, _glideState.gammaTable.capacity);
 }
 
@@ -1098,6 +1157,7 @@ void D2DXContext::OnLfbUnlock(
 	uint32_t strideInBytes)
 {
 	_renderContext->WriteToScreen(lfbPtr, 640, 480);
+	RecoverRenderContextIfLost();
 }
 
 _Use_decl_annotations_
@@ -1120,6 +1180,8 @@ void D2DXContext::OnGammaCorrectionRGB(
 		gammaTable[i] = (ri << 16) | (gi << 8) | bi;
 	}
 
+	memcpy(_glideState.gammaTable.items, gammaTable, sizeof(gammaTable));
+	_hasGammaTable = true;
 	_renderContext->LoadGammaTable(gammaTable, ARRAYSIZE(gammaTable));
 }
 

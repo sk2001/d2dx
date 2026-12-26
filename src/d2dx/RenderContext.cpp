@@ -315,6 +315,42 @@ RenderContext::RenderContext(
 	_deviceContext->IASetVertexBuffers(0, 1, vbs, &stride, &offset);
 }
 
+void RenderContext::Release()
+{
+	Detach(_hWnd);
+	_deviceContext->ClearState();
+	_deviceContext->Flush();
+}
+
+_Use_decl_annotations_
+void RenderContext::Detach(
+	HWND hWnd)
+{
+	RemoveWindowSubclass(hWnd, d2dxSubclassWndProc, 1234);
+	SetCrashDiagnosticProvider(nullptr, nullptr);
+}
+
+_Use_decl_annotations_
+bool RenderContext::CheckDevice(
+	HRESULT hr,
+	const char* operation)
+{
+	if (hr != DXGI_ERROR_DEVICE_REMOVED && hr != DXGI_ERROR_DEVICE_RESET && hr != DXGI_ERROR_DEVICE_HUNG &&
+		hr != DXGI_ERROR_DRIVER_INTERNAL_ERROR)
+	{
+		D2DX_CHECK_HR(hr);
+		return true;
+	}
+
+	if (!_deviceLost)
+	{
+		_deviceLost = true;
+		D2DX_LOG("Graphics device lost in %s: 0x%08x, reason 0x%08x.", operation, (uint32_t)hr, (uint32_t)_device->GetDeviceRemovedReason());
+	}
+
+	return false;
+}
+
 HWND RenderContext::GetHWnd() const
 {
 	return _hWnd;
@@ -596,17 +632,17 @@ void RenderContext::Present()
 	switch (syncStrategy)
 	{
 	case RenderContextSyncStrategy::AllowTearing:
-		D2DX_CHECK_HR(_swapChain1->Present(0, DXGI_PRESENT_ALLOW_TEARING));
+		CheckDevice(_swapChain1->Present(0, DXGI_PRESENT_ALLOW_TEARING), "Present");
 		break;
 	case RenderContextSyncStrategy::Interval0:
-		D2DX_CHECK_HR(_swapChain1->Present(0, 0));
+		CheckDevice(_swapChain1->Present(0, 0), "Present");
 		break;
 	case RenderContextSyncStrategy::FrameLatencyWaitableObject:
-		D2DX_CHECK_HR(_swapChain1->Present(0, 0));
+		CheckDevice(_swapChain1->Present(0, 0), "Present");
 		::WaitForSingleObjectEx(_frameLatencyWaitableObject.Get(), 1000, true);
 		break;
 	case RenderContextSyncStrategy::Interval1:
-		D2DX_CHECK_HR(_swapChain1->Present(1, 0));
+		CheckDevice(_swapChain1->Present(1, 0), "Present");
 		break;
 	}
 
@@ -689,9 +725,11 @@ void RenderContext::WriteToScreen(
 	int32_t height)
 {
 	D3D11_MAPPED_SUBRESOURCE ms;
-	D2DX_CHECK_HR(_deviceContext->Map(_resources->GetVideoTexture(), 0, D3D11_MAP_WRITE_DISCARD, 0, &ms));
-	memcpy(ms.pData, pixels, width * height * 4);
-	_deviceContext->Unmap(_resources->GetVideoTexture(), 0);
+	if (CheckDevice(_deviceContext->Map(_resources->GetVideoTexture(), 0, D3D11_MAP_WRITE_DISCARD, 0, &ms), "Map"))
+	{
+		memcpy(ms.pData, pixels, width * height * 4);
+		_deviceContext->Unmap(_resources->GetVideoTexture(), 0);
+	}
 
 	SetBlendState(AlphaBlend::Opaque);
 
@@ -736,10 +774,12 @@ uint32_t RenderContext::BulkWriteVertices(
 	if (vertexCount > 0)
 	{
 		D3D11_MAPPED_SUBRESOURCE mappedSubResource = { 0 };
-		D2DX_CHECK_HR(_deviceContext->Map(_resources->GetVertexBuffer(), 0, mapType, 0, &mappedSubResource));
-		Vertex* pMappedVertices = (Vertex*)mappedSubResource.pData + _vbWriteIndex;
-		memcpy(pMappedVertices, vertices, sizeof(Vertex) * vertexCount);
-		_deviceContext->Unmap(_resources->GetVertexBuffer(), 0);
+		if (CheckDevice(_deviceContext->Map(_resources->GetVertexBuffer(), 0, mapType, 0, &mappedSubResource), "Map"))
+		{
+			Vertex* pMappedVertices = (Vertex*)mappedSubResource.pData + _vbWriteIndex;
+			memcpy(pMappedVertices, vertices, sizeof(Vertex) * vertexCount);
+			_deviceContext->Unmap(_resources->GetVertexBuffer(), 0);
+		}
 	}
 
 	_vbWriteIndex += vertexCount;
@@ -769,10 +809,12 @@ uint32_t RenderContext::UpdateVerticesWithFullScreenTriangle(
 	}
 
 	D3D11_MAPPED_SUBRESOURCE mappedSubResource = { 0 };
-	D2DX_CHECK_HR(_deviceContext->Map(_resources->GetVertexBuffer(), 0, mapType, 0, &mappedSubResource));
-	Vertex* pMappedVertices = (Vertex*)mappedSubResource.pData + _vbWriteIndex;
-	memcpy(pMappedVertices, vertices, sizeof(Vertex) * ARRAYSIZE(vertices));
-	_deviceContext->Unmap(_resources->GetVertexBuffer(), 0);
+	if (CheckDevice(_deviceContext->Map(_resources->GetVertexBuffer(), 0, mapType, 0, &mappedSubResource), "Map"))
+	{
+		Vertex* pMappedVertices = (Vertex*)mappedSubResource.pData + _vbWriteIndex;
+		memcpy(pMappedVertices, vertices, sizeof(Vertex) * ARRAYSIZE(vertices));
+		_deviceContext->Unmap(_resources->GetVertexBuffer(), 0);
+	}
 
 	_vbWriteIndex += ARRAYSIZE(vertices);
 
@@ -843,10 +885,12 @@ void RenderContext::UpdateViewport(
 	if (memcmp(&_constants, &_shadowState.constants, sizeof(Constants)) != 0)
 	{
 		D3D11_MAPPED_SUBRESOURCE mappedSubResource = { 0 };
-		D2DX_CHECK_HR(_deviceContext->Map(_resources->GetConstantBuffer(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedSubResource));
-		memcpy(mappedSubResource.pData, &_constants, sizeof(Constants));
-		_deviceContext->Unmap(_resources->GetConstantBuffer(), 0);
-		_shadowState.constants = _constants;
+		if (CheckDevice(_deviceContext->Map(_resources->GetConstantBuffer(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedSubResource), "Map"))
+		{
+			memcpy(mappedSubResource.pData, &_constants, sizeof(Constants));
+			_deviceContext->Unmap(_resources->GetConstantBuffer(), 0);
+			_shadowState.constants = _constants;
+		}
 	}
 }
 
@@ -1040,7 +1084,10 @@ void RenderContext::ResizeBackbuffer()
 		SetRenderTargets(nullptr, nullptr);
 		_backbufferRtv = nullptr;
 
-		D2DX_CHECK_HR(_swapChain1->ResizeBuffers(0, 0, 0, DXGI_FORMAT_UNKNOWN, _swapChainCreateFlags));
+		if (!CheckDevice(_swapChain1->ResizeBuffers(0, 0, 0, DXGI_FORMAT_UNKNOWN, _swapChainCreateFlags), "ResizeBuffers"))
+		{
+			return;
+		}
 
 		ComPtr<ID3D11Texture2D> backbuffer;
 		D2DX_CHECK_HR(_swapChain1->GetBuffer(0, IID_PPV_ARGS(&backbuffer)));

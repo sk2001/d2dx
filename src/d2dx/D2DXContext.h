@@ -225,6 +225,11 @@ namespace d2dx
 		/* Whether a text was drawn in the current frame. */
 		bool _frameHasText = false;
 
+		/* After a driver reset, makes a new render context and gives it what the game had sent. */
+		void RecoverRenderContextIfLost();
+
+		bool _hasGammaTable = false;
+
 		void MarkSmoothedTexture(
 			_In_ const Batch& batch);
 

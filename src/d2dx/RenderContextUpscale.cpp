@@ -31,9 +31,12 @@ bool RenderContext::PrepareTexture(
 		D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
 
 	ComPtr<ID3D11Texture2D> resource;
-	D2DX_CHECK_HR(_device->CreateTexture2D(&desc, nullptr, &resource));
-	D2DX_CHECK_HR(_device->CreateRenderTargetView(resource.Get(), nullptr, &texture.rtv));
-	D2DX_CHECK_HR(_device->CreateShaderResourceView(resource.Get(), nullptr, &texture.srv));
+	if (!CheckDevice(_device->CreateTexture2D(&desc, nullptr, &resource), "CreateTexture2D") ||
+		!CheckDevice(_device->CreateRenderTargetView(resource.Get(), nullptr, &texture.rtv), "CreateRenderTargetView") ||
+		!CheckDevice(_device->CreateShaderResourceView(resource.Get(), nullptr, &texture.srv), "CreateShaderResourceView"))
+	{
+		return false;
+	}
 
 	texture.size = size;
 	texture.format = format;

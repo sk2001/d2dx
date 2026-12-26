@@ -83,6 +83,22 @@ namespace d2dx
 
 		virtual void Present() override;
 
+		virtual bool IsDeviceLost() const override
+		{
+			return _deviceLost;
+		}
+
+		virtual void Release() override;
+
+		virtual Size GetWindowSize() const override
+		{
+			return _windowSize;
+		}
+
+		/* Undoes what the constructor hooks to the object, also when it failed half way. */
+		static void Detach(
+			_In_ HWND hWnd);
+
 		virtual void SetFrameHasText(
 			_In_ bool hasText) override
 		{
@@ -232,6 +248,12 @@ namespace d2dx
 		RenderTexture _upscaledImage;
 		int32_t _textureScale = 1;
 		bool _frameHasText = false;
+		bool _deviceLost = false;
+
+		/* Returns false, and remembers it, if the device was lost. Any other failure is fatal. */
+		bool CheckDevice(
+			_In_ HRESULT hr,
+			_In_z_ const char* operation);
 		uint32_t _upscaleFactor = 1;
 		std::unique_ptr<RenderContextResources> _resources;
 

@@ -54,6 +54,14 @@ namespace d2dx
 
 		virtual void Present() = 0;
 
+		/* True once the graphics driver was reset or the adapter removed: a new render context is needed. */
+		virtual bool IsDeviceLost() const = 0;
+
+		/* Lets go of the window and the device, so that another render context can take them. */
+		virtual void Release() = 0;
+
+		virtual Size GetWindowSize() const = 0;
+
 		/* Tells whether the next frame to be presented has in-game text in it. */
 		virtual void SetFrameHasText(
 			_In_ bool hasText) = 0;

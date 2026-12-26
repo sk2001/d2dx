@@ -294,7 +294,10 @@ void RenderContext::ApplyMonitorChange()
 	SetRenderTargets(nullptr, nullptr);
 	_backbufferRtv = nullptr;
 
-	D2DX_CHECK_HR(_swapChain1->ResizeBuffers(0, _desktopSize.width, _desktopSize.height, DXGI_FORMAT_UNKNOWN, _swapChainCreateFlags));
+	if (!CheckDevice(_swapChain1->ResizeBuffers(0, _desktopSize.width, _desktopSize.height, DXGI_FORMAT_UNKNOWN, _swapChainCreateFlags), "ResizeBuffers"))
+	{
+		return;
+	}
 
 	ComPtr<ID3D11Texture2D> backbuffer;
 	D2DX_CHECK_HR(_swapChain1->GetBuffer(0, IID_PPV_ARGS(&backbuffer)));
