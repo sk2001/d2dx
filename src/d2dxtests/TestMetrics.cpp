@@ -233,6 +233,23 @@ namespace d2dxtests
 		}
 	};
 
+	TEST_CLASS(TestFrameLimiter)
+	{
+	public:
+		TEST_METHOD(AFrameOnTimeWaitsForItsTurn)
+		{
+			Assert::AreEqual(1100ll, Metrics::GetNextFrameTicks(1000, 1050, 100));
+			/* A little late: it goes at once, and the following ones keep the pace. */
+			Assert::AreEqual(1100ll, Metrics::GetNextFrameTicks(1000, 1300, 100));
+		}
+
+		TEST_METHOD(AFrameFarTooLateDoesNotWait)
+		{
+			Assert::AreEqual(5000ll, Metrics::GetNextFrameTicks(1000, 5000, 100));
+			Assert::AreEqual(5000ll, Metrics::GetNextFrameTicks(0, 5000, 100));
+		}
+	};
+
 	TEST_CLASS(TestAutoFpsLimit)
 	{
 	public:

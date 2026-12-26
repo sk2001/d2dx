@@ -23,6 +23,12 @@ namespace d2dx
 			_In_ ScalingMode mode,
 			_In_ bool wide) noexcept;
 
+		/* When the frame rate limiter lets the next frame go, in ticks of the clock. */
+		int64_t GetNextFrameTicks(
+			_In_ int64_t previousTicks,
+			_In_ int64_t now,
+			_In_ int64_t period) noexcept;
+
 		/* Frame-rate cap that stays just under the refresh rate of the display (refresh rate - 3, at least 24),
 		   so that frames are never queued up behind the display. */
 		int32_t ComputeAutoFpsLimit(

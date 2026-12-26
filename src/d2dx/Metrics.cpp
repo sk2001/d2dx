@@ -316,6 +316,21 @@ Buffer<Size> d2dx::Metrics::GetStandardDesktopSizes() noexcept
 	return standardDesktopSizes;
 }
 
+int64_t d2dx::Metrics::GetNextFrameTicks(
+	int64_t previousTicks,
+	int64_t now,
+	int64_t period) noexcept
+{
+	/* At the start, and after a frame far too late, there is nothing to wait for or to catch up:
+	   waiting a whole period more would only make a slow frame slower. */
+	if (previousTicks == 0 || now > previousTicks + period * 4)
+	{
+		return now;
+	}
+
+	return previousTicks + period;
+}
+
 int32_t d2dx::Metrics::ComputeAutoFpsLimit(
 	int32_t refreshRate) noexcept
 {

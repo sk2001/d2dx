@@ -44,6 +44,8 @@ namespace d2dx
 		uint32_t reads = 0;			/* file reads of the whole process during the frame */
 		uint64_t readBytes = 0;
 		uint32_t pageFaults = 0;
+		int32_t filtering = -1;		/* a FilteringOption, or -1 if not known */
+		bool smaa = false;
 	};
 
 	/*
@@ -58,6 +60,10 @@ namespace d2dx
 
 		static FrameMonitor& Instance();
 
+		/* The name of a FilteringOption, as written in the log. */
+		static _Ret_z_ const char* FilterName(
+			_In_ int32_t filtering);
+
 		static std::string FormatFrame(
 			_In_ const FrameSample& sample);
 
@@ -68,6 +74,15 @@ namespace d2dx
 		bool IsEnabled() const
 		{
 			return _enabled;
+		}
+
+		/* The settings of the image, written with the hitches to tell what they were drawn with. */
+		void SetImageSettings(
+			_In_ int32_t filtering,
+			_In_ bool smaa)
+		{
+			_filtering = filtering;
+			_smaa = smaa;
 		}
 
 		void AddTime(
@@ -116,6 +131,8 @@ namespace d2dx
 		uint32_t _linesLeft = 2000;
 		bool _wasInGame = false;
 		bool _enabled = true;
+		int32_t _filtering = -1;
+		bool _smaa = false;
 	};
 
 	/* Adds the time until the end of the scope to one of the timers of the current frame. */

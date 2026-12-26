@@ -17,6 +17,7 @@
 #include "pch.h"
 #include "FrameMonitor.h"
 #include "Utils.h"
+#include "Options.h"
 
 #include <intrin.h>
 #include <pdh.h>
@@ -172,6 +173,8 @@ namespace
 		float worstMs;
 		int32_t cpuAverage;
 		int32_t cpuMin;
+		int32_t filtering;
+		bool smaa;
 	};
 
 	DWORD WINAPI SummaryWorkItem(PVOID context)
@@ -180,9 +183,10 @@ namespace
 		const PROCESS_MEMORY_COUNTERS_EX memory = GetMemoryCounters();
 
 		char line[384];
-		sprintf_s(line, "MINUTE frames in game=%u hitches=%u worst=%.1f | private=%u MB free address space=%u MB largest free block=%u MB cpu perf avg=%i%% min=%i%%",
+		sprintf_s(line, "MINUTE frames in game=%u hitches=%u worst=%.1f | private=%u MB free address space=%u MB largest free block=%u MB cpu perf avg=%i%% min=%i%% filter=%s smaa=%i",
 			summary->frames, summary->hitches, summary->worstMs, (uint32_t)(memory.PrivateUsage >> 20),
-			GetFreeAddressSpaceMb(), GetLargestFreeBlockMb(), summary->cpuAverage, summary->cpuMin);
+			GetFreeAddressSpaceMb(), GetLargestFreeBlockMb(), summary->cpuAverage, summary->cpuMin,
+			FrameMonitor::FilterName(summary->filtering), summary->smaa ? 1 : 0);
 		Append(line);
 
 		delete summary;
@@ -197,6 +201,18 @@ FrameMonitor& FrameMonitor::Instance()
 }
 
 _Use_decl_annotations_
+const char* FrameMonitor::FilterName(
+	int32_t filtering)
+{
+	/* The order of FilteringOption. */
+	static const char* const names[] = { "Sharp", "Bilinear", "Catmull-Rom", "Automatic", "xBR", "FSR1",
+		"xBRZ", "CRT", "ScaleFX", "Anime4K", "Anime4K-L", "ArtCNN", "NNEDI3" };
+	static_assert(ARRAYSIZE(names) == (size_t)FilteringOption::Count, "a filter has no name");
+
+	return filtering >= 0 && filtering < ARRAYSIZE(names) ? names[filtering] : "?";
+}
+
+_Use_decl_annotations_
 std::string FrameMonitor::FormatFrame(
 	const FrameSample& sample)
 {
@@ -208,12 +224,13 @@ std::string FrameMonitor::FormatFrame(
 	sprintf_s(text,
 		"total=%.1f outside=%.1f submit=%.1f (upload=%.1f) swap=%.1f (present=%.1f limiter=%.1f) "
 		"textures=%u (%u kB) vertices=%u batches=%u gamesleep=%u vbdiscard=%u "
-		"reads=%u (%llu kB) pagefaults=%u",
+		"reads=%u (%llu kB) pagefaults=%u filter=%s smaa=%i",
 		sample.totalMs, outside, submit, sample.timerMs[(int32_t)FrameTimer::Upload],
 		swap, sample.timerMs[(int32_t)FrameTimer::Present], sample.timerMs[(int32_t)FrameTimer::Limiter],
 		sample.uploads, sample.uploadedBytes / 1024, sample.vertices, sample.batches,
 		sample.sleepMs, sample.vertexBufferDiscards,
-		sample.reads, sample.readBytes / 1024, sample.pageFaults);
+		sample.reads, sample.readBytes / 1024, sample.pageFaults,
+		FilterName(sample.filtering), sample.smaa ? 1 : 0);
 
 	return text;
 }
@@ -307,6 +324,8 @@ void FrameMonitor::EndFrame(
 		_sample.totalMs = TimeEndMs(_frameStart);
 		_sample.vertices = vertices;
 		_sample.batches = batches;
+		_sample.filtering = _filtering;
+		_sample.smaa = _smaa;
 
 		const IO_COUNTERS io = GetIoCounters();
 		_sample.reads = (uint32_t)(io.ReadOperationCount - _lastReads);
@@ -372,7 +391,7 @@ void FrameMonitor::WriteSummary()
 {
 	/* Looking through the whole address space takes time: it is done away from the rendering thread. */
 	Summary* summary = new (std::nothrow) Summary{ _frames, _hitches, _worstMs,
-		_cpuSamples ? (int32_t)(_cpuSum / _cpuSamples) : -1, _cpuMin };
+		_cpuSamples ? (int32_t)(_cpuSum / _cpuSamples) : -1, _cpuMin, _filtering, _smaa };
 
 	if (summary && !QueueUserWorkItem(SummaryWorkItem, summary, WT_EXECUTEDEFAULT))
 	{

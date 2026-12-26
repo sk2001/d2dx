@@ -180,7 +180,7 @@ Command-line switches are applied after the cfg file.
 | `screenshots\` | The screenshot hotkey. |
 | `logs\d2dx_log.txt` | D2DX, at each start. |
 | `logs\d2dx-diagnostic.txt` | The menu, diagnostic export. |
-| `logs\d2dx_hitches.txt` | D2DX, unless `hitchlog` is `false`: each frame of a game slower than 33 ms, with where the time went and what was read from disk, and a memory and processor performance summary every minute (100% is the nominal frequency). |
+| `logs\d2dx_hitches.txt` | D2DX, unless `hitchlog` is `false`: each frame of a game slower than 33 ms, with where the time went, what was read from disk and the filter in use, and a memory and processor performance summary every minute (100% is the nominal frequency). |
 | `logs\d2dx-crash.txt` | D2DX, after a fatal error or an unhandled exception. |
 
 ### Building from source

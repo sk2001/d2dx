@@ -1290,12 +1290,7 @@ void RenderContext::LimitFrameRate(
 
 	const int64_t period = frequency.QuadPart / fps;
 
-	if (_limiterNextTicks == 0 || now.QuadPart > _limiterNextTicks + period * 4)
-	{
-		_limiterNextTicks = now.QuadPart;
-	}
-
-	_limiterNextTicks += period;
+	_limiterNextTicks = Metrics::GetNextFrameTicks(_limiterNextTicks, now.QuadPart, period);
 
 	if (!_limiterTimer.IsValid())
 	{
