@@ -13,7 +13,7 @@ Update July 2021: I have been too busy to work on D2DX for a while, but hope to 
 
 ## Features
   - Turns the game into a well behaved DirectX 11 title on Windows 10 (also 7, 8 and 8.1).
-  - High quality scaling to fit modern screen sizes, including [widescreen aspect ratios](https://raw.githubusercontent.com/sk2001/d2dx/main/screenshots/d2dx2.png).
+  - High quality scaling to fit modern screen sizes, including widescreen aspect ratios.
   - High FPS mod using motion prediction, bypassing the internal 25 fps limit. Play at 60 fps and higher! ([video](https://imgur.com/a/J1F8Ctb))
   - [Anti-aliasing](https://github.com/bolrog/d2dx/wiki/Screenshots#anti-aliasing) (original wiki) of specific jagged edges in the game (sprites, walls, some floors).
   - Seamless windowed/fullscreen switching with (ALT-Enter).
