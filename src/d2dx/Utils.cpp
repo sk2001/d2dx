@@ -18,6 +18,7 @@
 */
 #include "pch.h"
 #include "Utils.h"
+#include <DbgHelp.h>
 #include <share.h>
 
 #define STB_IMAGE_WRITE_IMPLEMENTATION 1
@@ -229,6 +230,25 @@ namespace
 	LPTOP_LEVEL_EXCEPTION_FILTER previousExceptionFilter = nullptr;
 	volatile LONG crashLogInProgress = 0;
 
+	typedef BOOL(WINAPI* MiniDumpWriteDumpFunc)(HANDLE, DWORD, HANDLE, MINIDUMP_TYPE,
+		PMINIDUMP_EXCEPTION_INFORMATION, PMINIDUMP_USER_STREAM_INFORMATION, PMINIDUMP_CALLBACK_INFORMATION);
+	MiniDumpWriteDumpFunc miniDumpWriteDump = nullptr;
+
+	/* dbghelp.dll is loaded ahead of time, as loading a library while crashing is not safe. */
+	void LoadMiniDumpWriter()
+	{
+		if (miniDumpWriteDump)
+		{
+			return;
+		}
+
+		HMODULE dbghelp = LoadLibraryExW(L"dbghelp.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
+		if (dbghelp)
+		{
+			miniDumpWriteDump = reinterpret_cast<MiniDumpWriteDumpFunc>(GetProcAddress(dbghelp, "MiniDumpWriteDump"));
+		}
+	}
+
 	void FillCrashDetails(char* buffer, size_t bufferSize)
 	{
 		buffer[0] = 0;
@@ -265,6 +285,7 @@ namespace
 			const EXCEPTION_RECORD* record = exceptionInfo->ExceptionRecord;
 			sprintf_s(message, "Unhandled exception 0x%08lX at address 0x%p", record->ExceptionCode, record->ExceptionAddress);
 			WriteCrashLogWithDetails(message);
+			d2dx::WriteMiniDump(D2DX_LOG_PATH("d2dx-crash.dmp"), exceptionInfo);
 		}
 
 		return previousExceptionFilter ? previousExceptionFilter(exceptionInfo) : EXCEPTION_CONTINUE_SEARCH;
@@ -307,8 +328,41 @@ bool d2dx::WriteCrashLog(
 	return true;
 }
 
+_Use_decl_annotations_
+bool d2dx::WriteMiniDump(
+	const char* path,
+	EXCEPTION_POINTERS* exceptionInfo)
+{
+	LoadMiniDumpWriter();
+	if (!miniDumpWriteDump)
+	{
+		return false;
+	}
+
+	HANDLE file = CreateFileA(path, GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+	if (file == INVALID_HANDLE_VALUE)
+	{
+		return false;
+	}
+
+	MINIDUMP_EXCEPTION_INFORMATION exception{ GetCurrentThreadId(), exceptionInfo, FALSE };
+
+	const BOOL written = miniDumpWriteDump(
+		GetCurrentProcess(),
+		GetCurrentProcessId(),
+		file,
+		static_cast<MINIDUMP_TYPE>(MiniDumpNormal | MiniDumpWithIndirectlyReferencedMemory | MiniDumpWithUnloadedModules),
+		exceptionInfo ? &exception : nullptr,
+		nullptr,
+		nullptr);
+
+	CloseHandle(file);
+	return written != FALSE;
+}
+
 void d2dx::InstallCrashHandler()
 {
+	LoadMiniDumpWriter();
 	previousExceptionFilter = SetUnhandledExceptionFilter(CrashExceptionFilter);
 }
 
