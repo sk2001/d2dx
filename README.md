@@ -234,7 +234,7 @@ msbuild src\d2dx\d2dx.vcxproj /p:Configuration=Release /p:Platform=Win32 /p:Post
 
 The DLL is written to `src\d2dx\Release\glide3x.dll`. Pass `/p:D2DXVersion=<text>` to set the version shown in the menu and in the file properties (default: `dev`). The unit tests are in `src\d2dxtests` (build it the same way and run the result with `vstest.console.exe`).
 
-GitHub Actions builds the DLL and runs the tests on every push. Pushing a tag that starts with `v` publishes a release with the DLL, the default cfg, the readme, the license, the list of third-party components and their license texts. To release a version: give its date in the release history below, commit, then tag it (for example `git tag -a v1.8 -m "v1.8"`) and push the tag (`git push origin v1.8`).
+GitHub Actions builds the DLL and runs the tests on every push. Pushing a tag that starts with `v` publishes a release with the DLL, the default cfg, the readme, the license, the list of third-party components and their license texts. To release a version: give its date in the release history below, commit, then tag it (for example `git tag -a v1.0 -m "v1.0"`) and push the tag (`git push origin v1.0`).
 
 ### Adding a setting
 
@@ -276,102 +276,48 @@ D2DX uses the following third party libraries:
 
 ## Recent release history
 
-Releases `v1.0`, `v1.1`, `v1.2`, `v1.3`, `v1.3.1`, `v1.4`, `v1.5`, `v1.6` and `v1.7` were published from the earlier repository of this version ([sk2001/diablo2](https://github.com/sk2001/diablo2/releases)); from `v1.8` on they are on the [releases page](https://github.com/sk2001/d2dx/releases) of this one. The `0.99.x` entries below are from the original [bolrog/d2dx](https://github.com/bolrog/d2dx) project.
+Releases from `v1.0` on are on the [releases page](https://github.com/sk2001/d2dx/releases) of this repository. The `0.99.x` entries below are from the original [bolrog/d2dx](https://github.com/bolrog/d2dx) project.
 
-### v1.8 (2026-12-26)
+### v1.0 (2026-12-26)
 
-**Added**
-  - Filters: Anime4K L, ArtCNN and NNEDI3 (`filtering` 10, 11 and 12). ArtCNN needs a very fast graphics card.
-  - SMAA anti-aliasing replaces FXAA.
-  - Declare the part of the Glide interface that D2DX uses in its own header, instead of the 3dfx SDK headers.
-  - Remove the screenshots of the game from the repository.
-  - A log of stutters, `logs\d2dx_hitches.txt`: each slow frame with where the time went, what was read from disk and the filter in use, and a memory and processor summary every minute. It can be turned off (`hitchlog`, Advanced tab).
+The first version of this fork, based on D2DX 0.99.529.
+
+**Settings**
+  - An in-game settings menu (CTRL-F1, [Dear ImGui](https://github.com/ocornut/imgui)), organized in tabs, in English or French.
+  - Settings profiles: the last used one is loaded at start. The first time, an existing `d2dx.cfg` becomes the `Default` profile.
+  - Configurable hotkeys, and an adjustable menu size.
+
+**Window and display**
+  - Borderless windowed mode; ALT-Enter cycles through framed window, borderless window and fullscreen.
+  - Monitor selection, always on top, remembered window position, and mouse confinement that can be released (CTRL-F2).
+  - The game keeps running when the window loses focus, instead of being minimized.
+  - Scaling modes (automatic, integer, proportional, stretched) and game sizes larger than the desktop (experimental).
+  - Brightness, contrast, sharpness, scanlines and screenshots (CTRL-F12).
+
+**Image quality**
+  - Filters: bilinear, Catmull-Rom, xBR, xBRZ, ScaleFX, AMD FSR 1, CRT, Anime4K, Anime4K L, ArtCNN and NNEDI3. In-game text stays sharp.
+  - Textures smoothed with Scale2x on the graphics card (`smoothtextures`).
+  - SMAA anti-aliasing, instead of FXAA.
+
+**Frame rate and performance**
+  - FPS counter with a graph, frame rate limits (manual, automatic for variable refresh rate, in the background), and vertical sync that can be switched while playing.
+  - Motion prediction applies to more of the unit images and to more moving texts, and can be switched without restarting.
+  - Faster texture lookup and less memory used by the textures and vertices.
+
+**Diagnosis**
+  - A `logs` folder next to the game: a dated log, a crash log, a diagnostic export, and a log of stutters with where the time went (`hitchlog`).
   - A guide to the performance of the settings in this readme.
-  - The license texts of the included components in `THIRD-PARTY-LICENSES.txt`.
-
-**Changed**
-  - `d2dx_log.txt`, `d2dx-crash.txt` and `d2dx-diagnostic.txt` are written in a `logs` folder next to the game. Each line of the log is dated.
-  - New default setting: 30 FPS when the window is not focused.
-  - Smooth the textures (`smoothtextures`) in the pixel shader instead of on the processor, and allocate only the texture memory that can be used.
-  - Find textures in the cache with a hash table, use a smaller vertex buffer, and draw the sharp text pass only in frames that have text.
-  - Motion prediction also applies to cropped, palette shifted and fast unit images, and to up to 512 moving texts.
-  - Remove the SIMD lookup, no longer used.
 
 **Fixed**
   - Recover from a graphics driver reset instead of closing the game.
-  - The frame rate limiter no longer delays a frame that is already far too late.
-  - Keep the shadow of a unit with it when the motion prediction list is compacted.
-  - Motion prediction of units with large ids, and of texts that only differ at the end.
-  - Cut log messages that are too long instead of crashing, keep the log lines in order, and write messages that can repeat only once.
+  - Keep the shadow of a unit with it, and the motion prediction of units with large ids and of similar texts.
+  - Cut log messages that are too long instead of crashing.
+  - Uneven margins around the game image for some window sizes.
 
-### v1.7 (2026-12-25)
-  - Add an option to smooth textures with Scale2x (`smoothtextures`, Image tab): sprites and scenery are doubled and the game is rendered at twice its size.
-  - Keep in-game text sharp: it is not smoothed by Scale2x, and the display filters leave it alone.
-  - Change the default settings of a new installation: game size 1068x600, Anime4K, smoothed textures, proportional scaling, more brightness and contrast, FPS counter with graph, and no mouse confinement. A setting missing from an existing profile takes the new default too.
-  - Add unit tests for Scale2x and the new option (81 tests).
-
-### v1.6 (2026-12-25)
-  - Add filters that smooth jagged edges: xBR, xBRZ and ScaleFX (`filtering` 4, 6 and 8).
-  - Add AMD FSR 1 upscaling, a CRT screen filter and the Anime4K neural network (`filtering` 5, 7 and 9).
-  - Add a sharpness setting (`sharpness`) that applies to every filter.
-  - Add unit tests for the new filters and the sharpness setting (77 tests).
-
-### v1.5 (2026-12-25)
-  - Translate the settings menu and its notices into English and French. The menu is now in English by default: choose French in the list at the right of the profile bar, then save.
-  - Keep the language in the profile (`language`), also when the default values are restored.
-  - Add unit tests for the texts and the language setting (75 tests).
-
-### v1.4 (2026-12-25)
-  - Replace `d2dx.cfg` and the presets with settings profiles: the last used profile is loaded at start, and Save writes to it. The first time, `d2dx.cfg` becomes the `Default` profile and the presets become profiles.
-  - Reorganize the settings menu in tabs, with a new theme, tooltips, a Cancel button and confirmations. Hotkeys are set by pressing them.
-  - Add a graph to the FPS counter (`fpsgraph`), and let the counter be moved with the mouse while the menu is open (`fpsposition`).
-  - Apply the high frame rate motion prediction without restarting the game.
-  - Fix the built-in resolution mod setting being turned off by the mod itself and then saved.
-  - Remove the D2DX logo on the title screen, the `nologo` setting and the `-dxnologo` switch.
-  - Remove the Donations section from the readme.
-  - Add unit tests for the profiles, the frame rate history and the new settings (70 tests).
-
-### v1.3.1 (2026-12-25)
-  - Fix a small memory leak when a log message cannot be queued.
-  - Detect file creation failures when writing the built-in resolution mod and other files.
-  - Read the file passed to `ReadTextFile`.
-
-### v1.3 (2026-12-25)
-  - Add an automatic frame-rate cap based on the monitor refresh rate (`autofpslimit`).
-  - Fix the game minimizing when clicking outside of it in fullscreen mode.
-  - Remove dead code, use `std::string` for the status and notification texts of the menu, and split the window handling of the renderer into its own source file.
-  - Add unit tests for the mouse mapping, the automatic frame-rate cap and vertices (58 tests).
-  - Update GitHub Actions to versions running on Node.js 24.
-
-### v1.2 (2026-12-24)
-  - Update stb_image_write to 1.19 and replace tomlc99 with tomlc17 (R261116) for reading `d2dx.cfg`.
-  - Enable buffer security checks (`/GS`) in the Release build and build with warning level 4 without warnings.
-  - Make the folder where the build copies the DLL configurable (`D2DXGameDir` MSBuild property).
-
-### v1.1 (2026-12-24)
-  - Add a defaults button and an "unsaved changes" notice to the settings menu.
-  - Add configurable hotkeys (`[keys]` section: `menu`, `screenshot`, `mouselock`) and CTRL-F2 to confine or release the mouse cursor.
-  - Add scaling modes: automatic, integer, proportional or stretched (`scaling`). The mouse mapping now uses a scale and an offset on each axis.
-  - Add scanlines (`scanlines`).
-  - Add a frame-rate cap for when the window is not focused (`backgroundfpslimit`). Only the display is slowed down, not the game logic.
-  - Allow changing the monitor (`monitor`) without restarting the game.
-  - Add an adjustable menu size (`uiscale`).
-  - Show the build version in the menu and in the file properties of the DLL.
-  - Add a diagnostic export (`d2dx-diagnostic.txt`) and log fatal errors and unhandled exceptions to `d2dx-crash.txt`.
-  - Describe every setting once, in a table that drives reading and writing `d2dx.cfg` and the command line. Rewrite the settings documentation in this readme.
-  - Add `THIRD-PARTY.md`, listing the licenses of the included components.
-  - Fix `GetRenderRect` producing asymmetric margins or an image one pixel too large for some window sizes. This also fixes two unit tests that were failing.
-  - Build with the v143 toolset (Visual Studio 2022). The unit tests now all run in the build workflow (49 tests).
-
-### v1.0 (2026-12-24)
-  - Add an in-game settings menu (CTRL-F1, [Dear ImGui](https://github.com/ocornut/imgui)) that exposes every setting and can save them to `d2dx.cfg`.
-  - Add borderless windowed mode (`borderless`), and the option to start windowed from the cfg file (`windowed`). ALT-Enter cycles through framed window, borderless window and fullscreen.
-  - Keep the game running and visible when the window loses focus in windowed mode, instead of letting Diablo II minimize it.
-  - Add monitor selection (`monitor`), always-on-top (`alwaysontop`) and remembering the window position after it is moved (`rememberposition`).
-  - Add `oversize` to allow a game size larger than the desktop (experimental), and filtering mode 3 (sharp at integer scales, Catmull-Rom otherwise).
-  - Add an FPS counter, a frame-rate limiter (`fpslimit`), and vsync that can be switched at runtime.
-  - Add brightness and contrast settings, screenshots (CTRL-F12) and presets stored in the `d2dx-presets` folder.
-  - Add GitHub Actions workflows that build the DLL, run the unit tests and publish a release when a `v*` tag is pushed.
+**Project**
+  - The title screen logo and the `nologo` setting are removed.
+  - Our own declarations of the Glide interface instead of the 3dfx SDK headers, and the license texts of the included components in `THIRD-PARTY-LICENSES.txt`.
+  - Updated libraries, unit tests (89), and GitHub Actions that build, test and publish releases.
 
 ### 0.99.529
   - Add motion prediction for 1.09d, complete except for hovering text (it's coming).
