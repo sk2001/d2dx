@@ -7,4 +7,5 @@
 *_cso.h
 publish/
 **_dxbc.txt
+/build/
 /.vs/

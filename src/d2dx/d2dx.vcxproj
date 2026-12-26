@@ -1031,7 +1031,6 @@
       <AssemblerOutput Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">AssemblyCode</AssemblerOutput>
       <AssemblerOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(ProjectDir)%(Filename)_dxbc.txt</AssemblerOutputFile>
     </FxCompile>
-    <None Include="..\..\thirdparty\sgd2freeres\SGD2FreeRes.dll" />
     <None Include="..\..\thirdparty\sgd2freeres\SGD2FreeRes.mpq" />
     <None Include="..\..\thirdparty\sgd2freeres\SGD2FreeResolution.json" />
     <None Include="Display.hlsli" />
@@ -1146,6 +1145,10 @@
   <ImportGroup Label="ExtensionTargets">
     <Import Project="$(VCTargetsPath)\BuildCustomizations\masm.targets" />
   </ImportGroup>
+  <!-- The built-in resolution mod is built from its sources and embedded by d2dx.rc. -->
+  <Target Name="BuildSGD2FreeRes" BeforeTargets="ResourceCompile">
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(ProjectDir)..\..\tools\build-sgd2freeres.ps1&quot; -ResFile &quot;$(IntDir)d2dx.res&quot;" />
+  </Target>
   <Target Name="WriteVersionHeader" BeforeTargets="ClCompile;ResourceCompile">
     <MakeDir Directories="$(IntDir)" />
     <WriteLinesToFile File="$(IntDir)VersionGenerated.h" Lines="#define D2DX_VERSION_STR &quot;$(D2DXVersion)&quot;" Overwrite="true" WriteOnlyWhenDifferent="true" />

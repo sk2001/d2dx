@@ -208,9 +208,6 @@
     <None Include="Display.hlsli">
       <Filter>shaders</Filter>
     </None>
-    <None Include="..\..\thirdparty\sgd2freeres\SGD2FreeRes.dll">
-      <Filter>thirdparty\SGD2FreeRes</Filter>
-    </None>
     <None Include="..\..\thirdparty\sgd2freeres\SGD2FreeRes.mpq">
       <Filter>thirdparty\SGD2FreeRes</Filter>
     </None>

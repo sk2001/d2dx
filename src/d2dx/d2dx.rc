@@ -91,7 +91,7 @@ END
 //
 
 IDR_SGD2FR_MPQ          mpq                     "..\\..\\thirdparty\\sgd2freeres\\sgd2freeres.mpq.lzma"
-IDR_SGD2FR_DLL          dll                     "..\\..\\thirdparty\\sgd2freeres\\sgd2freeres.dll.lzma"
+IDR_SGD2FR_DLL          dll                     "..\\..\\build\\sgd2freeres\\SGD2FreeRes.dll.lzma"
 
 #endif    // Swedish (Sweden) resources
 /////////////////////////////////////////////////////////////////////////////

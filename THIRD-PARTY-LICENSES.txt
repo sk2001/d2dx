@@ -393,17 +393,20 @@ https://github.com/bjin/mpv-prescalers
 
 
 ====================================================================================================
-SGD2FreeRes 3.0.3.1 by Mir Drualga (GNU Affero GPL version 3 or later)
+SGD2FreeRes by Mir Drualga, modified by sk2001 (GNU Affero GPL version 3 or later)
 ====================================================================================================
 
-Source code of this version:
+Source code of the embedded version:
+https://github.com/sk2001/SlashGaming-Diablo-II-Free-Resolution
+https://github.com/sk2001/SlashGaming-Diablo-II-API
+at the commits recorded by the thirdparty/sgd2fr submodule of this version of D2DX, listed in the
+SOURCE.txt file of a release.
+
+The asset file of the mod (MPQ) is the official one of SGD2FreeRes 3.0.3.1:
 https://github.com/mir-diablo-ii-tools/SlashGaming-Diablo-II-Free-Resolution/tree/3.0.3.1
 
-The embedded DLL is modified: the configuration file name SGD2FreeResolution.json is replaced by
-d2dx_sgd2freeres.json (23 bytes, changed on 2026-12-26; first documented by Jack Rayner).
-
 # SlashGaming Diablo II Free Resolution
-Copyright (C) 2019-2022  Mir Drualga
+Copyright (C) 2019-2024  Mir Drualga
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU Affero General Public License as published
@@ -483,56 +486,6 @@ to Diablo II (or a modified version of that game and its libraries),
 containing parts not covered by a compatible license, the licensors of
 this Program grant you additional permission to convey the resulting
 work.
-
-# Mir Drualga Common For C
-Copyright (C) 2020-2022  Mir Drualga
-
-This program is free software: you can redistribute it and/or modify
-it under the terms of the GNU Affero General Public License as published
-by the Free Software Foundation, either version 3 of the License, or
-(at your option) any later version.
-
-This program is distributed in the hope that it will be useful,
-but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-GNU Affero General Public License for more details.
-
-You should have received a copy of the GNU Affero General Public License
-along with this program.  If not, see <http://www.gnu.org/licenses/>.
-
-Additional permissions under GNU Affero General Public License version 3
-section 7
-
-If you modify this Program, or any covered work, by linking or combining
-it with any program (or a modified version of that program and its
-libraries), containing parts covered by the terms of an incompatible
-license, the licensors of this Program grant you additional permission
-to convey the resulting work.
-
-# Mir Drualga Common For C++98
-Copyright (C) 2021-2022  Mir Drualga
-
-This program is free software: you can redistribute it and/or modify
-it under the terms of the GNU Affero General Public License as published
-by the Free Software Foundation, either version 3 of the License, or
-(at your option) any later version.
-
-This program is distributed in the hope that it will be useful,
-but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-GNU Affero General Public License for more details.
-
-You should have received a copy of the GNU Affero General Public License
-along with this program.  If not, see <http://www.gnu.org/licenses/>.
-
-Additional permissions under GNU Affero General Public License version 3
-section 7
-
-If you modify this Program, or any covered work, by linking or combining
-it with any program (or a modified version of that program and its
-libraries), containing parts covered by the terms of an incompatible
-license, the licensors of this Program grant you additional permission
-to convey the resulting work.
 
 # Multi JSON Interface
 Copyright 2019  Mir Drualga
