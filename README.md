@@ -244,6 +244,10 @@ Releases `v1.0`, `v1.1`, `v1.2`, `v1.3`, `v1.3.1`, `v1.4`, `v1.5`, `v1.6`, `v1.7
   - Keep the shadow of a unit with it when the motion prediction list is compacted.
   - Cut log messages that are too long instead of crashing, and keep the log lines in order.
   - Remove the SIMD lookup, no longer used.
+  - Recover from a graphics driver reset instead of closing the game.
+  - Fix the motion prediction of units with large ids, of texts that only differ at the end, and apply it to more of the unit images.
+  - Smooth up to 512 moving texts, and write the stutter log summary away from the rendering thread.
+  - Draw the sharp text pass only in frames that have text.
 
 ### v1.7 (2026-12-25)
   - Add an option to smooth textures with Scale2x (`smoothtextures`, Image tab): sprites and scenery are doubled and the game is rendered at twice its size.
