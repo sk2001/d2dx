@@ -252,7 +252,7 @@ Every setting saved in a profile is described once, in the table at the top of `
 Main development/maintenance of the original D2DX: [bolrog](https://github.com/bolrog/d2dx)
 Patch contributions: Xenthalon
 
-Fixes and features ported from the fork of [Jack Rayner](https://github.com/jackrayner/d2dx), some of them written by Jason Newcomb.
+Fixes and features ported from the forks of [Jack Rayner](https://github.com/jackrayner/d2dx) and [Jason Newcomb](https://github.com/Jarcho/d2dx).
 
 The research of many people in the Diablo II community over twenty years made this project possible.
 
@@ -288,6 +288,11 @@ Ported from [jackrayner/d2dx](https://github.com/jackrayner/d2dx) by Jack Rayner
   - Keep the frame time precise in long sessions, which the motion prediction relies on.
   - State that the embedded SGD2FreeRes is modified, and credit RapidJSON, which it uses.
   - Update the embedded SGD2FreeRes to 3.0.3.1, which should reduce the black patches at the edges of large resolutions.
+
+Ported from [Jarcho/d2dx](https://github.com/Jarcho/d2dx) by Jason Newcomb:
+  - Fix the mouse wheel, and clicks and mouse moves on the black bars.
+  - Release the keys and mouse buttons that stayed held down after switching to another window.
+  - Keep the labels of moving things gliding, instead of trembling, with motion prediction.
 
 ### v1.0 (2026-12-26)
 
