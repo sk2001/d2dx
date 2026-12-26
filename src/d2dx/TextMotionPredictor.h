@@ -32,6 +32,11 @@ namespace d2dx
 		void Update(
 			_In_ IRenderContext* renderContext);
 
+		/* Tells the texts apart from one frame to the next: where they are drawn from, and what they say. */
+		static uint64_t MakeTextId(
+			_In_ uint32_t returnAddress,
+			_In_z_ const wchar_t* str);
+
 		Offset GetOffset(
 			_In_ uint64_t textId,
 			_In_ Offset posFromGame);

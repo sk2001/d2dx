@@ -91,6 +91,19 @@ void TextMotionPredictor::Update(
 }
 
 _Use_decl_annotations_
+uint64_t TextMotionPredictor::MakeTextId(
+	uint32_t returnAddress,
+	const wchar_t* str)
+{
+	const uint32_t hash = fnv_32a_buf((void*)str, wcslen(str) * sizeof(wchar_t), FNV1_32A_INIT);
+
+	return
+		(((uint64_t)(returnAddress & 0xFFFFFF) << 40ULL) |
+		((uint64_t)((uintptr_t)str & 0xFFFFFF) << 16ULL)) ^
+		(uint64_t)hash;
+}
+
+_Use_decl_annotations_
 Offset TextMotionPredictor::GetOffset(
 	uint64_t textId,
 	Offset posFromGame)
