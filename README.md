@@ -252,6 +252,8 @@ Every setting saved in a profile is described once, in the table at the top of `
 Main development/maintenance of the original D2DX: [bolrog](https://github.com/bolrog/d2dx)
 Patch contributions: Xenthalon
 
+Fixes and features ported from the fork of [Jack Rayner](https://github.com/jackrayner/d2dx), some of them written by Jason Newcomb.
+
 The research of many people in the Diablo II community over twenty years made this project possible.
 
 Thanks to Mir Drualga for making the fantastic SGD2FreeRes mod!
@@ -277,6 +279,14 @@ D2DX uses the following third party libraries:
 ## Recent release history
 
 Releases from `v1.0` on are on the [releases page](https://github.com/sk2001/d2dx/releases) of this repository. The `0.99.x` entries below are from the original [bolrog/d2dx](https://github.com/bolrog/d2dx) project.
+
+### v1.1 (not released yet)
+
+Ported from [jackrayner/d2dx](https://github.com/jackrayner/d2dx) by Jack Rayner, part of it first written by Jason Newcomb:
+  - Fill the screen with the cinematics, without their black bands.
+  - Render at the size of the game, so that a larger size can be chosen while it runs.
+  - Keep the frame time precise in long sessions, which the motion prediction relies on.
+  - State that the embedded SGD2FreeRes is modified, and credit RapidJSON, which it uses.
 
 ### v1.0 (2026-12-26)
 
