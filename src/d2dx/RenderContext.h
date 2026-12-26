@@ -244,7 +244,7 @@ namespace d2dx
 
 		ComPtr<ID3D11RenderTargetView> _backbufferRtv;
 		RenderTexture _scaledImage;
-		RenderTexture _passTextures[3];
+		RenderTexture _passTextures[5];
 		RenderTexture _upscaledImage;
 		int32_t _textureScale = 1;
 		bool _frameHasText = false;

@@ -90,7 +90,8 @@ namespace d2dx
 		Crt = 7,
 		ScaleFx = 8,
 		Anime4k = 9,
-		Count = 10
+		Anime4kL = 10,
+		Count = 11
 	};
 
 	/* Language of the menu and of its notices. */

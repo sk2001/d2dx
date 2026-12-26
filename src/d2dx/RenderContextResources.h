@@ -64,7 +64,17 @@ namespace d2dx
 		Anime4kConv3 = 22,
 		Anime4kDepthToSpace = 23,
 		TextOverlay = 24,
-		Count = 25
+		Anime4kLConv0 = 25,
+		Anime4kLConv1 = 26,
+		Anime4kLConv2 = 27,
+		Anime4kLConv3 = 28,
+		Anime4kLConv4 = 29,
+		Anime4kLConv5 = 30,
+		Anime4kLConv6 = 31,
+		Anime4kLConv7 = 32,
+		Anime4kLConv8 = 33,
+		Anime4kLDepthToSpace = 34,
+		Count = 35
 	};
 
 	enum class RenderContextTexture1D
