@@ -26,7 +26,6 @@ Update July 2021: I have been too busy to work on D2DX for a while, but hope to 
   [FPS increase in menus, FPS increase for projectiles, monsters, +more](https://imgur.com/a/J1F8Ctb)
 
 ## Upcoming
-  - Version 1.8 is being prepared: see [its notes](#v18-not-released-yet). Highlights: new image filters (Anime4K L, ArtCNN, NNEDI3), SMAA anti-aliasing, a log of stutters and a guide to the [performance of the settings](#performance-of-the-settings).
   - Suggestions welcome!
 
 ## Requirements
@@ -237,7 +236,7 @@ msbuild src\d2dx\d2dx.vcxproj /p:Configuration=Release /p:Platform=Win32 /p:Post
 
 The DLL is written to `src\d2dx\Release\glide3x.dll`. Pass `/p:D2DXVersion=<text>` to set the version shown in the menu and in the file properties (default: `dev`). The unit tests are in `src\d2dxtests` (build it the same way and run the result with `vstest.console.exe`).
 
-GitHub Actions builds the DLL and runs the tests on every push. Pushing a tag that starts with `v` publishes a release with the DLL, the default cfg, the readme, the license and the list of third-party components. To release a version: give its date in the release history below, commit, then tag it (for example `git tag -a v1.8 -m "v1.8"`) and push the tag (`git push origin v1.8`).
+GitHub Actions builds the DLL and runs the tests on every push. Pushing a tag that starts with `v` publishes a release with the DLL, the default cfg, the readme, the license, the list of third-party components and their license texts. To release a version: give its date in the release history below, commit, then tag it (for example `git tag -a v1.8 -m "v1.8"`) and push the tag (`git push origin v1.8`).
 
 ### Adding a setting
 
@@ -262,7 +261,7 @@ Thanks also to everyone who contributes bug reports.
 
 The in-game menu uses [Dear ImGui](https://github.com/ocornut/imgui) (MIT license, in `thirdparty/imgui`).
 
-The licenses of all included third-party components are listed in [THIRD-PARTY.md](THIRD-PARTY.md).
+The licenses of all included third-party components are listed in [THIRD-PARTY.md](THIRD-PARTY.md), and their texts are in [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt).
 
 D2DX uses the following third party libraries:
 - FNV1a hash reference implementation, which is in the public domain.
@@ -280,15 +279,16 @@ D2DX uses the following third party libraries:
 
 ## Recent release history
 
-Releases `v1.0`, `v1.1`, `v1.2`, `v1.3`, `v1.3.1`, `v1.4`, `v1.5`, `v1.6` and `v1.7` were published from the earlier repository of this version ([sk2001/diablo2](https://github.com/sk2001/diablo2/releases)). The `0.99.x` entries below are from the original [bolrog/d2dx](https://github.com/bolrog/d2dx) project.
+Releases `v1.0`, `v1.1`, `v1.2`, `v1.3`, `v1.3.1`, `v1.4`, `v1.5`, `v1.6` and `v1.7` were published from the earlier repository of this version ([sk2001/diablo2](https://github.com/sk2001/diablo2/releases)); from `v1.8` on they are on the [releases page](https://github.com/sk2001/d2dx/releases) of this one. The `0.99.x` entries below are from the original [bolrog/d2dx](https://github.com/bolrog/d2dx) project.
 
-### v1.8 (not released yet)
+### v1.8 (2026-12-26)
 
 **Added**
   - Filters: Anime4K L, ArtCNN and NNEDI3 (`filtering` 10, 11 and 12). ArtCNN needs a very fast graphics card.
   - SMAA anti-aliasing, as an alternative to FXAA (`smaa`).
   - A log of stutters, `logs\d2dx_hitches.txt`: each slow frame with where the time went, what was read from disk and the filter in use, and a memory and processor summary every minute. It can be turned off (`hitchlog`, Advanced tab).
   - A guide to the performance of the settings in this readme.
+  - The license texts of the included components in `THIRD-PARTY-LICENSES.txt`.
 
 **Changed**
   - `d2dx_log.txt`, `d2dx-crash.txt` and `d2dx-diagnostic.txt` are written in a `logs` folder next to the game. Each line of the log is dated.

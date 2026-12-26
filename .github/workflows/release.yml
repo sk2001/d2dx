@@ -30,6 +30,7 @@ jobs:
           Copy-Item README.md package/
           Copy-Item LICENSE.txt package/
           Copy-Item THIRD-PARTY.md package/
+          Copy-Item THIRD-PARTY-LICENSES.txt package/
           Compress-Archive -Path package/* -DestinationPath "d2dx-${{ github.ref_name }}.zip"
 
       - name: Create GitHub release

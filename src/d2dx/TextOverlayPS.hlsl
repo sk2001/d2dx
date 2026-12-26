@@ -24,16 +24,18 @@
 Texture2D sceneTexture : register(t0);
 Texture2D<float> idTexture : register(t1);
 
-/* Anti-aliased nearest-neighbor sampling, taken from https://www.shadertoy.com/view/WtjyWy by user Amarcoli. */
-float2 nearestSampleUV_AA(float2 uv, float sharpness, float4 textureSize_invTextureSize) {
-	float2 tileUv = uv * textureSize_invTextureSize.xy;
-	float2 dxdy = float2(ddx(tileUv.x), ddy(tileUv.y));
-
-	float2 texelDelta = frac(tileUv) - 0.5;
-	float2 distFromEdge = 0.5 - abs(texelDelta);
-	float2 aa_factor = saturate(distFromEdge * sharpness / dxdy);
-
-	return uv - texelDelta * aa_factor * textureSize_invTextureSize.zw;
+/*
+	Nearest sampling with soft texel borders, for scales that are not whole numbers: the sample stays at the
+	center of its texel, and only moves towards the next one within a band of 1/sharpness screen pixel at
+	each side of the border. The bilinear sampler then does the blend.
+*/
+float2 SharpBilinearUV(float2 uv, float sharpness, float4 textureSize_invTextureSize)
+{
+	const float2 position = uv * textureSize_invTextureSize.xy;
+	const float2 pixelSize = fwidth(position);
+	const float2 border = floor(position + 0.5);
+	const float2 fromBorder = clamp((position - border) * sharpness / max(pixelSize, 1e-5), -0.5, 0.5);
+	return (border + fromBorder) * textureSize_invTextureSize.zw;
 }
 
 float4 main(
@@ -59,5 +61,5 @@ float4 main(
 		discard;
 	}
 
-	return sceneTexture.Sample(BilinearSampler, nearestSampleUV_AA(ps_in.tc, 2.0, ps_in.textureSize_invTextureSize));
+	return sceneTexture.Sample(BilinearSampler, SharpBilinearUV(ps_in.tc, 2.0, ps_in.textureSize_invTextureSize));
 }
