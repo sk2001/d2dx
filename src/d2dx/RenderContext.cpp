@@ -971,16 +971,34 @@ static LRESULT CALLBACK d2dxSubclassWndProc(
 #ifdef NDEBUG
 		ShowCursor_Real(FALSE);
 #endif
-		Offset mousePos = { LOWORD(lParam), HIWORD(lParam) };
+		Offset mousePos = { GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam) };
+
+		/* Unlike the other mouse messages, the wheel gives its position on the screen. */
+		const bool isWheel = uMsg == WM_MOUSEWHEEL || uMsg == WM_MOUSEHWHEEL;
+		if (isWheel)
+		{
+			ScreenToClient(hWnd, reinterpret_cast<LPPOINT>(&mousePos));
+		}
 
 		Size gameSize;
 		Rect renderRect;
 		Size desktopSize;
 		renderContext->GetCurrentMetrics(&gameSize, &renderRect, &desktopSize);
-		mousePos = Metrics::MapDisplayToGame(mousePos, gameSize, renderRect);
 
-		lParam = mousePos.x;
-		lParam |= mousePos.y << 16;
+		/* Moving or clicking on the black bars is not for the game. A button released there still is,
+		   or the game would believe that it is held down. */
+		const bool isOutside =
+			mousePos.x < renderRect.offset.x || mousePos.x >= renderRect.offset.x + renderRect.size.width ||
+			mousePos.y < renderRect.offset.y || mousePos.y >= renderRect.offset.y + renderRect.size.height;
+		const bool isRelease = uMsg == WM_LBUTTONUP || uMsg == WM_RBUTTONUP || uMsg == WM_MBUTTONUP || uMsg == WM_XBUTTONUP;
+
+		if (isOutside && !isRelease && !isWheel)
+		{
+			return 0;
+		}
+
+		mousePos = Metrics::MapDisplayToGame(mousePos, gameSize, renderRect);
+		lParam = ((uint32_t)mousePos.y << 16) | ((uint32_t)mousePos.x & 0xFFFF);
 	}
 
 	return DefSubclassProc(hWnd, uMsg, wParam, lParam);

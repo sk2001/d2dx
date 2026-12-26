@@ -213,6 +213,15 @@ namespace d2dxtests
 			Assert::AreEqual(50, p.y);
 		}
 
+		TEST_METHOD(APositionPastTheImageStaysInsideTheGame)
+		{
+			const Size game{ 640, 480 };
+			const Rect rect{ 160, 60, 1280, 960 };
+			const auto p = d2dx::Metrics::MapDisplayToGame({ 1900, 1070 }, game, rect);
+			Assert::AreEqual(639, p.x);
+			Assert::AreEqual(479, p.y);
+		}
+
 		TEST_METHOD(TestRoundTripStaysInsideTheGame)
 		{
 			const Size game{ 640, 480 };

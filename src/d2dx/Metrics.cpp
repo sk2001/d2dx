@@ -360,7 +360,8 @@ Offset d2dx::Metrics::MapDisplayToGame(
 	const float scaleX = (float)renderRect.size.width / gameSize.width;
 	const float scaleY = (float)renderRect.size.height / gameSize.height;
 
+	/* Kept inside the game: it reacts badly to a position outside of its resolution. */
 	return {
-		(int32_t)(max(0.0f, displayPos.x - (float)renderRect.offset.x) / scaleX),
-		(int32_t)(max(0.0f, displayPos.y - (float)renderRect.offset.y) / scaleY) };
+		min((int32_t)(max(0.0f, displayPos.x - (float)renderRect.offset.x) / scaleX), gameSize.width - 1),
+		min((int32_t)(max(0.0f, displayPos.y - (float)renderRect.offset.y) / scaleY), gameSize.height - 1) };
 }
