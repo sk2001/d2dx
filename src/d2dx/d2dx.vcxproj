@@ -128,12 +128,11 @@
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClInclude Include="..\..\thirdparty\detours\detours.h" />
-    <ClInclude Include="..\..\thirdparty\detours\detver.h" />
-    <ClInclude Include="..\..\thirdparty\detours\syelog.h" />
+    <ClInclude Include="..\..\thirdparty\detours\src\detours.h" />
+    <ClInclude Include="..\..\thirdparty\detours\src\detver.h" />
     <ClInclude Include="..\..\thirdparty\fnv\fnv.h" />
     <ClInclude Include="..\..\thirdparty\pocketlzma\pocketlzma.hpp" />
-    <ClInclude Include="..\..\thirdparty\stb_image\stb_image_write.h" />
+    <ClInclude Include="..\..\thirdparty\stb\stb_image_write.h" />
     <ClInclude Include="..\..\thirdparty\tomlc17\src\tomlc17.h" />
     <ClInclude Include="BuiltinResMod.h" />
     <ClInclude Include="CompatibilityModeDisabler.h" />
@@ -180,6 +179,22 @@
     <ClInclude Include="WeatherMotionPredictor.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="..\..\thirdparty\detours\src\detours.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <!-- detours.cpp would otherwise share its object file name with Detours.cpp -->
+      <ObjectFileName>$(IntDir)detours\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\thirdparty\detours\src\disasm.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ObjectFileName>$(IntDir)detours\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\thirdparty\detours\src\modules.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ObjectFileName>$(IntDir)detours\</ObjectFileName>
+    </ClCompile>
     <ClCompile Include="..\..\thirdparty\fnv\hash_32a.c">
       <CompileAs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CompileAsCpp</CompileAs>
       <CompileAs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">CompileAsCpp</CompileAs>

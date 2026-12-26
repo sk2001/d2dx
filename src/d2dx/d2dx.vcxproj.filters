@@ -126,13 +126,10 @@
     <ClInclude Include="..\..\thirdparty\fnv\fnv.h">
       <Filter>thirdparty\fnv</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\thirdparty\detours\detours.h">
+    <ClInclude Include="..\..\thirdparty\detours\src\detours.h">
       <Filter>thirdparty\detours</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\thirdparty\detours\detver.h">
-      <Filter>thirdparty\detours</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\thirdparty\detours\syelog.h">
+    <ClInclude Include="..\..\thirdparty\detours\src\detver.h">
       <Filter>thirdparty\detours</Filter>
     </ClInclude>
     <ClInclude Include="Detours.h" />
@@ -149,7 +146,7 @@
     <ClInclude Include="IWin32InterceptionHandler.h" />
     <ClInclude Include="RenderContextResources.h" />
     <ClInclude Include="CompatibilityModeDisabler.h" />
-    <ClInclude Include="..\..\thirdparty\stb_image\stb_image_write.h">
+    <ClInclude Include="..\..\thirdparty\stb\stb_image_write.h">
       <Filter>thirdparty\stb_image</Filter>
     </ClInclude>
     <ClInclude Include="SurfaceIdTracker.h" />

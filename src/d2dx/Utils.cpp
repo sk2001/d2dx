@@ -21,7 +21,7 @@
 #include <share.h>
 
 #define STB_IMAGE_WRITE_IMPLEMENTATION 1
-#include "../../thirdparty/stb_image/stb_image_write.h"
+#include "../../thirdparty/stb/stb_image_write.h"
 
 #define POCKETLZMA_LZMA_C_DEFINE
 #include "../../thirdparty/pocketlzma/pocketlzma.hpp"
