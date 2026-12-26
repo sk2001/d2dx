@@ -16,6 +16,7 @@
 */
 #include "pch.h"
 #include "Overlay.h"
+#include "Utils.h"
 #include "ID2DXContext.h"
 #include "IRenderContext.h"
 #include "Version.h"
@@ -160,7 +161,8 @@ bool Overlay::ExportDiagnostic()
 	text += "\r\n[cfg]\r\n";
 	text += BuildCfgText();
 
-	return WriteTextFile("d2dx-diagnostic.txt", text);
+	CreateDirectoryA(D2DX_LOG_DIRECTORY, nullptr);
+	return WriteTextFile(D2DX_LOG_PATH("d2dx-diagnostic.txt"), text);
 }
 
 float Overlay::GetUiScale() const

@@ -26,28 +26,31 @@ namespace d2dx
 	namespace detail
 	{
 		__declspec(noinline) void Log(_In_z_ const char* s);
+
+		/* Logs one line. A message too long for the buffer is cut instead of ending the game. */
+		void LogFormat(_In_z_ _Printf_format_string_ const char* fmt, ...);
 	}
 
 	int64_t TimeStart();
 	float TimeEndMs(int64_t start);
 
 
+/* The files D2DX writes to explain what happened are kept together, next to the game. */
+#define D2DX_LOG_DIRECTORY "logs"
+#define D2DX_LOG_PATH(name) D2DX_LOG_DIRECTORY "\\" name
+
 #ifdef NDEBUG
 #define D2DX_DEBUG_LOG(fmt, ...)
 #else
 #define D2DX_DEBUG_LOG(fmt, ...) \
 	{ \
-		static char ss[256]; \
-		sprintf_s(ss, fmt "\n", __VA_ARGS__); \
-		d2dx::detail::Log(ss); \
+		d2dx::detail::LogFormat(fmt, __VA_ARGS__); \
 	}
 #endif
 
 #define D2DX_LOG(fmt, ...) \
 	{ \
-		static char ssss[256]; \
-		sprintf_s(ssss, fmt "\n", __VA_ARGS__); \
-		d2dx::detail::Log(ssss); \
+		d2dx::detail::LogFormat(fmt, __VA_ARGS__); \
 	}
 
 	struct WindowsVersion 

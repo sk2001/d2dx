@@ -44,7 +44,6 @@ namespace d2dx
 	public:
 		D2DXContext(
 			_In_ const std::shared_ptr<IGameHelper>& gameHelper,
-			_In_ const std::shared_ptr<ISimd>& simd,
 			_In_ const std::shared_ptr<CompatibilityModeDisabler>& compatibilityModeDisabler);
 		
 		virtual ~D2DXContext() noexcept;
@@ -262,7 +261,6 @@ namespace d2dx
 		int32_t _frame;
 		std::shared_ptr<IRenderContext> _renderContext;
 		std::shared_ptr<IGameHelper> _gameHelper;
-		std::shared_ptr<ISimd> _simd;
 		std::unique_ptr<IBuiltinResMod> _builtinResMod;
 		/* Set while running (the resolution mod announces itself, or cannot be used). It is not the player's
 		   setting, which the profile keeps. */

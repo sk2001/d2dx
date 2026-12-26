@@ -28,7 +28,7 @@ using namespace d2dx;
 
 namespace
 {
-	const char* const hitchFileName = "d2dx_hitches.txt";
+	const char* const hitchFileName = D2DX_LOG_PATH("d2dx_hitches.txt");
 	SRWLOCK fileLock = SRWLOCK_INIT;
 
 	/*
@@ -106,6 +106,8 @@ namespace
 	/* The older sessions are kept, so the file is only removed once it gets large. */
 	void StartSession()
 	{
+		CreateDirectoryA(D2DX_LOG_DIRECTORY, nullptr);
+
 		WIN32_FILE_ATTRIBUTE_DATA data;
 		if (GetFileAttributesExA(hitchFileName, GetFileExInfoStandard, &data) && data.nFileSizeLow > 1024 * 1024)
 		{

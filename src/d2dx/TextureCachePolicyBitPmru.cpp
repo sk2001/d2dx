@@ -19,14 +19,12 @@
 #include "pch.h"
 #include "Utils.h"
 #include "TextureCachePolicyBitPmru.h"
-#include "ISimd.h"
 
 using namespace d2dx;
 
 _Use_decl_annotations_
 TextureCachePolicyBitPmru::TextureCachePolicyBitPmru(
-	uint32_t capacity,
-	const std::shared_ptr<ISimd>& simd) :
+	uint32_t capacity) :
 	_capacity{ capacity },
 	_contentKeys{ capacity, true },
 	_usedInFrameBits{ capacity >> 5, true },
@@ -34,7 +32,6 @@ TextureCachePolicyBitPmru::TextureCachePolicyBitPmru(
 {
 	assert(!(capacity & 63));
 	assert(capacity < 0xFFFF);
-	assert(simd);
 
 	/* At most half of the slots are used, which keeps the searches short. */
 	uint32_t slotBits = 1;

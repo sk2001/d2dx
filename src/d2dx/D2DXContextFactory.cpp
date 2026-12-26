@@ -19,7 +19,6 @@
 #include "pch.h"
 #include "D2DXContextFactory.h"
 #include "GameHelper.h"
-#include "SimdSse2.h"
 #include "D2DXContext.h"
 #include "CompatibilityModeDisabler.h"
 
@@ -36,9 +35,8 @@ ID2DXContext* D2DXContextFactory::GetInstance(
 	if (!instance && !destroyed && createIfNeeded)
 	{
 		auto gameHelper = std::make_shared<GameHelper>();
-		auto simd = std::make_shared<SimdSse2>();
 		auto compatibilityModeDisabler = std::make_shared<CompatibilityModeDisabler>();
-		instance = std::make_shared<D2DXContext>(gameHelper, simd, compatibilityModeDisabler);
+		instance = std::make_shared<D2DXContext>(gameHelper, compatibilityModeDisabler);
 	}
 
 	return instance.get();

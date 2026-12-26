@@ -31,8 +31,7 @@ TextureCache::TextureCache(
 	int32_t height,
 	uint32_t capacity,
 	uint32_t texturesPerAtlas,
-	ID3D11Device* device,
-	const std::shared_ptr<ISimd>& simd)
+	ID3D11Device* device)
 {
 	assert(_atlasCount <= 4);
 
@@ -42,7 +41,7 @@ TextureCache::TextureCache(
 	/* No more slices are allocated than can be used: the game is a 32-bit process. */
 	_texturesPerAtlas = min(texturesPerAtlas, capacity);
 	_atlasCount = (int32_t)max(1, capacity / _texturesPerAtlas);
-	_policy = TextureCachePolicyBitPmru(capacity, simd);
+	_policy = TextureCachePolicyBitPmru(capacity);
 
 #ifndef D2DX_UNITTEST
 

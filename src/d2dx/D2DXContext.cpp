@@ -23,7 +23,6 @@
 #include "BuiltinResMod.h"
 #include "RenderContext.h"
 #include "GameHelper.h"
-#include "SimdSse2.h"
 #include "Metrics.h"
 #include "Utils.h"
 #include "Vertex.h"
@@ -65,10 +64,8 @@ static Options GetCommandLineOptions()
 _Use_decl_annotations_
 D2DXContext::D2DXContext(
 	const std::shared_ptr<IGameHelper>& gameHelper,
-	const std::shared_ptr<ISimd>& simd,
 	const std::shared_ptr<CompatibilityModeDisabler>& compatibilityModeDisabler) :
 	_gameHelper{ gameHelper },
-	_simd{ simd },
 	_compatibilityModeDisabler{ compatibilityModeDisabler },
 	_frame(0),
 	_majorGameState(MajorGameState::Unknown),
@@ -226,8 +223,7 @@ void D2DXContext::OnSstWinOpen(
 			gameSize,
 			windowSize * _options.GetWindowScale(),
 			initialScreenMode,
-			this,
-			_simd);
+			this);
 	}
 	else
 	{
@@ -1187,11 +1183,6 @@ int32_t D2DXContext::OnSleep(
 
 	++_sleeps;
 	FrameMonitor::Instance().AddSleep(ms);
-
-	if (_majorGameState == MajorGameState::InGame)
-	{
-		return ms;
-	}
 
 	return ms;
 }

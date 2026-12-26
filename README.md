@@ -75,7 +75,7 @@ The menu also has:
   - **Save**: writes every setting to the profile in use (the previous file is kept as `<name>.cfg.bak`).
   - **Undo changes**: goes back to the settings of the profile.
   - **Default values**: restores the default settings, after a confirmation (not saved until you click Save; the language is kept).
-  - **Export a diagnostic**: writes `d2dx-diagnostic.txt` (version, Windows, GPU, sizes, settings), useful for bug reports.
+  - **Export a diagnostic**: writes `logs\d2dx-diagnostic.txt` (version, Windows, GPU, sizes, settings), useful for bug reports.
   - The build version, an optional FPS counter with a graph, and a frame-rate limiter.
 
 To change a hotkey, click it in **Controls** and press the new keys. Letters, digits and other keys the game uses need Ctrl or Alt.
@@ -124,7 +124,7 @@ A profile file has the format of `d2dx-defaults.cfg`, which describes every sett
 | `filtering` | `9` | `0` sharp, `1` bilinear, `2` Catmull-Rom, `3` sharp at integer scales and Catmull-Rom otherwise, `4` xBR (smooths jagged edges), `5` AMD FSR 1, `6` xBRZ, `7` CRT screen, `8` ScaleFX, `9` Anime4K. In-game text is drawn again without the filter, so that it stays sharp. |
 | `oversize` | `true` | Experimental: lets the game size exceed the desktop size. |
 | `smoothtextures` | `true` | Smooths sprites and scenery with Scale2x and renders the game at twice its size. In-game text is left as it is. Uses more graphics power. Applies at the next start. |
-| `hitchlog` | `true` | Logs the slow frames of a game in `d2dx_hitches.txt` (see below). Advanced tab of the menu. |
+| `hitchlog` | `true` | Logs the slow frames of a game in `logs\d2dx_hitches.txt` (see below). Advanced tab of the menu. |
 | `fpslimit` | `0` | Frame-rate cap. `0` means no limit. |
 | `autofpslimit` | `false` | Caps the frame rate at the refresh rate of the monitor minus 3 (for example 117 on a 120 Hz screen), which keeps variable refresh rate engaged. Combined with `fpslimit` (the lower one applies). |
 | `backgroundfpslimit` | `0` | Frame-rate cap while the window is not focused, 30 to 240. `0` means no limit. Only the display is slowed down, not the game logic. |
@@ -177,9 +177,10 @@ Command-line switches are applied after the cfg file.
 |---|---|
 | `d2dx-profiles\` | D2DX and the menu: the profiles, their backups, and `active.txt` (the profile in use). |
 | `screenshots\` | The screenshot hotkey. |
-| `d2dx-diagnostic.txt` | The menu, diagnostic export. |
-| `d2dx_hitches.txt` | D2DX, unless `hitchlog` is `false`: each frame of a game slower than 33 ms, with where the time went and what was read from disk, and a memory and processor performance summary every minute (100% is the nominal frequency). |
-| `d2dx-crash.txt` | D2DX, after a fatal error or an unhandled exception. |
+| `logs\d2dx_log.txt` | D2DX, at each start. |
+| `logs\d2dx-diagnostic.txt` | The menu, diagnostic export. |
+| `logs\d2dx_hitches.txt` | D2DX, unless `hitchlog` is `false`: each frame of a game slower than 33 ms, with where the time went and what was read from disk, and a memory and processor performance summary every minute (100% is the nominal frequency). |
+| `logs\d2dx-crash.txt` | D2DX, after a fatal error or an unhandled exception. |
 
 ### Building from source
 
@@ -233,7 +234,16 @@ D2DX uses the following third party libraries:
 
 ## Recent release history
 
-Releases `v1.0`, `v1.1`, `v1.2`, `v1.3`, `v1.3.1`, `v1.4`, `v1.5`, `v1.6` and `v1.7` are from this repository ([sk2001/diablo2](https://github.com/sk2001/diablo2/releases)). The `0.99.x` entries below are from the original [bolrog/d2dx](https://github.com/bolrog/d2dx) project.
+Releases `v1.0`, `v1.1`, `v1.2`, `v1.3`, `v1.3.1`, `v1.4`, `v1.5`, `v1.6`, `v1.7` and `v1.8` are from this repository ([sk2001/diablo2](https://github.com/sk2001/diablo2/releases)). The `0.99.x` entries below are from the original [bolrog/d2dx](https://github.com/bolrog/d2dx) project.
+
+### v1.8 (2026-12-26)
+  - Write `d2dx_log.txt`, `d2dx-crash.txt` and `d2dx-diagnostic.txt` in a `logs` folder next to the game.
+  - Add a stutter log, `logs\d2dx_hitches.txt`: each slow frame with where the time went, and a memory and processor summary every minute. It can be turned off (`hitchlog`, Advanced tab).
+  - Smooth the textures (`smoothtextures`) in the pixel shader instead of on the processor, and allocate only the texture memory that can be used.
+  - Find textures in the cache with a hash table, and use a smaller vertex buffer.
+  - Keep the shadow of a unit with it when the motion prediction list is compacted.
+  - Cut log messages that are too long instead of crashing, and keep the log lines in order.
+  - Remove the SIMD lookup, no longer used.
 
 ### v1.7 (2026-12-25)
   - Add an option to smooth textures with Scale2x (`smoothtextures`, Image tab): sprites and scenery are doubled and the game is rendered at twice its size.

@@ -12,7 +12,7 @@ namespace d2dxtests
 	public:
 		TEST_METHOD(WritesNothingWhenDisabled)
 		{
-			DeleteFileA("d2dx_hitches.txt");
+			DeleteFileA("logs\\d2dx_hitches.txt");
 			FrameMonitor& monitor = FrameMonitor::Instance();
 			monitor.SetEnabled(false);
 
@@ -23,7 +23,7 @@ namespace d2dxtests
 			}
 
 			monitor.SetEnabled(true);
-			Assert::AreEqual(INVALID_FILE_ATTRIBUTES, GetFileAttributesA("d2dx_hitches.txt"));
+			Assert::AreEqual(INVALID_FILE_ATTRIBUTES, GetFileAttributesA("logs\\d2dx_hitches.txt"));
 		}
 
 		TEST_METHOD(TestTimeOutsideD2dxIsTheRestOfTheFrame)

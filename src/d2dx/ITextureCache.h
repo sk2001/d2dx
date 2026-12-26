@@ -18,8 +18,8 @@
 */
 #pragma once
 
-#include "ISimd.h"
 #include "Types.h"
+#include "Utils.h"
 
 namespace d2dx
 {

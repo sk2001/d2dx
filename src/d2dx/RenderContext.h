@@ -19,7 +19,6 @@
 #pragma once
 
 #include "IRenderContext.h"
-#include "ISimd.h"
 #include "Overlay.h"
 #include "Utils.h"
 #include "ITextureCache.h"
@@ -59,8 +58,7 @@ namespace d2dx
 			_In_ Size gameSize,
 			_In_ Size windowSize,
 			_In_ ScreenMode initialScreenMode,
-			_In_ ID2DXContext* d2dxContext,
-			_In_ const std::shared_ptr<ISimd>& simd);
+			_In_ ID2DXContext* d2dxContext);
 		
 		virtual ~RenderContext() noexcept { SetCrashDiagnosticProvider(nullptr, nullptr); }
 
@@ -229,7 +227,6 @@ namespace d2dx
 		int32_t _textureScale = 1;
 		uint32_t _upscaleFactor = 1;
 		std::unique_ptr<RenderContextResources> _resources;
-		std::shared_ptr<ISimd> _simd;
 
 		uint32_t _frameCount = 0;
 		Size _gameSize = { 0, 0 };

@@ -18,6 +18,7 @@
 */
 #include "pch.h"
 #include "Utils.h"
+#include <share.h>
 
 #define STB_IMAGE_WRITE_IMPLEMENTATION 1
 #include "../../thirdparty/stb_image/stb_image_write.h"
@@ -105,30 +106,26 @@ WindowsVersion d2dx::GetActualWindowsVersion()
     return version;
 }
 
+static SRWLOCK logLock = SRWLOCK_INIT;
 static bool logFileOpened = false;
 static FILE* logFile = nullptr;
-static CRITICAL_SECTION logFileCS;
 
-static void EnsureLogFileOpened()
+/* Written at once by the calling thread: the lines stay in order and none is lost in a crash. */
+_Use_decl_annotations_
+void d2dx::detail::Log(
+    const char* s)
 {
+    OutputDebugStringA(s);
+
+    AcquireSRWLockExclusive(&logLock);
+
     if (!logFileOpened)
     {
         logFileOpened = true;
-        if (fopen_s(&logFile, "d2dx_log.txt", "w") != 0)
-        {
-            logFile = nullptr;
-        }
-        InitializeCriticalSection(&logFileCS);
+        CreateDirectoryA(D2DX_LOG_DIRECTORY, nullptr);
+        /* The log can be read or copied while the game runs, which fopen_s would not allow. */
+        logFile = _fsopen(D2DX_LOG_PATH("d2dx_log.txt"), "w", _SH_DENYWR);
     }
-}
-
-static DWORD WINAPI WriteToLogFileWorkItemFunc(PVOID pvContext)
-{
-    char* s = (char*)pvContext;
-
-    OutputDebugStringA(s);
-
-    EnterCriticalSection(&logFileCS);
 
     if (logFile)
     {
@@ -136,23 +133,23 @@ static DWORD WINAPI WriteToLogFileWorkItemFunc(PVOID pvContext)
         fflush(logFile);
     }
 
-    LeaveCriticalSection(&logFileCS);
-
-    free(s);
-
-    return 0;
+    ReleaseSRWLockExclusive(&logLock);
 }
 
-_Use_decl_annotations_
-void d2dx::detail::Log(
-    const char* s)
+void d2dx::detail::LogFormat(
+    const char* fmt,
+    ...)
 {
-    EnsureLogFileOpened();
-    char* copy = _strdup(s);
-    if (copy && !QueueUserWorkItem(WriteToLogFileWorkItemFunc, copy, WT_EXECUTEDEFAULT))
-    {
-        free(copy);
-    }
+    char line[1024];
+
+    va_list args;
+    va_start(args, fmt);
+    /* Room is left for the end of line. */
+    _vsnprintf_s(line, sizeof(line) - 1, _TRUNCATE, fmt, args);
+    va_end(args);
+
+    strcat_s(line, "\n");
+    Log(line);
 }
 
 _Use_decl_annotations_
@@ -251,7 +248,8 @@ namespace
 	{
 		static char details[4096];
 		FillCrashDetails(details, sizeof(details));
-		d2dx::WriteCrashLog("d2dx-crash.txt", message, details);
+		CreateDirectoryA(D2DX_LOG_DIRECTORY, nullptr);
+		d2dx::WriteCrashLog(D2DX_LOG_PATH("d2dx-crash.txt"), message, details);
 	}
 
 	LONG WINAPI CrashExceptionFilter(EXCEPTION_POINTERS* exceptionInfo)

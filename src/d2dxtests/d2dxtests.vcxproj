@@ -97,7 +97,6 @@
       <CompileAs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CompileAsCpp</CompileAs>
       <CompileAs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">CompileAsCpp</CompileAs>
     </ClCompile>
-    <ClCompile Include="..\d2dx\SimdSse2.cpp" />
     <ClCompile Include="..\d2dx\FrameMonitor.cpp" />
     <ClCompile Include="..\d2dx\Metrics.cpp" />
     <ClCompile Include="..\d2dx\Options.cpp" />
@@ -117,6 +116,7 @@
     <ClCompile Include="..\d2dx\TextureCachePolicyBitPmru.cpp" />
     <ClCompile Include="..\d2dx\Utils.cpp" />
     <ClCompile Include="TestBatch.cpp" />
+    <ClCompile Include="TestLog.cpp" />
     <ClCompile Include="TestUnitMotionPredictor.cpp" />
     <ClCompile Include="TestVertex.cpp" />
     <ClCompile Include="TestMetrics.cpp" />
@@ -135,7 +135,6 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="TestSimd.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\d2dx\Batch.h" />

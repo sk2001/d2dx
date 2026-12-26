@@ -149,7 +149,7 @@
 	X(ScreenshotFailed, "Could not take the screenshot.", "Échec de la capture d'écran.") \
 	/* Advanced */ \
 	X(HitchLog, "Log stutters", "Journal des saccades") \
-	X(HitchLogHelp, "Writes each slow frame of a game to d2dx_hitches.txt, with where the time went.", "Écrit chaque image lente d'une partie dans d2dx_hitches.txt, avec la répartition du temps.") \
+	X(HitchLogHelp, "Writes each slow frame of a game to logs\\d2dx_hitches.txt, with where the time went.", "Écrit chaque image lente d'une partie dans logs\\d2dx_hitches.txt, avec la répartition du temps.") \
 	X(Fixes, "Fixes and compatibility", "Correctifs et compatibilité") \
 	X(FpsFix, "FPS fix", "Correctif FPS") \
 	X(FpsFixHelp, "Evens out frames and the cursor. Needed for high FPS.", "Régularise les images et le curseur. Nécessaire aux FPS élevés.") \
@@ -163,7 +163,7 @@
 	X(TitleChangeHelp, "Shows D2DX in the title.", "Indique D2DX dans le titre.") \
 	X(Maintenance, "Maintenance", "Maintenance") \
 	X(ExportDiagnostic, "Export a diagnostic", "Exporter un diagnostic") \
-	X(DiagnosticWritten, "Diagnostic written to d2dx-diagnostic.txt.", "Diagnostic écrit dans d2dx-diagnostic.txt.") \
+	X(DiagnosticWritten, "Diagnostic written to logs\\d2dx-diagnostic.txt.", "Diagnostic écrit dans logs\\d2dx-diagnostic.txt.") \
 	X(DiagnosticFailed, "Could not write the diagnostic.", "Échec de l'écriture du diagnostic.") \
 	X(ExportDiagnosticHelp, "File to attach when you report a problem.", "Fichier à joindre quand vous signalez un problème.") \
 	X(Defaults, "Default values...", "Valeurs par défaut...") \
