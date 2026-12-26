@@ -26,6 +26,7 @@ Update July 2021: I have been too busy to work on D2DX for a while, but hope to 
   [FPS increase in menus, FPS increase for projectiles, monsters, +more](https://imgur.com/a/J1F8Ctb)
 
 ## Upcoming
+  - Version 1.8 is being prepared: see [its notes](#v18-not-released-yet). Highlights: new image filters (Anime4K L, ArtCNN, NNEDI3), SMAA anti-aliasing, a log of stutters and a guide to the [performance of the settings](#performance-of-the-settings).
   - Suggestions welcome!
 
 ## Requirements
@@ -161,6 +162,48 @@ A profile file has the format of `d2dx-defaults.cfg`, which describes every sett
 | `notitlechange` | The window title is left alone. |
 | `nomotionprediction` | The game graphics do not run at high fps. |
 
+### Performance of the settings
+
+The figures below were measured on one laptop (NVIDIA GeForce RTX 3060 Laptop) with a simple test scene: a game size of 800x600, `smaa` off and no vertical sync. They are a way to compare the settings, not a promise: on a hot laptop the same filter took up to twice as long, and a game size of 1068x600 (the default) has about a third more pixels. At 120 FPS a frame must take less than 8.3 ms, at 60 FPS less than 16.7 ms.
+
+**Filters** (`filtering`), in milliseconds per frame for the whole frame:
+
+| `filtering` | Filter | With `smoothtextures` | Without | GPU load |
+|---|---|---|---|---|
+| `0` to `3`, `7` | Sharp, bilinear, Catmull-Rom, automatic, CRT | 1.3 | 1.3 | Very low |
+| `4`, `5` | xBR, FSR 1 | 1.3 to 1.5 | 1.3 | Very low |
+| `6` | xBRZ | 1.5 to 1.8 | 1.5 to 1.7 | Low |
+| `8` | ScaleFX | 2.2 to 2.6 | 2.0 | Low |
+| `9` | **Anime4K** (default) | 1.8 to 2.0 | 1.5 to 1.8 | Low |
+| `10` | Anime4K L | 3.8 to 5.5 | 2.2 to 3.2 | Medium |
+| `12` | NNEDI3 | 7 to 14 | 2.5 to 5.4 | High: 60 FPS rather than 120 |
+| `11` | ArtCNN | 26 to 46 | 7 to 12 | Very high: not playable with smoothed textures |
+
+In a real game at 1068x600 with smoothed textures, on the same laptop, ArtCNN ran at about 17 FPS, while Anime4K and NNEDI3 were playable (NNEDI3 with a few frames just over 33 ms).
+
+**Other settings**:
+
+| Setting | Effect on performance |
+|---|---|
+| `smoothtextures` | Costs little with the simple filters. It makes the game image four times larger, so it multiplies the work of the neural network filters (see the table). Turn it off first when one of them is too slow. |
+| `smaa` | About 0.1 ms more than FXAA. |
+| `noaa` | Saves the small cost of FXAA or SMAA. |
+| `sharpness` | One more pass over the image (not measured). |
+| `fpslimit`, `autofpslimit` | Fewer frames to draw, so less work for the processor and the graphics card, and less heat. With vertical sync, a limit under the refresh rate of a screen without variable refresh rate can cause a regular judder. |
+| `backgroundfpslimit` | The same, while the window is not focused. |
+| `nomotionprediction` | The game draws at its own 25 FPS: much less work, much less smooth. |
+| `hitchlog` | Not measured; a few numbers are read at each frame. |
+
+**Suggestions**:
+
+| Goal | Settings |
+|---|---|
+| Good quality at 120 FPS | The defaults: `filtering=9`, `smoothtextures=true`, `smaa=true`. |
+| A cooler, quieter computer, or integrated graphics | `filtering=3`, `smoothtextures=false`, `smaa=false`, `fpslimit=60`. |
+| A heavier filter | `filtering=10` or `12`, with `fpslimit=60` if the frame rate is irregular. |
+
+To find what slows your game down, look at `logs\d2dx_hitches.txt`: each slow frame names the filter in use.
+
 ### Command line
 
 | Switch | Effect |
@@ -168,6 +211,7 @@ A profile file has the format of `d2dx-defaults.cfg`, which describes every sett
 | `-w` | Starts windowed. |
 | `-dxwindowed`, `-dxborderless` | Same as `windowed=true`, `borderless=true`. |
 | `-dxscale2`, `-dxscale3` | Window scale 2 or 3. |
+| `-dxsmoothtextures` | Same as `smoothtextures=true`. |
 | `-dxnoclipcursor`, `-dxnofpsfix`, `-dxnoresmod`, `-dxnowide`, `-dxnovsync`, `-dxnoaa`, `-dxnocompatmodefix`, `-dxnotitlechange`, `-dxnomop` | Same as the matching `[optouts]` keys (`-dxnomop` is `nomotionprediction`). |
 
 Command-line switches are applied after the cfg file.
@@ -193,7 +237,7 @@ msbuild src\d2dx\d2dx.vcxproj /p:Configuration=Release /p:Platform=Win32 /p:Post
 
 The DLL is written to `src\d2dx\Release\glide3x.dll`. Pass `/p:D2DXVersion=<text>` to set the version shown in the menu and in the file properties (default: `dev`). The unit tests are in `src\d2dxtests` (build it the same way and run the result with `vstest.console.exe`).
 
-GitHub Actions builds the DLL and runs the tests on every push. Pushing a tag that starts with `v` (for example `git tag -a v1.1 -m "v1.1"` then `git push origin v1.1`) publishes a release with the DLL, the default cfg, the readme and the license.
+GitHub Actions builds the DLL and runs the tests on every push. Pushing a tag that starts with `v` publishes a release with the DLL, the default cfg, the readme, the license and the list of third-party components. To release a version: give its date in the release history below, commit, then tag it (for example `git tag -a v1.8 -m "v1.8"`) and push the tag (`git push origin v1.8`).
 
 ### Adding a setting
 
@@ -232,26 +276,34 @@ D2DX uses the following third party libraries:
 - The xBRZ scaling algorithm by Zenju (GPL v3).
 - ScaleFX by Sp00kyFox and Anime4K by bloc97 (both MIT).
 - FidelityFX Super Resolution 1.0 and Contrast Adaptive Sharpening algorithms by AMD.
+- ArtCNN by João Chrisóstomo (MIT), NNEDI3 from mpv-prescalers by bjin (LGPL v3) and SMAA by Jorge Jimenez et al. (MIT).
 
 ## Recent release history
 
-Releases `v1.0`, `v1.1`, `v1.2`, `v1.3`, `v1.3.1`, `v1.4`, `v1.5`, `v1.6`, `v1.7` and `v1.8` are from this repository ([sk2001/diablo2](https://github.com/sk2001/diablo2/releases)). The `0.99.x` entries below are from the original [bolrog/d2dx](https://github.com/bolrog/d2dx) project.
+Releases `v1.0`, `v1.1`, `v1.2`, `v1.3`, `v1.3.1`, `v1.4`, `v1.5`, `v1.6` and `v1.7` are from this repository ([sk2001/diablo2](https://github.com/sk2001/diablo2/releases)). The `0.99.x` entries below are from the original [bolrog/d2dx](https://github.com/bolrog/d2dx) project.
 
-### v1.8 (2026-12-26)
-  - Write `d2dx_log.txt`, `d2dx-crash.txt` and `d2dx-diagnostic.txt` in a `logs` folder next to the game.
-  - Add a stutter log, `logs\d2dx_hitches.txt`: each slow frame with where the time went, and a memory and processor summary every minute. It can be turned off (`hitchlog`, Advanced tab).
+### v1.8 (not released yet)
+
+**Added**
+  - Filters: Anime4K L, ArtCNN and NNEDI3 (`filtering` 10, 11 and 12). ArtCNN needs a very fast graphics card.
+  - SMAA anti-aliasing, as an alternative to FXAA (`smaa`).
+  - A log of stutters, `logs\d2dx_hitches.txt`: each slow frame with where the time went, what was read from disk and the filter in use, and a memory and processor summary every minute. It can be turned off (`hitchlog`, Advanced tab).
+  - A guide to the performance of the settings in this readme.
+
+**Changed**
+  - `d2dx_log.txt`, `d2dx-crash.txt` and `d2dx-diagnostic.txt` are written in a `logs` folder next to the game. Each line of the log is dated.
+  - New default settings: SMAA anti-aliasing, and 30 FPS when the window is not focused.
   - Smooth the textures (`smoothtextures`) in the pixel shader instead of on the processor, and allocate only the texture memory that can be used.
-  - Find textures in the cache with a hash table, and use a smaller vertex buffer.
-  - Keep the shadow of a unit with it when the motion prediction list is compacted.
-  - Cut log messages that are too long instead of crashing, and keep the log lines in order.
+  - Find textures in the cache with a hash table, use a smaller vertex buffer, and draw the sharp text pass only in frames that have text.
+  - Motion prediction also applies to cropped, palette shifted and fast unit images, and to up to 512 moving texts.
   - Remove the SIMD lookup, no longer used.
+
+**Fixed**
   - Recover from a graphics driver reset instead of closing the game.
-  - Fix the motion prediction of units with large ids, of texts that only differ at the end, and apply it to more of the unit images.
-  - Smooth up to 512 moving texts, and write the stutter log summary away from the rendering thread.
-  - Draw the sharp text pass only in frames that have text.
-  - Add the Anime4K L, ArtCNN and NNEDI3 filters (`filtering` 10, 11 and 12). ArtCNN needs a very fast graphics card.
-  - Add SMAA as an alternative to FXAA (`smaa`).
-  - Change the default settings: SMAA anti-aliasing, and 30 FPS when the window is not focused.
+  - The frame rate limiter no longer delays a frame that is already far too late.
+  - Keep the shadow of a unit with it when the motion prediction list is compacted.
+  - Motion prediction of units with large ids, and of texts that only differ at the end.
+  - Cut log messages that are too long instead of crashing, keep the log lines in order, and write messages that can repeat only once.
 
 ### v1.7 (2026-12-25)
   - Add an option to smooth textures with Scale2x (`smoothtextures`, Image tab): sprites and scenery are doubled and the game is rendered at twice its size.
