@@ -223,6 +223,9 @@ namespace d2dx
 		void MarkTextSurface(
 			_In_ const Batch& batch);
 
+		void MarkSmoothedTexture(
+			_In_ const Batch& batch);
+
 		const Batch PrepareBatchForSubmit(
 			_In_ Batch batch,
 			_In_ PrimitiveType primitiveType,

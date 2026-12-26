@@ -46,8 +46,7 @@ namespace d2dx
 		virtual TextureCacheLocation UpdateTexture(
 			_In_ const Batch& batch,
 			_In_reads_(tmuDataSize) const uint8_t* tmuData,
-			_In_ uint32_t tmuDataSize,
-			_In_ bool smooth) = 0;
+			_In_ uint32_t tmuDataSize) = 0;
 
 		virtual void Draw(
 			_In_ const Batch& batch,

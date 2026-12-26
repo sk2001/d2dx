@@ -21,7 +21,6 @@
 #include "Utils.h"
 #include "TextureCache.h"
 #include "TextureCachePolicyBitPmru.h"
-#include "Scale2x.h"
 
 using namespace d2dx;
 using namespace std;
@@ -33,23 +32,15 @@ TextureCache::TextureCache(
 	uint32_t capacity,
 	uint32_t texturesPerAtlas,
 	ID3D11Device* device,
-	const std::shared_ptr<ISimd>& simd,
-	int32_t scale)
+	const std::shared_ptr<ISimd>& simd)
 {
 	assert(_atlasCount <= 4);
 
 	_width = width;
 	_height = height;
 	_capacity = capacity;
-	_texturesPerAtlas = texturesPerAtlas;
-	_scale = scale;
-
-	if (scale > 1)
-	{
-		/* Scaled textures take four times the memory, so no more slices are allocated than can be used. */
-		_texturesPerAtlas = min(texturesPerAtlas, capacity);
-		_scaledPixels.resize((size_t)width * height * scale * scale);
-	}
+	/* No more slices are allocated than can be used: the game is a 32-bit process. */
+	_texturesPerAtlas = min(texturesPerAtlas, capacity);
 	_atlasCount = (int32_t)max(1, capacity / _texturesPerAtlas);
 	_policy = TextureCachePolicyBitPmru(capacity, simd);
 
@@ -58,15 +49,15 @@ TextureCache::TextureCache(
 	CD3D11_TEXTURE2D_DESC desc
 	{
 		DXGI_FORMAT_R8_UINT,
-		(UINT)(width * scale),
-		(UINT)(height * scale),
+		(UINT)width,
+		(UINT)height,
 		_texturesPerAtlas,
 		1U,
 		D3D11_BIND_SHADER_RESOURCE,
 		D3D11_USAGE_DEFAULT
 	};
 
-	for (int32_t partition = 0; partition < (scale > 1 ? _atlasCount : 4); ++partition)
+	for (int32_t partition = 0; partition < _atlasCount; ++partition)
 	{
 		D2DX_CHECK_HR(device->CreateTexture2D(&desc, nullptr, &_textures[partition]));
 		D2DX_CHECK_HR(device->CreateShaderResourceView(_textures[partition].Get(), NULL, _srvs[partition].GetAddressOf()));
@@ -79,7 +70,7 @@ TextureCache::TextureCache(
 
 uint32_t TextureCache::GetMemoryFootprint() const
 {
-	return _width * _height * _scale * _scale * _texturesPerAtlas * _atlasCount;
+	return _width * _height * _texturesPerAtlas * _atlasCount;
 }
 
 _Use_decl_annotations_
@@ -102,8 +93,7 @@ TextureCacheLocation TextureCache::InsertTexture(
 	uint32_t contentKey,
 	const Batch& batch,
 	const uint8_t* tmuData,
-	uint32_t tmuDataSize,
-	bool smooth)
+	uint32_t tmuDataSize)
 {
 	assert(batch.IsValid() && batch.GetTextureWidth() > 0 && batch.GetTextureHeight() > 0);
 
@@ -119,28 +109,14 @@ TextureCacheLocation TextureCache::InsertTexture(
 	CD3D11_BOX box;
 	box.left = 0;
 	box.top = 0;
-	box.right = batch.GetTextureWidth() * _scale;
-	box.bottom = batch.GetTextureHeight() * _scale;
+	box.right = batch.GetTextureWidth();
+	box.bottom = batch.GetTextureHeight();
 	box.front = 0;
 	box.back = 1;
 
 	const uint8_t* pData = tmuData + batch.GetTextureStartAddress();
 
-	if (_scale == 2)
-	{
-		if (smooth)
-		{
-			Scale2x(pData, batch.GetTextureWidth(), batch.GetTextureHeight(), _scaledPixels.data());
-		}
-		else
-		{
-			Double(pData, batch.GetTextureWidth(), batch.GetTextureHeight(), _scaledPixels.data());
-		}
-
-		pData = _scaledPixels.data();
-	}
-
-	_deviceContext->UpdateSubresource(_textures[replacementIndex / _texturesPerAtlas].Get(), replacementIndex & (_texturesPerAtlas - 1), &box, pData, batch.GetTextureWidth() * _scale, 0);
+	_deviceContext->UpdateSubresource(_textures[replacementIndex / _texturesPerAtlas].Get(), replacementIndex & (_texturesPerAtlas - 1), &box, pData, batch.GetTextureWidth(), 0);
 #endif
 
 	return { (int16_t)(replacementIndex / _texturesPerAtlas), (int16_t)(replacementIndex & (_texturesPerAtlas - 1)) };

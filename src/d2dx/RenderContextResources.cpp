@@ -58,11 +58,10 @@ RenderContextResources::RenderContextResources(
 	uint32_t cbSizeBytes,
 	Size framebufferSize,
 	ID3D11Device* device,
-	const std::shared_ptr<ISimd>& simd,
-	int32_t textureScale)
+	const std::shared_ptr<ISimd>& simd)
 {
 	CreateTexture1Ds(device);
-	CreateTextureCaches(device, simd, textureScale);
+	CreateTextureCaches(device, simd);
 	CreateVideoTextures(device);
 	CreateShadersAndInputLayout(device);
 	CreateRasterizerState(device);
@@ -249,13 +248,9 @@ void RenderContextResources::CreateTexture1Ds(
 _Use_decl_annotations_
 void RenderContextResources::CreateTextureCaches(
 	ID3D11Device* device,
-	const std::shared_ptr<ISimd>& simd,
-	int32_t textureScale)
+	const std::shared_ptr<ISimd>& simd)
 {
-	static const uint32_t unscaledCapacities[7] = { 512, 1024, 2048, 2048, 1024, 512, 1024 };
-	/* Fewer of the largest textures when they are scaled: the game is a 32-bit process. */
-	static const uint32_t scaledCapacities[7] = { 512, 1024, 2048, 2048, 1024, 256, 512 };
-	const uint32_t* capacities = textureScale > 1 ? scaledCapacities : unscaledCapacities;
+	static const uint32_t capacities[7] = { 512, 1024, 2048, 2048, 1024, 512, 1024 };
 
 	const uint32_t texturesPerAtlas = DetermineMaxTextureArraySize(device);
 	D2DX_LOG("The device supports %u textures per atlas.", texturesPerAtlas);
@@ -272,7 +267,7 @@ void RenderContextResources::CreateTextureCaches(
 			height = 128;
 		}
 
-		_textureCaches[i] = std::make_unique<TextureCache>(width, height, capacities[i], texturesPerAtlas, device, simd, textureScale);
+		_textureCaches[i] = std::make_unique<TextureCache>(width, height, capacities[i], texturesPerAtlas, device, simd);
 
 		D2DX_DEBUG_LOG("Creating texture cache for %i x %i with capacity %u (%u kB).", width, height, capacities[i], _textureCaches[i]->GetMemoryFootprint() / 1024);
 

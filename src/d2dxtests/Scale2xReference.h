@@ -22,23 +22,9 @@
 
 namespace d2dx
 {
-	/* Doubles the size of a texture by repeating each pixel: it looks as it did, for text. */
-	inline void Double(
-		_In_reads_(width * height) const uint8_t* src,
-		_In_ int32_t width,
-		_In_ int32_t height,
-		_Out_writes_(width * height * 4) uint8_t* dst)
-	{
-		for (int32_t y = 0; y < height * 2; ++y)
-		{
-			for (int32_t x = 0; x < width * 2; ++x)
-			{
-				dst[y * width * 2 + x] = src[(y / 2) * width + x / 2];
-			}
-		}
-	}
-
 	/*
+		The reference for GamePS.hlsl, which applies the same rule while drawing.
+
 		Doubles the size of a palettized texture with the Scale2x (EPX) rule. It only copies existing
 		indices, so palettes and the chroma key keep working. dst receives width*2 x height*2 bytes.
 		Pixels outside the texture are taken to be the same as the nearest one inside it.

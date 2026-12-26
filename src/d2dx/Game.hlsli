@@ -31,6 +31,7 @@ struct GameVSOutput
 	noperspective float2 tc : TEXCOORD0;
 	noperspective float4 color : COLOR0;
 	nointerpolation uint4 atlasIndex_paletteIndex_surfaceId_flags : TEXCOORD1;
+	nointerpolation uint2 smoothedSize : TEXCOORD2; // texture size, or 0 if it is not smoothed
 };
 
 typedef GameVSOutput GamePSInput;

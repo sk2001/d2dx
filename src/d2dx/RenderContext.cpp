@@ -291,8 +291,7 @@ RenderContext::RenderContext(
 			16 * sizeof(Constants),
 			renderTargetSize * _textureScale,
 			_device.Get(),
-			simd,
-			_textureScale);
+			simd);
 
 	SetRasterizerState(_resources->GetRasterizerState(true));
 	_deviceContext->IASetInputLayout(_resources->GetInputLayout());
@@ -787,16 +786,14 @@ _Use_decl_annotations_
 TextureCacheLocation RenderContext::UpdateTexture(
 	const Batch& batch,
 	const uint8_t* tmuData,
-	uint32_t tmuDataSize,
-	bool smooth)
+	uint32_t tmuDataSize)
 {
 	if (!batch.IsValid())
 	{
 		return { -1, -1 };
 	}
 
-	/* An unsmoothed copy (text) is cached apart from a smoothed one of the same pixels. */
-	const uint32_t contentKey = _textureScale > 1 && !smooth ? batch.GetHash() ^ 0x5a5a5a5a : batch.GetHash();
+	const uint32_t contentKey = batch.GetHash();
 
 	ITextureCache* atlas = GetTextureCache(batch);
 
@@ -805,8 +802,8 @@ TextureCacheLocation RenderContext::UpdateTexture(
 	if (tcl._textureAtlas < 0)
 	{
 		ScopedFrameTimer timer{ FrameTimer::Upload };
-		FrameMonitor::Instance().AddUpload(batch.GetTextureWidth() * batch.GetTextureHeight() * _textureScale * _textureScale);
-		tcl = atlas->InsertTexture(contentKey, batch, tmuData, tmuDataSize, smooth);
+		FrameMonitor::Instance().AddUpload(batch.GetTextureWidth() * batch.GetTextureHeight());
+		tcl = atlas->InsertTexture(contentKey, batch, tmuData, tmuDataSize);
 	}
 
 	return tcl;

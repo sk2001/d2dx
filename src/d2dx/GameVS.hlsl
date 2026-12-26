@@ -25,7 +25,9 @@ void main(
 {
 	float2 unitPos = float2(vs_in.pos) * c_invScreenSize - 0.5;
 	vs_out.pos = unitPos.xyxx * float4(2, -2, 0, 0) + float4(0, 0, 0, 1);
-	vs_out.tc = vs_in.texCoord * c_textureScale.x;
+	vs_out.tc = (vs_in.texCoord & 511) * c_textureScale.x;
+	const uint2 sizeCode = uint2(vs_in.texCoord) >> 9;
+	vs_out.smoothedSize = sizeCode > 0 ? 1u << (sizeCode - 1) : 0;
 	vs_out.color = vs_in.color;
 	vs_out.atlasIndex_paletteIndex_surfaceId_flags.x = vs_in.misc.x & 4095;
 	vs_out.atlasIndex_paletteIndex_surfaceId_flags.y = (vs_in.misc.x >> 12) | ((vs_in.misc.y & 0x8000) ? 0x10 : 0);

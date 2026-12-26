@@ -802,6 +802,22 @@ void D2DXContext::MarkTextSurface(
 }
 
 _Use_decl_annotations_
+void D2DXContext::MarkSmoothedTexture(
+	const Batch& batch)
+{
+	/* In-game text is left as it is. */
+	if (_isDrawingText || !_options.GetFlag(OptionsFlag::SmoothTextures))
+	{
+		return;
+	}
+
+	for (uint32_t i = 0; i < batch.GetVertexCount(); ++i)
+	{
+		_vertices.items[batch.GetStartVertex() + i].SetSmoothedTextureSize(batch.GetTextureWidth(), batch.GetTextureHeight());
+	}
+}
+
+_Use_decl_annotations_
 const Batch D2DXContext::PrepareBatchForSubmit(
 	Batch batch,
 	PrimitiveType primitiveType,
@@ -810,7 +826,7 @@ const Batch D2DXContext::PrepareBatchForSubmit(
 {
 	auto gameAddress = _gameHelper->IdentifyGameAddress(gameContext);
 
-	auto tcl = _renderContext->UpdateTexture(batch, _glideState.tmuMemory.items, _glideState.tmuMemory.capacity, !_isDrawingText);
+	auto tcl = _renderContext->UpdateTexture(batch, _glideState.tmuMemory.items, _glideState.tmuMemory.capacity);
 
 	if (tcl._textureAtlas < 0)
 	{
@@ -927,6 +943,7 @@ void D2DXContext::OnDrawVertexArray(
 
 	_surfaceIdTracker.UpdateBatchSurfaceId(batch, _majorGameState, _gameSize, &_vertices.items[batch.GetStartVertex()], batch.GetVertexCount());
 	MarkTextSurface(batch);
+	MarkSmoothedTexture(batch);
 
 	assert(_batchCount < _batches.capacity);
 	_batches.items[_batchCount++] = batch;
@@ -984,6 +1001,7 @@ void D2DXContext::OnDrawVertexArrayContiguous(
 
 	_surfaceIdTracker.UpdateBatchSurfaceId(batch, _majorGameState, _gameSize, &_vertices.items[batch.GetStartVertex()], batch.GetVertexCount());
 	MarkTextSurface(batch);
+	MarkSmoothedTexture(batch);
 
 	assert(_batchCount < _batches.capacity);
 	_batches.items[_batchCount++] = batch;

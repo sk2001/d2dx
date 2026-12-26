@@ -105,6 +105,16 @@ namespace d2dx
 			_t = static_cast<int16_t>(t);
 		}
 
+		/*
+			Asks the pixel shader to smooth the texture of this vertex with Scale2x. Its size, needed to stay
+			inside it, goes in the unused high bits of the texture coordinates. To be called after SetTexcoord.
+		*/
+		inline void SetSmoothedTextureSize(int32_t width, int32_t height) noexcept
+		{
+			_s = static_cast<int16_t>((_s & 511) | (SizeCode(width) << 9));
+			_t = static_cast<int16_t>((_t & 511) | (SizeCode(height) << 9));
+		}
+
 		inline uint32_t GetColor() const noexcept
 		{
 			return _color;
@@ -121,6 +131,17 @@ namespace d2dx
 		}
 
 	private:
+		/* 1 + log2 of a power of two, so that 0 means "do not smooth". */
+		static int32_t SizeCode(int32_t size) noexcept
+		{
+			int32_t code = 0;
+			for (; size > 0; size >>= 1)
+			{
+				++code;
+			}
+			return code;
+		}
+
 		int16_t _x;
 		int16_t _y;
 		int16_t _s;

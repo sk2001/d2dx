@@ -22,6 +22,34 @@
 Texture2DArray<uint> tex : register(t0);
 Texture1DArray palette : register(t1);
 
+uint Fetch(int2 texel, uint atlasIndex)
+{
+	return tex.Load(int4(texel, atlasIndex, 0));
+}
+
+/*
+	Scale2x (EPX), applied while drawing: the screen has two pixels per texel in each direction, and each
+	of them may take the index of the two neighbors on its side. Pixels outside the texture are taken to
+	be the same as the nearest one inside it.
+*/
+uint FetchSmoothed(int2 doubled, int2 size, uint atlasIndex)
+{
+	const int2 texel = doubled >> 1;
+	const int2 side = doubled & 1;
+	const int2 last = size - 1;
+
+	const uint b = Fetch(int2(texel.x, max(texel.y - 1, 0)), atlasIndex);
+	const uint d = Fetch(int2(max(texel.x - 1, 0), texel.y), atlasIndex);
+	const uint e = Fetch(texel, atlasIndex);
+	const uint f = Fetch(int2(min(texel.x + 1, last.x), texel.y), atlasIndex);
+	const uint h = Fetch(int2(texel.x, min(texel.y + 1, last.y)), atlasIndex);
+
+	const uint vertical = side.y ? h : b;
+	const uint horizontal = side.x ? f : d;
+
+	return b != h && d != f && horizontal == vertical ? horizontal : e;
+}
+
 void main(
 	in GamePSInput ps_in,
 	out GamePSOutput ps_out)
@@ -31,7 +59,10 @@ void main(
 	const uint surfaceId = ps_in.atlasIndex_paletteIndex_surfaceId_flags.z;
 	const uint paletteIndex = ps_in.atlasIndex_paletteIndex_surfaceId_flags.y;
 
-	const uint indexedColor = tex.Load(int4(ps_in.tc, atlasIndex, 0));
+	const int textureScale = int(c_textureScale.x);
+	const uint indexedColor = textureScale > 1 && ps_in.smoothedSize.x > 0 ?
+		FetchSmoothed(int2(ps_in.tc), int2(ps_in.smoothedSize), atlasIndex) :
+		Fetch(int2(uint2(ps_in.tc) / uint(textureScale)), atlasIndex);
 
 	if (chromaKeyEnabled && indexedColor == 0)
 		discard;
