@@ -8,7 +8,8 @@ the same name in [sk2001/d2dx](https://github.com/sk2001/d2dx).
 | Component | Used for | License | Where |
 |---|---|---|---|
 | [Dear ImGui](https://github.com/ocornut/imgui) 1.93.1 | In-game settings menu | MIT | `thirdparty/imgui/LICENSE.txt` |
-| SGD2FreeRes 3.0.2.0 by Mir Drualga | Built-in resolution mod (embedded in the DLL and loaded by D2DX) | GNU Affero General Public License v3 or later, with additional permissions for use with Diablo II | `thirdparty/sgd2freeres/SGD2FreeRes - LICENSE.md`, `SGD2FreeRes - COPYING`; [source of 3.0.2.0](https://github.com/mir-diablo-ii-tools/SlashGaming-Diablo-II-Free-Resolution/tree/3.0.2.0) |
+| SGD2FreeRes 3.0.2.0 by Mir Drualga | Built-in resolution mod (embedded in the DLL and loaded by D2DX) | GNU Affero General Public License v3 or later, with additional permissions for use with Diablo II | `thirdparty/sgd2freeres/SGD2FreeRes - LICENSE.md`, `SGD2FreeRes - COPYING`; [source of 3.0.2.0](https://github.com/mir-diablo-ii-tools/SlashGaming-Diablo-II-Free-Resolution/tree/3.0.2.0); the DLL is modified, see `thirdparty/sgd2freeres/MODIFICATIONS.md` |
+| [RapidJSON](https://github.com/Tencent/rapidjson) by Tencent and Milo Yip | Used inside SGD2FreeRes | MIT | `thirdparty/sgd2freeres/rapidjson - license.txt` |
 | [Microsoft Detours](https://github.com/microsoft/Detours) 4.0.1 | Hooking of Windows and game functions | MIT | `thirdparty/detours/` (headers and libraries) |
 | [tomlc17](https://github.com/cktan/tomlc17) R261116 | Reading `d2dx.cfg` | MIT | `tomlc17-LICENSE.txt` |
 | PocketLzma by Robin Berg Pettersen | Decompressing the embedded resolution mod | BSD 2-Clause | `thirdparty/pocketlzma/pocketlzma-LICENSE.txt` |
