@@ -24,7 +24,7 @@ float2 main(
 	const int2 p = int2(position.xy);
 	const float id = idTexture.Load(int3(p, 0));
 
-	/* As with FXAA, only the outlines of the things drawn are smoothed, not what is inside them. */
+	/* Only the outlines of the things drawn are smoothed, not what is inside them. */
 	bool isOutline = false;
 	for (int y = -1; y <= 1; ++y)
 	{

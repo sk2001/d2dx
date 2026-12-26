@@ -234,7 +234,6 @@ namespace d2dxtests
 			Assert::IsTrue(options.GetScaling() == ScalingMode::Proportional);
 			Assert::AreEqual(0, options.GetScanlines());
 			Assert::AreEqual(30, options.GetBackgroundFpsLimit());
-			Assert::IsTrue(options.GetFlag(OptionsFlag::Smaa));
 			Assert::AreEqual(97, options.GetUiScale());
 
 			options.SetScaling((ScalingMode)9);

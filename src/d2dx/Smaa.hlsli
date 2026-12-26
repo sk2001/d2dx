@@ -35,7 +35,7 @@ static float4 smaaMetrics;
 #define SMAAGather(tex, coord) tex.Gather(BilinearSampler, coord, 0)
 #include "../../thirdparty/smaa/SMAA.hlsl"
 
-/* Interface and text are left as they are, as with FXAA. */
+/* Interface and text are left as they are. */
 bool IsInterface(float id)
 {
 	return id >= 16381.5 / 16383.0;

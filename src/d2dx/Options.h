@@ -50,7 +50,6 @@ namespace d2dx
 		AutoFpsLimit,
 		FpsGraph,
 		HitchLog, /* d2dx_hitches.txt, see FrameMonitor */
-		Smaa, /* SMAA instead of FXAA, when anti-aliasing is on */
 
 		Count
 	};

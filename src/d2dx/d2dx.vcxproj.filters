@@ -22,9 +22,6 @@
     <FxCompile Include="GammaPS.hlsl">
       <Filter>shaders</Filter>
     </FxCompile>
-    <FxCompile Include="ResolveAA.hlsl">
-      <Filter>shaders</Filter>
-    </FxCompile>
     <FxCompile Include="DisplayBilinearScalePS.hlsl">
       <Filter>shaders</Filter>
     </FxCompile>
@@ -234,9 +231,6 @@
     <None Include="Constants.hlsli">
       <Filter>shaders</Filter>
     </None>
-    <None Include="FXAA.hlsli">
-      <Filter>shaders</Filter>
-    </None>
     <None Include="Game.hlsli">
       <Filter>shaders</Filter>
     </None>
@@ -254,9 +248,6 @@
     </None>
   </ItemGroup>
   <ItemGroup>
-    <Text Include="ResolveAA_dxbc.txt">
-      <Filter>shaders</Filter>
-    </Text>
     <Text Include="GamePS_dxbc.txt">
       <Filter>shaders</Filter>
     </Text>

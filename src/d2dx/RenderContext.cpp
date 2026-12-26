@@ -411,46 +411,15 @@ void RenderContext::Present()
 
 	_deviceContext->Draw(vertexCount, startVertexLocation);
 
-	const bool antiAliasing = !_d2dxContext->GetOptions().GetFlag(OptionsFlag::NoAntiAliasing);
-	const bool smaa = antiAliasing && _d2dxContext->GetOptions().GetFlag(OptionsFlag::Smaa) && DrawSmaa();
-
-	if (antiAliasing && !smaa)
-	{
-		SetShaderState(
-			nullptr,
-			nullptr,
-			nullptr,
-			nullptr);
-
-		SetRenderTargets(
-			_resources->GetFramebufferRtv(RenderContextFramebuffer::Game),
-			nullptr);
-
-		_deviceContext->ClearRenderTargetView(_resources->GetFramebufferRtv(RenderContextFramebuffer::Game), color);
-		UpdateViewport({ 0,0,GetInternalSize().width, GetInternalSize().height });
-
-		SetShaderState(
-			_resources->GetVertexShader(RenderContextVertexShader::Display),
-			_resources->GetPixelShader(RenderContextPixelShader::ResolveAA),
-			_resources->GetFramebufferSrv(RenderContextFramebuffer::GammaCorrected),
-			_resources->GetFramebufferSrv(RenderContextFramebuffer::SurfaceId));
-
-		startVertexLocation = _vbWriteIndex;
-		vertexCount = UpdateVerticesWithFullScreenTriangle(
-			GetInternalSize(),
-			_resources->GetFramebufferSize(),
-			{ 0,0,GetInternalSize().width, GetInternalSize().height });
-
-		_deviceContext->Draw(vertexCount, startVertexLocation);
-	}
+	/* SMAA draws into the game framebuffer; without it, the gamma corrected image is used as it is. */
+	const bool antiAliased = !_d2dxContext->GetOptions().GetFlag(OptionsFlag::NoAntiAliasing) && DrawSmaa();
 
 	SetRasterizerState(_resources->GetRasterizerState(false));
 
 	const FilteringOption filtering = _d2dxContext->GetOptions().GetFiltering();
 
-	ID3D11ShaderResourceView* gameImage = _d2dxContext->GetOptions().GetFlag(OptionsFlag::NoAntiAliasing) ?
-		_resources->GetFramebufferSrv(RenderContextFramebuffer::GammaCorrected) :
-		_resources->GetFramebufferSrv(RenderContextFramebuffer::Game);
+	ID3D11ShaderResourceView* gameImage = _resources->GetFramebufferSrv(
+		antiAliased ? RenderContextFramebuffer::Game : RenderContextFramebuffer::GammaCorrected);
 
 	Size upscaledSize{ 0, 0 };
 	ID3D11ShaderResourceView* upscaledImage = UpscaleGameImage(filtering, gameImage, &upscaledSize);

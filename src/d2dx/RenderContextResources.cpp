@@ -74,7 +74,6 @@
 #include "GameVS_cso.h"
 #include "VideoPS_cso.h"
 #include "GammaPS_cso.h"
-#include "ResolveAA_cso.h"
 #include "Metrics.h"
 
 using namespace d2dx;
@@ -297,9 +296,6 @@ void RenderContextResources::CreateShadersAndInputLayout(
 
 	D2DX_CHECK_HR(
 		device->CreatePixelShader(GammaPS_cso, ARRAYSIZE(GammaPS_cso), NULL, &_pixelShaders[(int32_t)RenderContextPixelShader::Gamma]));
-
-	D2DX_CHECK_HR(
-		device->CreatePixelShader(ResolveAA_cso, ARRAYSIZE(ResolveAA_cso), NULL, &_pixelShaders[(int32_t)RenderContextPixelShader::ResolveAA]));
 
 	D3D11_INPUT_ELEMENT_DESC inputElementDescs[4] =
 	{

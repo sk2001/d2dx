@@ -23,7 +23,6 @@ the same name in [sk2001/d2dx](https://github.com/sk2001/d2dx).
 | NNEDI3 (nns64, win8x4) from [mpv-prescalers](https://github.com/bjin/mpv-prescalers) by bjin | The NNEDI3 filter | LGPL-3.0 | headers of `src/d2dx/Nnedi3*.hlsl` |
 | [SMAA](https://github.com/iryoku/smaa) by Jorge Jimenez et al. | The SMAA anti-aliasing | MIT | `thirdparty/smaa/LICENSE.txt` |
 | ProggyClean and ProggyForever fonts by Tristan Grimmer and others | The text of the menu | MIT | comments in `thirdparty/imgui/imgui_draw.cpp` |
-| FXAA 3.11 by Timothy Lottes (NVIDIA) | The anti-aliasing | Notice of NVIDIA | header of `src/d2dx/FXAA.hlsli` |
 | Catmull-Rom filtering by TheRealMJP | The Catmull-Rom filter | MIT | comment in `src/d2dx/DisplayCatmullRomScalePS.hlsl` |
 | 3dfx Glide 3 headers | Definitions of the Glide API that D2DX implements | 3dfx Interactive header notice, kept as in the original D2DX project | `thirdparty/glide3/` |
 

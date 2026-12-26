@@ -168,7 +168,7 @@ Options::Options()
 	for (OptionsFlag flag : {
 		OptionsFlag::Frameless, OptionsFlag::Borderless, OptionsFlag::RememberPosition,
 		OptionsFlag::AllowOversize, OptionsFlag::SmoothTextures,
-		OptionsFlag::ShowFps, OptionsFlag::FpsGraph, OptionsFlag::NoClipCursor, OptionsFlag::HitchLog, OptionsFlag::Smaa })
+		OptionsFlag::ShowFps, OptionsFlag::FpsGraph, OptionsFlag::NoClipCursor, OptionsFlag::HitchLog })
 	{
 		SetFlag(flag, true);
 	}
@@ -253,7 +253,6 @@ namespace
 		INT_OPTION("game", "brightness", o.GetBrightness(), o.SetBrightness(v)),
 		INT_OPTION("game", "contrast", o.GetContrast(), o.SetContrast(v)),
 		FLAG_OPTION("game", "hitchlog", OptionsFlag::HitchLog, nullptr, true),
-		FLAG_OPTION("game", "smaa", OptionsFlag::Smaa, nullptr, true),
 
 		HOTKEY_OPTION("menu", HotkeyAction::Menu),
 		HOTKEY_OPTION("screenshot", HotkeyAction::Screenshot),

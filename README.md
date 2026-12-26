@@ -125,7 +125,6 @@ A profile file has the format of `d2dx-defaults.cfg`, which describes every sett
 | `oversize` | `true` | Experimental: lets the game size exceed the desktop size. |
 | `smoothtextures` | `true` | Smooths sprites and scenery with Scale2x and renders the game at twice its size. In-game text is left as it is. Uses more graphics power. Applies at the next start. |
 | `hitchlog` | `true` | Logs the slow frames of a game in `logs\d2dx_hitches.txt` (see below). Advanced tab of the menu. |
-| `smaa` | `true` | Uses SMAA instead of FXAA for anti-aliasing (unless `noaa`). Image tab of the menu. |
 | `fpslimit` | `0` | Frame-rate cap. `0` means no limit. |
 | `autofpslimit` | `false` | Caps the frame rate at the refresh rate of the monitor minus 3 (for example 117 on a 120 Hz screen), which keeps variable refresh rate engaged. Combined with `fpslimit` (the lower one applies). |
 | `backgroundfpslimit` | `30` | Frame-rate cap while the window is not focused, 30 to 240. `0` means no limit. Only the display is slowed down, not the game logic. |
@@ -163,7 +162,7 @@ A profile file has the format of `d2dx-defaults.cfg`, which describes every sett
 
 ### Performance of the settings
 
-The figures below were measured on one laptop (NVIDIA GeForce RTX 3060 Laptop) with a simple test scene: a game size of 800x600, `smaa` off and no vertical sync. They are a way to compare the settings, not a promise: on a hot laptop the same filter took up to twice as long, and a game size of 1068x600 (the default) has about a third more pixels. At 120 FPS a frame must take less than 8.3 ms, at 60 FPS less than 16.7 ms.
+The figures below were measured on one laptop (NVIDIA GeForce RTX 3060 Laptop) with a simple test scene: a game size of 800x600, anti-aliasing with FXAA, since replaced by SMAA, and no vertical sync. They are a way to compare the settings, not a promise: on a hot laptop the same filter took up to twice as long, and a game size of 1068x600 (the default) has about a third more pixels. At 120 FPS a frame must take less than 8.3 ms, at 60 FPS less than 16.7 ms.
 
 **Filters** (`filtering`), in milliseconds per frame for the whole frame:
 
@@ -185,8 +184,7 @@ In a real game at 1068x600 with smoothed textures, on the same laptop, ArtCNN ra
 | Setting | Effect on performance |
 |---|---|
 | `smoothtextures` | Costs little with the simple filters. It makes the game image four times larger, so it multiplies the work of the neural network filters (see the table). Turn it off first when one of them is too slow. |
-| `smaa` | About 0.1 ms more than FXAA. |
-| `noaa` | Saves the small cost of FXAA or SMAA. |
+| `noaa` | Saves the small cost of the anti-aliasing (SMAA). |
 | `sharpness` | One more pass over the image (not measured). |
 | `fpslimit`, `autofpslimit` | Fewer frames to draw, so less work for the processor and the graphics card, and less heat. With vertical sync, a limit under the refresh rate of a screen without variable refresh rate can cause a regular judder. |
 | `backgroundfpslimit` | The same, while the window is not focused. |
@@ -197,8 +195,8 @@ In a real game at 1068x600 with smoothed textures, on the same laptop, ArtCNN ra
 
 | Goal | Settings |
 |---|---|
-| Good quality at 120 FPS | The defaults: `filtering=9`, `smoothtextures=true`, `smaa=true`. |
-| A cooler, quieter computer, or integrated graphics | `filtering=3`, `smoothtextures=false`, `smaa=false`, `fpslimit=60`. |
+| Good quality at 120 FPS | The defaults: `filtering=9`, `smoothtextures=true`. |
+| A cooler, quieter computer, or integrated graphics | `filtering=3`, `smoothtextures=false`, `fpslimit=60`. |
 | A heavier filter | `filtering=10` or `12`, with `fpslimit=60` if the frame rate is irregular. |
 
 To find what slows your game down, look at `logs\d2dx_hitches.txt`: each slow frame names the filter in use.
@@ -267,7 +265,6 @@ D2DX uses the following third party libraries:
 - FNV1a hash reference implementation, which is in the public domain.
 - Detours by Microsoft.
 - SGD2FreeRes by Mir Drualga, licensed under Affero GPL v3.
-- FXAA implementation by Timothy Lottes. (This software contains source code provided by NVIDIA Corporation.)
 - stb_image by Sean Barrett
 - pocketlzma by Robin Berg Pettersen
 - 9-tap Catmull-Rom texture filtering by TheRealMJP.
@@ -285,14 +282,14 @@ Releases `v1.0`, `v1.1`, `v1.2`, `v1.3`, `v1.3.1`, `v1.4`, `v1.5`, `v1.6` and `v
 
 **Added**
   - Filters: Anime4K L, ArtCNN and NNEDI3 (`filtering` 10, 11 and 12). ArtCNN needs a very fast graphics card.
-  - SMAA anti-aliasing, as an alternative to FXAA (`smaa`).
+  - SMAA anti-aliasing replaces FXAA.
   - A log of stutters, `logs\d2dx_hitches.txt`: each slow frame with where the time went, what was read from disk and the filter in use, and a memory and processor summary every minute. It can be turned off (`hitchlog`, Advanced tab).
   - A guide to the performance of the settings in this readme.
   - The license texts of the included components in `THIRD-PARTY-LICENSES.txt`.
 
 **Changed**
   - `d2dx_log.txt`, `d2dx-crash.txt` and `d2dx-diagnostic.txt` are written in a `logs` folder next to the game. Each line of the log is dated.
-  - New default settings: SMAA anti-aliasing, and 30 FPS when the window is not focused.
+  - New default setting: 30 FPS when the window is not focused.
   - Smooth the textures (`smoothtextures`) in the pixel shader instead of on the processor, and allocate only the texture memory that can be used.
   - Find textures in the cache with a hash table, use a smaller vertex buffer, and draw the sharp text pass only in frames that have text.
   - Motion prediction also applies to cropped, palette shifted and fast unit images, and to up to 512 moving texts.

@@ -489,7 +489,7 @@ void D2DXContext::OnBufferSwap()
 	FrameMonitor& frameMonitor = FrameMonitor::Instance();
 	frameMonitor.SetEnabled(_options.GetFlag(OptionsFlag::HitchLog));
 	frameMonitor.SetImageSettings((int32_t)_options.GetFiltering(),
-		_options.GetFlag(OptionsFlag::Smaa) && !_options.GetFlag(OptionsFlag::NoAntiAliasing));
+		!_options.GetFlag(OptionsFlag::NoAntiAliasing));
 	frameMonitor.AddTime(FrameTimer::Swap, swapStart);
 	frameMonitor.EndFrame(
 		_majorGameState == MajorGameState::InGame,

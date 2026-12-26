@@ -46,7 +46,6 @@ namespace d2dx
 		DisplayNonintegerScale = 4,
 		DisplayBilinearScale = 5,
 		DisplayCatmullRomScale = 6,
-		ResolveAA = 7,
 		DisplayXbrScale = 8,
 		DisplayFsrEasuScale = 9,
 		DisplayXbrzScale = 10,
