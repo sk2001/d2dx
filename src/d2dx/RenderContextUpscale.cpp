@@ -81,7 +81,7 @@ ID3D11ShaderResourceView* RenderContext::UpscaleGameImage(
 	_upscaleFactor = 1;
 	*upscaledSize = { 0, 0 };
 
-	const int32_t factor = filtering == FilteringOption::ScaleFx ? 3 : (filtering == FilteringOption::Anime4k || filtering == FilteringOption::Anime4kL || filtering == FilteringOption::ArtCnn ? 2 : 1);
+	const int32_t factor = filtering == FilteringOption::ScaleFx ? 3 : (filtering == FilteringOption::Anime4k || filtering == FilteringOption::Anime4kL || filtering == FilteringOption::ArtCnn || filtering == FilteringOption::Nnedi3 ? 2 : 1);
 
 	/* The display vertices carry the height of their source in 12 bits. */
 	if (factor == 1 || GetInternalSize().height * factor > 4095)
@@ -89,12 +89,18 @@ ID3D11ShaderResourceView* RenderContext::UpscaleGameImage(
 		return nullptr;
 	}
 
-	const int32_t passTextureCount = filtering == FilteringOption::Anime4kL ? 5 : (filtering == FilteringOption::ArtCnn ? 4 : (factor == 3 ? 3 : 2));
+	const int32_t passTextureCount = filtering == FilteringOption::Anime4kL ? 5 : (filtering == FilteringOption::ArtCnn ? 4 : (factor == 3 || filtering == FilteringOption::Nnedi3 ? 3 : 2));
 
 	for (int32_t i = 0; i < passTextureCount; ++i)
 	{
 		/* ArtCNN keeps 16 features for each pixel in a block of 2x2 texels, except in its last pass. */
-		const Size size = filtering == FilteringOption::ArtCnn && i < 3 ? GetInternalSize() * 2 : GetInternalSize();
+		Size size = filtering == FilteringOption::ArtCnn && i < 3 ? GetInternalSize() * 2 : GetInternalSize();
+
+		/* NNEDI3 doubles the height first, then the width. */
+		if (filtering == FilteringOption::Nnedi3 && i > 0)
+		{
+			size.height *= 2;
+		}
 
 		if (!PrepareTexture(_passTextures[i], size, DXGI_FORMAT_R16G16B16A16_FLOAT))
 		{
@@ -145,6 +151,18 @@ ID3D11ShaderResourceView* RenderContext::UpscaleGameImage(
 		DrawPass(RenderContextPixelShader::ArtCnnConv5, t[2].srv.Get(), nullptr, t[1]);
 		DrawPass(RenderContextPixelShader::ArtCnnConv6, t[0].srv.Get(), t[1].srv.Get(), t[3]);
 		DrawPass(RenderContextPixelShader::ArtCnnDepthToSpace, t[3].srv.Get(), gameImage, _upscaledImage);
+	}
+	else if (filtering == FilteringOption::Nnedi3)
+	{
+		DrawPass(RenderContextPixelShader::Nnedi3Y, gameImage, nullptr, t[0]);
+		DrawPass(RenderContextPixelShader::Nnedi3CombineY, gameImage, t[0].srv.Get(), t[1]);
+		DrawPass(RenderContextPixelShader::Nnedi3X, t[1].srv.Get(), nullptr, t[2]);
+
+		ID3D11ShaderResourceView* more[1] = { gameImage };
+		_deviceContext->PSSetShaderResources(2, 1, more);
+		DrawPass(RenderContextPixelShader::Nnedi3Compose, t[1].srv.Get(), t[2].srv.Get(), _upscaledImage);
+		ID3D11ShaderResourceView* none[1] = { nullptr };
+		_deviceContext->PSSetShaderResources(2, 1, none);
 	}
 	else
 	{

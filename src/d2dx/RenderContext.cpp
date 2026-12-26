@@ -502,6 +502,7 @@ void RenderContext::Present()
 		pixelShader = RenderContextPixelShader::DisplayNonintegerScale;
 		break;
 	case FilteringOption::Anime4k:
+	case FilteringOption::Nnedi3:
 	case FilteringOption::ArtCnn:
 	case FilteringOption::Anime4kL:
 		pixelShader = RenderContextPixelShader::DisplayCatmullRomScale;

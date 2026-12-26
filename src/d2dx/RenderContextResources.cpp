@@ -43,6 +43,10 @@
 #include "Anime4kConv2PS_cso.h"
 #include "Anime4kConv3PS_cso.h"
 #include "Anime4kDepthToSpacePS_cso.h"
+#include "Nnedi3ComposePS_cso.h"
+#include "Nnedi3CombineYPS_cso.h"
+#include "Nnedi3XPS_cso.h"
+#include "Nnedi3YPS_cso.h"
 #include "ArtCnnDepthToSpacePS_cso.h"
 #include "ArtCnnConv6PS_cso.h"
 #include "ArtCnnConv5PS_cso.h"
@@ -241,6 +245,18 @@ void RenderContextResources::CreateShadersAndInputLayout(
 
 	D2DX_CHECK_HR(
 		device->CreatePixelShader(ArtCnnDepthToSpacePS_cso, ARRAYSIZE(ArtCnnDepthToSpacePS_cso), NULL, &_pixelShaders[(int32_t)RenderContextPixelShader::ArtCnnDepthToSpace]));
+
+	D2DX_CHECK_HR(
+		device->CreatePixelShader(Nnedi3YPS_cso, ARRAYSIZE(Nnedi3YPS_cso), NULL, &_pixelShaders[(int32_t)RenderContextPixelShader::Nnedi3Y]));
+
+	D2DX_CHECK_HR(
+		device->CreatePixelShader(Nnedi3XPS_cso, ARRAYSIZE(Nnedi3XPS_cso), NULL, &_pixelShaders[(int32_t)RenderContextPixelShader::Nnedi3X]));
+
+	D2DX_CHECK_HR(
+		device->CreatePixelShader(Nnedi3CombineYPS_cso, ARRAYSIZE(Nnedi3CombineYPS_cso), NULL, &_pixelShaders[(int32_t)RenderContextPixelShader::Nnedi3CombineY]));
+
+	D2DX_CHECK_HR(
+		device->CreatePixelShader(Nnedi3ComposePS_cso, ARRAYSIZE(Nnedi3ComposePS_cso), NULL, &_pixelShaders[(int32_t)RenderContextPixelShader::Nnedi3Compose]));
 
 	D2DX_CHECK_HR(
 		device->CreatePixelShader(Anime4kDepthToSpacePS_cso, ARRAYSIZE(Anime4kDepthToSpacePS_cso), NULL, &_pixelShaders[(int32_t)RenderContextPixelShader::Anime4kDepthToSpace]));

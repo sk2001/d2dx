@@ -82,7 +82,11 @@ namespace d2dx
 		ArtCnnConv5 = 40,
 		ArtCnnConv6 = 41,
 		ArtCnnDepthToSpace = 42,
-		Count = 43
+		Nnedi3Y = 43,
+		Nnedi3X = 44,
+		Nnedi3CombineY = 45,
+		Nnedi3Compose = 46,
+		Count = 47
 	};
 
 	enum class RenderContextTexture1D

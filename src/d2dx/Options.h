@@ -92,7 +92,8 @@ namespace d2dx
 		Anime4k = 9,
 		Anime4kL = 10,
 		ArtCnn = 11,
-		Count = 12
+		Nnedi3 = 12,
+		Count = 13
 	};
 
 	/* Language of the menu and of its notices. */
