@@ -148,6 +148,8 @@
 	X(ScreenshotSaved, "Screenshot saved: {}", "Capture enregistrée : {}") \
 	X(ScreenshotFailed, "Could not take the screenshot.", "Échec de la capture d'écran.") \
 	/* Advanced */ \
+	X(HitchLog, "Log stutters", "Journal des saccades") \
+	X(HitchLogHelp, "Writes each slow frame of a game to d2dx_hitches.txt, with where the time went.", "Écrit chaque image lente d'une partie dans d2dx_hitches.txt, avec la répartition du temps.") \
 	X(Fixes, "Fixes and compatibility", "Correctifs et compatibilité") \
 	X(FpsFix, "FPS fix", "Correctif FPS") \
 	X(FpsFixHelp, "Evens out frames and the cursor. Needed for high FPS.", "Régularise les images et le curseur. Nécessaire aux FPS élevés.") \
