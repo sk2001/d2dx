@@ -52,13 +52,13 @@ int64_t d2dx::TimeStart()
     return (int64_t)li.QuadPart;
 }
 
-float d2dx::TimeEndMs(int64_t sinceThisTime)
+double d2dx::TimeEndMs(int64_t sinceThisTime)
 {
     warmup();
     LARGE_INTEGER li;
     QueryPerformanceCounter(&li);
     assert(_freq);
-    return (float)(double(li.QuadPart - sinceThisTime) / _freq);
+    return double(li.QuadPart - sinceThisTime) / _freq;
 }
 
 #define STATUS_SUCCESS (0x00000000)

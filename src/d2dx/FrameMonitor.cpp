@@ -261,7 +261,7 @@ void FrameMonitor::AddTime(
 	FrameTimer timer,
 	int64_t startTicks)
 {
-	_sample.timerMs[(int32_t)timer] += TimeEndMs(startTicks);
+	_sample.timerMs[(int32_t)timer] += (float)TimeEndMs(startTicks);
 }
 
 _Use_decl_annotations_
@@ -321,7 +321,7 @@ void FrameMonitor::EndFrame(
 			SampleCpuPerformance();
 		}
 
-		_sample.totalMs = TimeEndMs(_frameStart);
+		_sample.totalMs = (float)TimeEndMs(_frameStart);
 		_sample.vertices = vertices;
 		_sample.batches = batches;
 		_sample.filtering = _filtering;

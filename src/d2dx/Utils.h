@@ -32,7 +32,8 @@ namespace d2dx
 	}
 
 	int64_t TimeStart();
-	float TimeEndMs(int64_t start);
+	/* A double: a float would only hold the time since the start to the nearest millisecond after a few hours. */
+	double TimeEndMs(int64_t start);
 
 
 /* The files D2DX writes to explain what happened are kept together, next to the game. */
