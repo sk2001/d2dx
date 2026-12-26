@@ -524,7 +524,7 @@ void RenderContext::Present()
 	}
 
 	/* The filters would distort the letters, so the in-game text is drawn again without them. */
-	if (filtering != FilteringOption::HighQuality || sharpen)
+	if (_frameHasText && (filtering != FilteringOption::HighQuality || sharpen))
 	{
 		SetRenderTargets(_backbufferRtv.Get(), nullptr);
 		UpdateViewport(_renderRect);

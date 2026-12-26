@@ -54,6 +54,10 @@ namespace d2dx
 
 		virtual void Present() = 0;
 
+		/* Tells whether the next frame to be presented has in-game text in it. */
+		virtual void SetFrameHasText(
+			_In_ bool hasText) = 0;
+
 		virtual void WriteToScreen(
 			_In_reads_(width * height) const uint32_t* pixels,
 			_In_ int32_t width,

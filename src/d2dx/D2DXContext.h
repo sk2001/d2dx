@@ -222,6 +222,9 @@ namespace d2dx
 		void MarkTextSurface(
 			_In_ const Batch& batch);
 
+		/* Whether a text was drawn in the current frame. */
+		bool _frameHasText = false;
+
 		void MarkSmoothedTexture(
 			_In_ const Batch& batch);
 

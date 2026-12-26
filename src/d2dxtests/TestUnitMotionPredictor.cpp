@@ -47,6 +47,7 @@ namespace d2dxtests
 		TextureCacheLocation UpdateTexture( _In_ const Batch& batch, _In_reads_(tmuDataSize) const uint8_t* tmuData, _In_ uint32_t tmuDataSize) override { return {}; }
 		void Draw( _In_ const Batch& batch, _In_ uint32_t startVertexLocation) override {  }
 		void Present() override {  }
+		void SetFrameHasText(bool hasText) override {  }
 		void WriteToScreen( _In_reads_(width * height) const uint32_t* pixels, _In_ int32_t width, _In_ int32_t height) override {  }
 		void SetPalette( _In_ int32_t paletteIndex, _In_reads_(256) const uint32_t* palette) override {  }
 		Options options;

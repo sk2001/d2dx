@@ -455,6 +455,8 @@ void D2DXContext::OnBufferSwap()
 	DrawBatches(startVertexLocation);
 
 	_skipCountingSleep = true;
+	_renderContext->SetFrameHasText(_frameHasText);
+	_frameHasText = false;
 	_renderContext->Present();
 	_skipCountingSleep = false;
 
@@ -791,6 +793,8 @@ void D2DXContext::MarkTextSurface(
 	{
 		return;
 	}
+
+	_frameHasText = true;
 
 	for (uint32_t i = 0; i < batch.GetVertexCount(); ++i)
 	{

@@ -83,6 +83,12 @@ namespace d2dx
 
 		virtual void Present() override;
 
+		virtual void SetFrameHasText(
+			_In_ bool hasText) override
+		{
+			_frameHasText = hasText;
+		}
+
 		virtual void WriteToScreen(
 			_In_reads_(width* height) const uint32_t* pixels,
 			_In_ int32_t width,
@@ -225,6 +231,7 @@ namespace d2dx
 		RenderTexture _passTextures[3];
 		RenderTexture _upscaledImage;
 		int32_t _textureScale = 1;
+		bool _frameHasText = false;
 		uint32_t _upscaleFactor = 1;
 		std::unique_ptr<RenderContextResources> _resources;
 
