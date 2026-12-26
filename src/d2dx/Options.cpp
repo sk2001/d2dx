@@ -168,7 +168,7 @@ Options::Options()
 	for (OptionsFlag flag : {
 		OptionsFlag::Frameless, OptionsFlag::Borderless, OptionsFlag::RememberPosition,
 		OptionsFlag::AllowOversize, OptionsFlag::SmoothTextures,
-		OptionsFlag::ShowFps, OptionsFlag::FpsGraph, OptionsFlag::NoClipCursor, OptionsFlag::HitchLog })
+		OptionsFlag::ShowFps, OptionsFlag::FpsGraph, OptionsFlag::NoClipCursor, OptionsFlag::HitchLog, OptionsFlag::Smaa })
 	{
 		SetFlag(flag, true);
 	}

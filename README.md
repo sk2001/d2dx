@@ -125,10 +125,10 @@ A profile file has the format of `d2dx-defaults.cfg`, which describes every sett
 | `oversize` | `true` | Experimental: lets the game size exceed the desktop size. |
 | `smoothtextures` | `true` | Smooths sprites and scenery with Scale2x and renders the game at twice its size. In-game text is left as it is. Uses more graphics power. Applies at the next start. |
 | `hitchlog` | `true` | Logs the slow frames of a game in `logs\d2dx_hitches.txt` (see below). Advanced tab of the menu. |
-| `smaa` | `false` | Uses SMAA instead of FXAA for anti-aliasing (unless `noaa`). Image tab of the menu. |
+| `smaa` | `true` | Uses SMAA instead of FXAA for anti-aliasing (unless `noaa`). Image tab of the menu. |
 | `fpslimit` | `0` | Frame-rate cap. `0` means no limit. |
 | `autofpslimit` | `false` | Caps the frame rate at the refresh rate of the monitor minus 3 (for example 117 on a 120 Hz screen), which keeps variable refresh rate engaged. Combined with `fpslimit` (the lower one applies). |
-| `backgroundfpslimit` | `0` | Frame-rate cap while the window is not focused, 30 to 240. `0` means no limit. Only the display is slowed down, not the game logic. |
+| `backgroundfpslimit` | `30` | Frame-rate cap while the window is not focused, 30 to 240. `0` means no limit. Only the display is slowed down, not the game logic. |
 | `scaling` | `2` | `0` automatic, `1` integer scale with black bars, `2` proportional, `3` stretched to the window. |
 | `sharpness` | `0` | 0 to 100 (percent). Sharpens the displayed image (CAS). With FSR 1, which always sharpens, makes it stronger. |
 | `scanlines` | `0` | 0 to 100 (percent). Darkens the gaps between game pixel rows, from a 2x scale. |
@@ -251,6 +251,7 @@ Releases `v1.0`, `v1.1`, `v1.2`, `v1.3`, `v1.3.1`, `v1.4`, `v1.5`, `v1.6`, `v1.7
   - Draw the sharp text pass only in frames that have text.
   - Add the Anime4K L, ArtCNN and NNEDI3 filters (`filtering` 10, 11 and 12). ArtCNN needs a very fast graphics card.
   - Add SMAA as an alternative to FXAA (`smaa`).
+  - Change the default settings: SMAA anti-aliasing, and 30 FPS when the window is not focused.
 
 ### v1.7 (2026-12-25)
   - Add an option to smooth textures with Scale2x (`smoothtextures`, Image tab): sprites and scenery are doubled and the game is rendered at twice its size.

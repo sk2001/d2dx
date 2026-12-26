@@ -239,7 +239,7 @@ namespace d2dx
 		ScalingMode _scaling = ScalingMode::Proportional;
 		int32_t _scanlines = 0;
 		int32_t _sharpness = 0;
-		int32_t _backgroundFpsLimit = 0;
+		int32_t _backgroundFpsLimit = 30;
 		int32_t _uiScale = 97;
 		Hotkey _hotkeys[(int32_t)HotkeyAction::Count] =
 		{
