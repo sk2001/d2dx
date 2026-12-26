@@ -83,6 +83,13 @@ namespace
 		return counters;
 	}
 
+	IO_COUNTERS GetIoCounters()
+	{
+		IO_COUNTERS counters = {};
+		GetProcessIoCounters(GetCurrentProcess(), &counters);
+		return counters;
+	}
+
 	uint32_t GetFreeAddressSpaceMb()
 	{
 		MEMORYSTATUSEX status = {};
@@ -133,11 +140,13 @@ std::string FrameMonitor::FormatFrame(
 	char text[384];
 	sprintf_s(text,
 		"total=%.1f outside=%.1f submit=%.1f (upload=%.1f) swap=%.1f (present=%.1f limiter=%.1f) "
-		"textures=%u (%u kB) vertices=%u batches=%u gamesleep=%u vbdiscard=%u",
+		"textures=%u (%u kB) vertices=%u batches=%u gamesleep=%u vbdiscard=%u "
+		"reads=%u (%llu kB) pagefaults=%u",
 		sample.totalMs, outside, submit, sample.timerMs[(int32_t)FrameTimer::Upload],
 		swap, sample.timerMs[(int32_t)FrameTimer::Present], sample.timerMs[(int32_t)FrameTimer::Limiter],
 		sample.uploads, sample.uploadedBytes / 1024, sample.vertices, sample.batches,
-		sample.sleepMs, sample.vertexBufferDiscards);
+		sample.sleepMs, sample.vertexBufferDiscards,
+		sample.reads, sample.readBytes / 1024, sample.pageFaults);
 
 	return text;
 }
@@ -193,6 +202,11 @@ void FrameMonitor::EndFrame(
 		_sample.vertices = vertices;
 		_sample.batches = batches;
 
+		const IO_COUNTERS io = GetIoCounters();
+		_sample.reads = (uint32_t)(io.ReadOperationCount - _lastReads);
+		_sample.readBytes = io.ReadTransferCount - _lastReadBytes;
+		_sample.pageFaults = GetMemoryCounters().PageFaultCount - _lastPageFaults;
+
 		/* Menus and a game in the background run slowly on purpose. */
 		if (isInGame && _wasInGame && hasFocus)
 		{
@@ -202,10 +216,7 @@ void FrameMonitor::EndFrame(
 			if (_sample.totalMs > HitchMs)
 			{
 				++_hitches;
-
-				const uint32_t pageFaults = GetMemoryCounters().PageFaultCount;
-				WriteHitch(cycles - _lastCycles, tsc - _lastTsc, pageFaults - _lastPageFaults);
-				_lastPageFaults = pageFaults;
+				WriteHitch(cycles - _lastCycles, tsc - _lastTsc);
 			}
 		}
 
@@ -223,14 +234,18 @@ void FrameMonitor::EndFrame(
 	QueryThreadCycleTime(GetCurrentThread(), &cycles);
 	_lastCycles = cycles;
 	_lastTsc = __rdtsc();
+
+	const IO_COUNTERS io = GetIoCounters();
+	_lastReads = io.ReadOperationCount;
+	_lastReadBytes = io.ReadTransferCount;
+	_lastPageFaults = GetMemoryCounters().PageFaultCount;
 	_frameStart = TimeStart();
 }
 
 _Use_decl_annotations_
 void FrameMonitor::WriteHitch(
 	uint64_t cycles,
-	uint64_t tsc,
-	uint32_t pageFaults)
+	uint64_t tsc)
 {
 	if (_linesLeft == 0)
 	{
@@ -242,8 +257,8 @@ void FrameMonitor::WriteHitch(
 	const int32_t busy = tsc ? (int32_t)min(100ull, cycles * 100 / tsc) : 0;
 
 	char line[640];
-	sprintf_s(line, "HITCH %s | thread busy=%i%% cpu speed=%i%% free address space=%u MB page faults since last hitch=%u",
-		FormatFrame(_sample).c_str(), busy, MeasureCpuSpeed(), GetFreeAddressSpaceMb(), pageFaults);
+	sprintf_s(line, "HITCH %s | thread busy=%i%% cpu speed=%i%% free address space=%u MB",
+		FormatFrame(_sample).c_str(), busy, MeasureCpuSpeed(), GetFreeAddressSpaceMb());
 	Append(line);
 }
 

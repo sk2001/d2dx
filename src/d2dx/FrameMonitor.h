@@ -41,6 +41,9 @@ namespace d2dx
 		uint32_t batches = 0;
 		uint32_t sleepMs = 0;
 		uint32_t vertexBufferDiscards = 0;
+		uint32_t reads = 0;			/* file reads of the whole process during the frame */
+		uint64_t readBytes = 0;
+		uint32_t pageFaults = 0;
 	};
 
 	/*
@@ -79,8 +82,7 @@ namespace d2dx
 	private:
 		void WriteHitch(
 			_In_ uint64_t cycles,
-			_In_ uint64_t tsc,
-			_In_ uint32_t pageFaults);
+			_In_ uint64_t tsc);
 
 		void WriteSummary();
 
@@ -92,6 +94,8 @@ namespace d2dx
 		uint64_t _lastCycles = 0;
 		uint64_t _lastTsc = 0;
 		uint32_t _lastPageFaults = 0;
+		uint64_t _lastReads = 0;
+		uint64_t _lastReadBytes = 0;
 		float _bestProbeMs = 0;
 		float _worstMs = 0;
 		uint32_t _frames = 0;
