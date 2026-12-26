@@ -26,7 +26,7 @@ _Use_decl_annotations_
 TextMotionPredictor::TextMotionPredictor(
 	const std::shared_ptr<IGameHelper>& gameHelper) :
 	_gameHelper{ gameHelper },
-	_textMotions{ 128, true },
+	_textMotions{ 512, true },
 	_textsCount{ 0 },
 	_frame{ 0 }
 {
