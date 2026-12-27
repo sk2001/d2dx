@@ -11,6 +11,8 @@ jobs:
   release:
     name: Build and publish release
     runs-on: windows-latest
+    # A blocked test must not hold the runner for hours.
+    timeout-minutes: 20
 
     steps:
       - uses: actions/checkout@v7

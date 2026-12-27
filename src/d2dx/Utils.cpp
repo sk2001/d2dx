@@ -331,7 +331,8 @@ bool d2dx::WriteCrashLog(
 _Use_decl_annotations_
 bool d2dx::WriteMiniDump(
 	const char* path,
-	EXCEPTION_POINTERS* exceptionInfo)
+	EXCEPTION_POINTERS* exceptionInfo,
+	HANDLE process)
 {
 	LoadMiniDumpWriter();
 	if (!miniDumpWriteDump)
@@ -348,8 +349,8 @@ bool d2dx::WriteMiniDump(
 	MINIDUMP_EXCEPTION_INFORMATION exception{ GetCurrentThreadId(), exceptionInfo, FALSE };
 
 	const BOOL written = miniDumpWriteDump(
-		GetCurrentProcess(),
-		GetCurrentProcessId(),
+		process ? process : GetCurrentProcess(),
+		process ? GetProcessId(process) : GetCurrentProcessId(),
 		file,
 		static_cast<MINIDUMP_TYPE>(MiniDumpNormal | MiniDumpWithIndirectlyReferencedMemory | MiniDumpWithUnloadedModules),
 		exceptionInfo ? &exception : nullptr,
