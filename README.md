@@ -230,10 +230,11 @@ Command-line switches are applied after the cfg file.
 
 ### Building from source
 
-You need Visual Studio 2022 or the Build Tools with the C++ desktop workload and CMake tools, [NASM](https://www.nasm.us/) (`winget install NASM.NASM`, or set `NASM_PATH` to `nasm.exe`). Keep the path of the repository under 70 characters, as some source files of the mod have very long names. Dear ImGui, Detours, SMAA, stb and tomlc17 are submodules, and the built-in resolution mod is built from the `thirdparty/sgd2fr` submodule:
+You need Visual Studio 2022 or the Build Tools with the C++ desktop workload and CMake tools. Keep the path of the repository under 90 characters, as some files of the mod build have long names. Dear ImGui, Detours, SMAA, stb and tomlc17 are submodules, and the built-in resolution mod is built from the `thirdparty/sgd2fr` submodule:
 
 ```
-git submodule update --init --recursive
+git submodule update --init
+git -C thirdparty/sgd2fr submodule update --init
 ```
 
 Then, from the repository root:

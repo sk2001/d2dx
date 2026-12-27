@@ -15,10 +15,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          submodules: recursive
+          submodules: true
 
-      # Needed to build the built-in resolution mod from its submodule.
-      - uses: ilammy/setup-nasm@v1
+      # Not recursive: the tests of rapidjson are not needed.
+      - name: Get the submodules of the built-in resolution mod
+        run: git -C thirdparty/sgd2fr submodule update --init
 
       - name: Set up MSBuild
         uses: microsoft/setup-msbuild@v3
