@@ -85,10 +85,15 @@ namespace d2dx
 		_In_z_ const char* message,
 		_In_opt_z_ const char* details);
 
-	/* Writes a minidump of this process. exceptionInfo may be null. Returns false if it could not be written. */
+	/*
+		Writes a minidump of this process, or of the process given. exceptionInfo may be null, and is
+		only for this process. Returns false if it could not be written. A process that dumps itself
+		can deadlock: it is only done when it is crashing anyway.
+	*/
 	bool WriteMiniDump(
 		_In_z_ const char* path,
-		_In_opt_ struct _EXCEPTION_POINTERS* exceptionInfo);
+		_In_opt_ struct _EXCEPTION_POINTERS* exceptionInfo,
+		_In_opt_ HANDLE process = nullptr);
 
 	/* Logs unhandled exceptions to d2dx-crash.txt and writes d2dx-crash.dmp before letting the usual handlers run. */
 	void InstallCrashHandler();

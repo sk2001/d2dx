@@ -11,6 +11,8 @@ jobs:
   build:
     name: Build glide3x.dll (Release, Win32)
     runs-on: windows-latest
+    # A blocked test must not hold the runner for hours.
+    timeout-minutes: 20
 
     steps:
       - uses: actions/checkout@v7

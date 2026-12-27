@@ -57,10 +57,30 @@ namespace d2dxtests
 			DeleteFileA(path);
 		}
 
+		/* Of another process: one that dumps itself can deadlock, which would block the tests. */
 		TEST_METHOD(TestWriteMiniDump)
 		{
 			const char* path = "d2dx-test-crash.dmp";
-			Assert::IsTrue(d2dx::WriteMiniDump(path, nullptr));
+			char commandLine[] = "ping.exe -n 60 127.0.0.1";
+			STARTUPINFOA startupInfo = { sizeof(startupInfo) };
+			PROCESS_INFORMATION process = {};
+			Assert::IsTrue(CreateProcessA(nullptr, commandLine, nullptr, nullptr, FALSE,
+				CREATE_NO_WINDOW, nullptr, nullptr, &startupInfo, &process) != FALSE);
+
+			/* A process can only be dumped once its loader has run. */
+			bool written = false;
+			for (int32_t attempt = 0; attempt < 50 && !written; ++attempt)
+			{
+				Sleep(100);
+				written = d2dx::WriteMiniDump(path, nullptr, process.hProcess);
+			}
+
+			TerminateProcess(process.hProcess, 0);
+			WaitForSingleObject(process.hProcess, 5000);
+			CloseHandle(process.hThread);
+			CloseHandle(process.hProcess);
+
+			Assert::IsTrue(written);
 			Assert::IsTrue(ReadFile(path).rfind("MDMP", 0) == 0);
 			DeleteFileA(path);
 		}
