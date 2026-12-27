@@ -26,7 +26,7 @@ function Invoke-Checked([string] $program) {
 foreach ($file in 'CMakeLists.txt', 'external\rapidjson\include', 'external\SlashGaming-Diablo-II-API\CMakeLists.txt',
         'external\Multi-JSON-Interface\Multi-JSON-Interface') {
     if (-not (Test-Path (Join-Path $mod $file))) {
-        throw 'The sources of SGD2FreeRes are missing: run "git submodule update --init --recursive".'
+        throw 'The sources of SGD2FreeRes are missing: run "git submodule update --init", then "git -C thirdparty/sgd2fr submodule update --init".'
     }
 }
 
@@ -36,14 +36,6 @@ if (-not $cmake) {
     $cmake = & $vswhere -latest -products * -find '**\CMake\bin\cmake.exe' | Select-Object -First 1
 }
 if (-not $cmake) { throw 'CMake was not found. Install the "C++ CMake tools" component of Visual Studio.' }
-
-$nasm = @(
-    $env:NASM_PATH
-    (Get-Command nasm -ErrorAction SilentlyContinue).Source
-    "$env:ProgramFiles\NASM\nasm.exe"
-    "$env:LOCALAPPDATA\bin\NASM\nasm.exe"
-) | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
-if (-not $nasm) { throw 'NASM was not found. Install it (winget install NASM.NASM) or set NASM_PATH to nasm.exe.' }
 
 New-Item -ItemType Directory -Force $out | Out-Null
 
@@ -55,7 +47,7 @@ if ((Test-Path $cache) -and -not (Select-String -Path $cache -SimpleMatch "=$($m
     Remove-Item -Recurse -Force $build
 }
 
-Invoke-Checked $cmake -S $mod -B $build -A Win32 "-DCMAKE_POLICY_VERSION_MINIMUM=3.5" "-DCMAKE_ASM_NASM_COMPILER=$nasm"
+Invoke-Checked $cmake -S $mod -B $build -A Win32 "-DCMAKE_POLICY_VERSION_MINIMUM=3.5"
 Invoke-Checked $cmake --build $build --config Release --target SGD2FreeRes --parallel
 
 Invoke-Checked $cmake -S (Join-Path $PSScriptRoot 'pack-lzma') -B (Join-Path $out 'pack-lzma') -A Win32
