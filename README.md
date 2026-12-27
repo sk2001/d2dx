@@ -47,8 +47,6 @@ For compatibility with mods, see the [original D2DX wiki](https://github.com/bol
 
 ## Installation
   Copy the included "glide3x.dll" into your Diablo II folder.
-  
-  Note that in some cases you may have to also download and install the Visual C++ runtime library from Microsoft: https://aka.ms/vs/16/release/vc_redist.x86.exe
 
 ## Usage
 To start the game with D2DX enabled, just provide -3dfx, e.g.
@@ -291,6 +289,14 @@ D2DX uses the following third party libraries:
 ## Recent release history
 
 Releases from `v1.0` on are on the [releases page](https://github.com/sk2001/d2dx/releases) of this repository. The `0.99.x` entries below are from the original [bolrog/d2dx](https://github.com/bolrog/d2dx) project.
+
+### v1.3 (2026-12-26)
+
+  - Add the `transparentpanels` setting, off by default: on 1.14d, the game world shows around the inventory, character and stash panels.
+  - Add to the stutter log the time the graphics card took for a frame.
+  - Add the `stalllog` setting, off by default: tells where the game is when a frame lasts over 100 ms.
+  - Remove the compiler warnings of the NNEDI3 shaders.
+  - Building no longer requires NASM, Git LFS or a temporary drive.
 
 ### v1.2 (2026-12-26)
 
