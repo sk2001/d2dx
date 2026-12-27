@@ -45,7 +45,7 @@ float4 main(
 {
 	const int2 p = int2(position.xy);
 	/* The rows of the game, with the rows computed by the network in between. */
-	const int3 q = int3(p.x, p.y / 2, 0);
+	const int3 q = int3(p.x, p.y >> 1, 0);
 
 	return uint(p.y) % 2u == 0u ? Luma(gameTexture.Load(q).rgb) : betweenTexture.Load(q).x;
 }
