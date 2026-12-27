@@ -452,6 +452,16 @@ namespace d2dxtests
 			Assert::IsTrue(options.ToCfgText().find("stalllog=true") != std::string::npos);
 		}
 
+		TEST_METHOD(TransparentPanelsAreOffUnlessTurnedOn)
+		{
+			Options options;
+			Assert::IsFalse(options.GetFlag(OptionsFlag::TransparentPanels));
+
+			options.ApplyCfg("[game]\ntransparentpanels=true\n");
+			Assert::IsTrue(options.GetFlag(OptionsFlag::TransparentPanels));
+			Assert::IsTrue(options.ToCfgText().find("transparentpanels=true") != std::string::npos);
+		}
+
 		TEST_METHOD(TestApplyCommandLine)
 		{
 			Options options;
