@@ -30,12 +30,6 @@ foreach ($file in 'CMakeLists.txt', 'external\rapidjson\include', 'external\Slas
     }
 }
 
-# The icon of the DLL is stored in Git LFS.
-$icon = Join-Path $mod 'SlashGaming-Diablo-II-Free-Resolution\resource\slashgaming_game_loader.ico'
-if ((Get-Item $icon).Length -lt 1kb) {
-    Invoke-Checked git -C $mod lfs pull
-}
-
 $cmake = (Get-Command cmake -ErrorAction SilentlyContinue).Source
 if (-not $cmake) {
     $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
@@ -53,30 +47,22 @@ if (-not $nasm) { throw 'NASM was not found. Install it (winget install NASM.NAS
 
 New-Item -ItemType Directory -Force $out | Out-Null
 
-# The include paths of SGD2MAPI can exceed the Windows limit of 260 characters,
-# so the mod is built through a drive letter that stands for its folder.
-$drive = 'X', 'Y', 'Z', 'W', 'V' | Where-Object { -not (Test-Path "${_}:\") } | Select-Object -First 1
-if (-not $drive) { throw 'No free drive letter to build SGD2FreeRes through.' }
-Invoke-Checked subst "${drive}:" $mod
-try {
-    # CMake refuses a build folder that was configured through another letter.
-    $cache = "${drive}:\build\CMakeCache.txt"
-    if ((Test-Path $cache) -and -not (Select-String -Path $cache -SimpleMatch "=${drive}:/" -Quiet)) {
-        Remove-Item -Recurse -Force "${drive}:\build"
-    }
+$build = Join-Path $mod 'build'
 
-    Invoke-Checked $cmake -S "${drive}:\" -B "${drive}:\build" -A Win32 "-DCMAKE_POLICY_VERSION_MINIMUM=3.5" "-DCMAKE_ASM_NASM_COMPILER=$nasm"
-    Invoke-Checked $cmake --build "${drive}:\build" --config Release --target SGD2FreeRes --parallel
-
-    Invoke-Checked $cmake -S (Join-Path $PSScriptRoot 'pack-lzma') -B (Join-Path $out 'pack-lzma') -A Win32
-    Invoke-Checked $cmake --build (Join-Path $out 'pack-lzma') --config Release
-
-    $before = Get-Content64 $lzma
-    Invoke-Checked (Join-Path $out 'pack-lzma\Release\pack-lzma.exe') "${drive}:\build\Release\SGD2FreeRes.dll" $lzma
+# CMake refuses a build folder that was configured from another path.
+$cache = Join-Path $build 'CMakeCache.txt'
+if ((Test-Path $cache) -and -not (Select-String -Path $cache -SimpleMatch "=$($mod.Replace('\', '/'))" -Quiet)) {
+    Remove-Item -Recurse -Force $build
 }
-finally {
-    subst "${drive}:" /d
-}
+
+Invoke-Checked $cmake -S $mod -B $build -A Win32 "-DCMAKE_POLICY_VERSION_MINIMUM=3.5" "-DCMAKE_ASM_NASM_COMPILER=$nasm"
+Invoke-Checked $cmake --build $build --config Release --target SGD2FreeRes --parallel
+
+Invoke-Checked $cmake -S (Join-Path $PSScriptRoot 'pack-lzma') -B (Join-Path $out 'pack-lzma') -A Win32
+Invoke-Checked $cmake --build (Join-Path $out 'pack-lzma') --config Release
+
+$before = Get-Content64 $lzma
+Invoke-Checked (Join-Path $out 'pack-lzma\Release\pack-lzma.exe') (Join-Path $build 'Release\SGD2FreeRes.dll') $lzma
 
 if ($ResFile -and (Test-Path $ResFile) -and (Get-Content64 $lzma) -cne $before) {
     Remove-Item $ResFile
