@@ -496,6 +496,7 @@ void Overlay::DrawAdvancedTab()
 	if (!options.GetFlag(OptionsFlag::NoResMod))
 	{
 		FlagBox(options, TextId::Widescreen, OptionsFlag::NoWide, true, TextId::WidescreenHelp, true);
+		FlagBox(options, TextId::TransparentPanels, OptionsFlag::TransparentPanels, false, TextId::TransparentPanelsHelp, true);
 	}
 	FlagBox(options, TextId::CompatModeFix, OptionsFlag::NoCompatModeFix, true,
 		TextId::CompatModeFixHelp, true);

@@ -50,6 +50,7 @@ namespace d2dx
 		AutoFpsLimit,
 		FpsGraph,
 		HitchLog, /* d2dx_hitches.txt, see FrameMonitor */
+		TransparentPanels, /* the built-in resolution mod leaves the world visible around the panels */
 		StallLog, /* its STALL lines, which suspend the game thread */
 
 		Count

@@ -124,6 +124,7 @@ A profile file has the format of `d2dx-defaults.cfg`, which describes every sett
 | `filtering` | `9` | `0` sharp, `1` bilinear, `2` Catmull-Rom, `3` sharp at integer scales and Catmull-Rom otherwise, `4` xBR (smooths jagged edges), `5` AMD FSR 1, `6` xBRZ, `7` CRT screen, `8` ScaleFX, `9` Anime4K, `10` Anime4K L (larger network, much more GPU work), `11` ArtCNN (another neural network, much more GPU work), `12` NNEDI3 (neural network that smooths diagonal edges, much more GPU work). In-game text is drawn again without the filter, so that it stays sharp. |
 | `oversize` | `true` | Experimental: lets the game size exceed the desktop size. |
 | `smoothtextures` | `true` | Smooths sprites and scenery with Scale2x and renders the game at twice its size. In-game text is left as it is. Uses more graphics power. Applies at the next start. |
+| `transparentpanels` | `false` | The world shows around the inventory, character and stash panels, instead of the stone background. 1.14d only, needs the built-in resolution mod and a restart. It shows more of the world than the original game, so keep it off where that is not allowed. Advanced tab of the menu. |
 | `hitchlog` | `true` | Logs the slow frames of a game in `logs\d2dx_hitches.txt` (see below). Advanced tab of the menu. |
 | `stalllog` | `false` | Diagnostic, needs `hitchlog`: adds a `STALL` line that tells where the game is when a frame lasts over 100 ms. The thread of the game is suspended for a moment. Advanced tab of the menu. |
 | `fpslimit` | `0` | Frame-rate cap. `0` means no limit. |

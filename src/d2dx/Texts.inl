@@ -157,6 +157,8 @@
 	X(FpsFixHelp, "Evens out frames and the cursor. Needed for high FPS.", "Régularise les images et le curseur. Nécessaire aux FPS élevés.") \
 	X(ResMod, "Built-in resolution mod", "Mod de résolution intégré") \
 	X(ResModHelp, "Needed for widescreen.", "Nécessaire au format large.") \
+	X(TransparentPanels, "World visible around the panels", "Monde visible autour des panneaux") \
+	X(TransparentPanelsHelp, "Removes the stone background of the inventory, character and stash screens. 1.14d only.", "Retire le fond de pierre de l'inventaire, du personnage et du coffre. 1.14d seulement.") \
 	X(Widescreen, "Widescreen resolutions", "Résolutions larges") \
 	X(WidescreenHelp, "Chooses a resolution with the shape of the screen.", "Choisit une résolution au format de l'écran.") \
 	X(CompatModeFix, "Block Windows XP compatibility", "Bloquer la compatibilité Windows XP") \

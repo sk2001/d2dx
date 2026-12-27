@@ -100,7 +100,8 @@ D2DXContext::D2DXContext(
 	{
 		try
 		{
-			_builtinResMod = std::make_unique<BuiltinResMod>(GetModuleHandleA("glide3x.dll"), GetSuggestedCustomResolution(), _gameHelper);
+			_builtinResMod = std::make_unique<BuiltinResMod>(GetModuleHandleA("glide3x.dll"), GetSuggestedCustomResolution(), _gameHelper,
+				_options.GetFlag(OptionsFlag::TransparentPanels));
 			if (!_builtinResMod->IsActive())
 			{
 				_builtinResModDisabled = true;
