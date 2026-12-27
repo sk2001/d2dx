@@ -45,7 +45,7 @@ float4 main(
 	in float4 position : SV_POSITION) : SV_TARGET
 {
 	const int2 p = int2(position.xy);
-	const int3 q = int3(p.x / 2, p.y, 0);
+	const int3 q = int3(p.x >> 1, p.y, 0);
 	const float luma = uint(p.x) % 2u == 0u ? rowsTexture.Load(q).x : betweenTexture.Load(q).x;
 
 	/* The network gives the brightness; the colors are those of the game, enlarged bilinearly. */
