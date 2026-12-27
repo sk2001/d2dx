@@ -280,6 +280,8 @@ RenderContext::RenderContext(
 
 	_overlay = std::make_unique<Overlay>(_hWnd, _device.Get(), _deviceContext.Get(), _d2dxContext, this);
 
+	_gpuTimer = std::make_unique<GpuTimer>(_device.Get(), _deviceContext.Get());
+
 	_resources = std::make_unique<RenderContextResources>(
 			_vbCapacity * sizeof(Vertex),
 			16 * sizeof(Constants),
@@ -352,6 +354,11 @@ HWND RenderContext::GetHWnd() const
 	return _hWnd;
 }
 
+void RenderContext::BeginGpuFrame()
+{
+	_gpuTimer->BeginFrame();
+}
+
 _Use_decl_annotations_
 void RenderContext::Draw(
 	const Batch& batch,
@@ -380,6 +387,8 @@ bool RenderContext::IsIntegerScale() const
 
 void RenderContext::Present()
 {
+	_gpuTimer->Mark(GpuMark::AntiAliasing);
+
 	_deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
 	float color[] = { .0f, .0f, .0f, .0f };
@@ -418,7 +427,9 @@ void RenderContext::Present()
 		antiAliased ? RenderContextFramebuffer::Game : RenderContextFramebuffer::GammaCorrected);
 
 	Size upscaledSize{ 0, 0 };
+	_gpuTimer->Mark(GpuMark::Upscale);
 	ID3D11ShaderResourceView* upscaledImage = UpscaleGameImage(filtering, gameImage, &upscaledSize);
+	_gpuTimer->Mark(GpuMark::Scale);
 
 	/* FSR and the sharpness setting need a second pass: the scaled image is first drawn aside. */
 	const bool sharpen =
@@ -556,6 +567,9 @@ void RenderContext::Present()
 			nullptr,
 			nullptr);
 	}
+
+	/* The screenshot and the menu are not measured. */
+	_gpuTimer->Mark(GpuMark::End);
 
 #ifndef NDEBUG
 	if (!(_frameCount & 255))

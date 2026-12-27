@@ -44,6 +44,7 @@ namespace d2dxtests
 	{
 		HWND GetHWnd() const override { return {}; }
 		void LoadGammaTable( _In_reads_(valueCount) const uint32_t* values, _In_ uint32_t valueCount) override {  }
+		void BeginGpuFrame() override {  }
 		uint32_t BulkWriteVertices( _In_reads_(vertexCount) const Vertex* vertices, _In_ uint32_t vertexCount) override { return {}; }
 		TextureCacheLocation UpdateTexture( _In_ const Batch& batch, _In_reads_(tmuDataSize) const uint8_t* tmuData, _In_ uint32_t tmuDataSize) override { return {}; }
 		void Draw( _In_ const Batch& batch, _In_ uint32_t startVertexLocation) override {  }

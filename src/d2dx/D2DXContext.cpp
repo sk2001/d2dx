@@ -454,6 +454,8 @@ void D2DXContext::OnBufferSwap()
 
 	auto startVertexLocation = _renderContext->BulkWriteVertices(_vertices.items, _vertexCount);
 
+	_renderContext->BeginGpuFrame();
+
 	DrawBatches(startVertexLocation);
 
 	_skipCountingSleep = true;

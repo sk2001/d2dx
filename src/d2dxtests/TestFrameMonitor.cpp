@@ -26,6 +26,33 @@ namespace d2dxtests
 			Assert::AreEqual(INVALID_FILE_ATTRIBUTES, GetFileAttributesA("logs\\d2dx_hitches.txt"));
 		}
 
+		TEST_METHOD(TestGpuTimesAreTheGapsBetweenMarks)
+		{
+			const uint64_t timestamps[(int32_t)GpuMark::Count] = { 1000, 3000, 3500, 7500, 8000 };
+			const GpuFrame frame = FrameMonitor::GpuTimes(timestamps, 1000000);
+
+			Assert::AreEqual(2.0f, frame.partMs[(int32_t)GpuMark::Game], 0.001f);
+			Assert::AreEqual(0.5f, frame.partMs[(int32_t)GpuMark::AntiAliasing], 0.001f);
+			Assert::AreEqual(4.0f, frame.partMs[(int32_t)GpuMark::Upscale], 0.001f);
+			Assert::AreEqual(0.5f, frame.partMs[(int32_t)GpuMark::Scale], 0.001f);
+		}
+
+		TEST_METHOD(TestGpuSummaryGivesAveragesAndWorstFrame)
+		{
+			GpuSummary summary;
+			Assert::IsTrue(FrameMonitor::FormatGpu(summary).empty());
+
+			GpuFrame frame;
+			frame.partMs[(int32_t)GpuMark::Game] = 1.0f;
+			frame.partMs[(int32_t)GpuMark::Upscale] = 2.0f;
+			summary.Add(frame);
+			frame.partMs[(int32_t)GpuMark::Upscale] = 4.0f;
+			summary.Add(frame);
+
+			Assert::AreEqual(std::string(" | gpu avg=4.00 (draw=1.00 aa=0.00 upscale=3.00 scale=0.00) worst=5.00"),
+				FrameMonitor::FormatGpu(summary));
+		}
+
 		TEST_METHOD(TestTimeOutsideD2dxIsTheRestOfTheFrame)
 		{
 			FrameSample sample;
