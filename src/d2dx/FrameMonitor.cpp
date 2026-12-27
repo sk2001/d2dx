@@ -425,7 +425,6 @@ void FrameMonitor::EndFrame(
 	if (_frameStart == 0)
 	{
 		StartSession();
-		StartWatchdog();
 		SampleCpuPerformance();
 		_summaryStart = TimeStart();
 	}
@@ -489,8 +488,14 @@ void FrameMonitor::EndFrame(
 	_lastPageFaults = GetMemoryCounters().PageFaultCount;
 	_frameStart = TimeStart();
 
+	/* The option can be turned on while the game runs. */
+	if (_stallLog)
+	{
+		StartWatchdog();
+	}
+
 	++watchedFrame;
-	watchedSince = isInGame && hasFocus ? GetTickCount64() : 0;
+	watchedSince = _stallLog && isInGame && hasFocus ? GetTickCount64() : 0;
 }
 
 void FrameMonitor::StartWatchdog()

@@ -118,6 +118,13 @@ namespace d2dx
 			return _enabled;
 		}
 
+		/* Whether to look for stalls, which suspends the rendering thread for a moment. */
+		void SetStallLog(
+			_In_ bool stallLog)
+		{
+			_stallLog = stallLog;
+		}
+
 		/* The settings of the image, written with the hitches to tell what they were drawn with. */
 		void SetImageSettings(
 			_In_ int32_t filtering,
@@ -177,6 +184,7 @@ namespace d2dx
 		uint32_t _linesLeft = 2000;
 		bool _wasInGame = false;
 		bool _enabled = true;
+		bool _stallLog = false;
 		int32_t _filtering = -1;
 		bool _smaa = false;
 	};

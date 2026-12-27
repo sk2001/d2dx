@@ -442,6 +442,16 @@ namespace d2dxtests
 			Assert::IsTrue(options.ToCfgText().find("hitchlog=false") != std::string::npos);
 		}
 
+		TEST_METHOD(StallLogIsOffUnlessTurnedOn)
+		{
+			Options options;
+			Assert::IsFalse(options.GetFlag(OptionsFlag::StallLog));
+
+			options.ApplyCfg("[game]\nstalllog=true\n");
+			Assert::IsTrue(options.GetFlag(OptionsFlag::StallLog));
+			Assert::IsTrue(options.ToCfgText().find("stalllog=true") != std::string::npos);
+		}
+
 		TEST_METHOD(TestApplyCommandLine)
 		{
 			Options options;

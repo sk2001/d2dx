@@ -25,10 +25,12 @@ namespace d2dxtests
 			monitor.SetEnabled(false);
 			monitor.SetEnabled(true);
 			DeleteFileA("logs\\d2dx_hitches.txt");
+			monitor.SetStallLog(true);
 
 			monitor.EndFrame(true, true, 100, 10);
 			Sleep(FrameMonitor::StallMs * 3);
 			monitor.SetEnabled(false);
+			monitor.SetStallLog(false);
 			Sleep(200);
 			monitor.SetEnabled(true);
 
