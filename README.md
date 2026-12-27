@@ -125,6 +125,7 @@ A profile file has the format of `d2dx-defaults.cfg`, which describes every sett
 | `oversize` | `true` | Experimental: lets the game size exceed the desktop size. |
 | `smoothtextures` | `true` | Smooths sprites and scenery with Scale2x and renders the game at twice its size. In-game text is left as it is. Uses more graphics power. Applies at the next start. |
 | `hitchlog` | `true` | Logs the slow frames of a game in `logs\d2dx_hitches.txt` (see below). Advanced tab of the menu. |
+| `stalllog` | `false` | Diagnostic, needs `hitchlog`: adds a `STALL` line that tells where the game is when a frame lasts over 100 ms. The thread of the game is suspended for a moment. Advanced tab of the menu. |
 | `fpslimit` | `0` | Frame-rate cap. `0` means no limit. |
 | `autofpslimit` | `false` | Caps the frame rate at the refresh rate of the monitor minus 3 (for example 117 on a 120 Hz screen), which keeps variable refresh rate engaged. Combined with `fpslimit` (the lower one applies). |
 | `backgroundfpslimit` | `30` | Frame-rate cap while the window is not focused, 30 to 240. `0` means no limit. Only the display is slowed down, not the game logic. |
@@ -199,7 +200,9 @@ In a real game at 1068x600 with smoothed textures, on the same laptop, ArtCNN ra
 | A cooler, quieter computer, or integrated graphics | `filtering=3`, `smoothtextures=false`, `fpslimit=60`. |
 | A heavier filter | `filtering=10` or `12`, with `fpslimit=60` if the frame rate is irregular. |
 
-To find what slows your game down, look at `logs\d2dx_hitches.txt`: each slow frame names the filter in use.
+To find what slows your game down, look at `logs\d2dx_hitches.txt`: each slow frame names the filter in use. The summary of each minute ends with the time of the graphics card for a frame, in milliseconds: `gpu avg=… (draw=… aa=… upscale=… scale=…) worst=…`, where `draw` is the game itself, `aa` the gamma correction and SMAA, `upscale` the neural network and ScaleFX filters, and `scale` the scaling to the screen, the sharpening and the text.
+
+With `stalllog=true`, when a frame of a game still runs after 100 ms, a `STALL` line lists where the thread of the game is at that moment, then its callers, as `module!function+offset` or `module+offset`. The names of the modules (sound, graphics driver, antivirus, mod, game) tell what it waits for. The list is made by looking through the stack, so it can hold a few leftover entries.
 
 ### Command line
 
@@ -221,7 +224,7 @@ Command-line switches are applied after the cfg file.
 | `screenshots\` | The screenshot hotkey. |
 | `logs\d2dx_log.txt` | D2DX, at each start. |
 | `logs\d2dx-diagnostic.txt` | The menu, diagnostic export. |
-| `logs\d2dx_hitches.txt` | D2DX, unless `hitchlog` is `false`: each frame of a game slower than 33 ms, with where the time went, what was read from disk and the filter in use, and a memory and processor performance summary every minute (100% is the nominal frequency). |
+| `logs\d2dx_hitches.txt` | D2DX, unless `hitchlog` is `false`: each frame of a game slower than 33 ms, with where the time went, what was read from disk and the filter in use, and a memory and processor performance summary every minute (100% is the nominal frequency), with the time the graphics card took for a frame. With `stalllog`, a `STALL` line tells where the game was when a frame still ran after 100 ms. |
 | `logs\d2dx-crash.txt` | D2DX, after a fatal error or an unhandled exception. |
 | `logs\d2dx-crash.dmp` | D2DX, after an unhandled exception: a minidump to open in Visual Studio or WinDbg, with the symbols of the release. It holds parts of the memory of the game, so only share it with someone you trust. |
 

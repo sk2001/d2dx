@@ -454,6 +454,8 @@ void D2DXContext::OnBufferSwap()
 
 	auto startVertexLocation = _renderContext->BulkWriteVertices(_vertices.items, _vertexCount);
 
+	_renderContext->BeginGpuFrame();
+
 	DrawBatches(startVertexLocation);
 
 	_skipCountingSleep = true;
@@ -490,6 +492,7 @@ void D2DXContext::OnBufferSwap()
 
 	FrameMonitor& frameMonitor = FrameMonitor::Instance();
 	frameMonitor.SetEnabled(_options.GetFlag(OptionsFlag::HitchLog));
+	frameMonitor.SetStallLog(_options.GetFlag(OptionsFlag::StallLog));
 	frameMonitor.SetImageSettings((int32_t)_options.GetFiltering(),
 		!_options.GetFlag(OptionsFlag::NoAntiAliasing));
 	frameMonitor.AddTime(FrameTimer::Swap, swapStart);

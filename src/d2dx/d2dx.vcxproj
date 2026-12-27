@@ -155,6 +155,8 @@
     <ClInclude Include="Metrics.h" />
     <ClInclude Include="FpsHistory.h" />
     <ClInclude Include="FrameMonitor.h" />
+    <ClInclude Include="GpuTimer.h" />
+    <ClInclude Include="StallSampler.h" />
     <ClInclude Include="Options.h" />
     <ClInclude Include="ProfileStore.h" />
     <ClInclude Include="Overlay.h" />
@@ -254,6 +256,8 @@
     <ClCompile Include="Metrics.cpp" />
     <ClCompile Include="Options.cpp" />
     <ClCompile Include="FrameMonitor.cpp" />
+    <ClCompile Include="GpuTimer.cpp" />
+    <ClCompile Include="StallSampler.cpp" />
     <ClCompile Include="ProfileStore.cpp" />
     <ClCompile Include="Localization.cpp">
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>

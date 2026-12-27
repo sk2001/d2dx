@@ -19,6 +19,7 @@
 #pragma once
 
 #include "IRenderContext.h"
+#include "GpuTimer.h"
 #include "Overlay.h"
 #include "Utils.h"
 #include "ITextureCache.h"
@@ -67,6 +68,8 @@ namespace d2dx
 		virtual void LoadGammaTable(
 			_In_reads_(valueCount) const uint32_t* values,
 			_In_ uint32_t valueCount) override;
+
+		virtual void BeginGpuFrame() override;
 
 		virtual uint32_t BulkWriteVertices(
 			_In_reads_(vertexCount) const Vertex* vertices,
@@ -262,6 +265,7 @@ namespace d2dx
 			_In_z_ const char* operation);
 		uint32_t _upscaleFactor = 1;
 		std::unique_ptr<RenderContextResources> _resources;
+		std::unique_ptr<GpuTimer> _gpuTimer;
 
 		uint32_t _frameCount = 0;
 		Size _gameSize = { 0, 0 };

@@ -50,6 +50,7 @@ namespace d2dx
 		AutoFpsLimit,
 		FpsGraph,
 		HitchLog, /* d2dx_hitches.txt, see FrameMonitor */
+		StallLog, /* its STALL lines, which suspend the game thread */
 
 		Count
 	};

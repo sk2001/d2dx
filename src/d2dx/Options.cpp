@@ -253,6 +253,7 @@ namespace
 		INT_OPTION("game", "brightness", o.GetBrightness(), o.SetBrightness(v)),
 		INT_OPTION("game", "contrast", o.GetContrast(), o.SetContrast(v)),
 		FLAG_OPTION("game", "hitchlog", OptionsFlag::HitchLog, nullptr, true),
+		FLAG_OPTION("game", "stalllog", OptionsFlag::StallLog, nullptr, true),
 
 		HOTKEY_OPTION("menu", HotkeyAction::Menu),
 		HOTKEY_OPTION("screenshot", HotkeyAction::Screenshot),

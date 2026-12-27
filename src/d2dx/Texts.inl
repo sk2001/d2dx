@@ -150,6 +150,8 @@
 	/* Advanced */ \
 	X(HitchLog, "Log stutters", "Journal des saccades") \
 	X(HitchLogHelp, "Writes each slow frame of a game to logs\\d2dx_hitches.txt, with where the time went.", "Écrit chaque image lente d'une partie dans logs\\d2dx_hitches.txt, avec la répartition du temps.") \
+	X(StallLog, "Locate long pauses", "Localiser les longues pauses") \
+	X(StallLogHelp, "Diagnostic, needs the stutter log: notes where the game is when a frame lasts over 100 ms.", "Diagnostic, avec le journal des saccades : note où se trouve le jeu quand une image dure plus de 100 ms.") \
 	X(Fixes, "Fixes and compatibility", "Correctifs et compatibilité") \
 	X(FpsFix, "FPS fix", "Correctif FPS") \
 	X(FpsFixHelp, "Evens out frames and the cursor. Needed for high FPS.", "Régularise les images et le curseur. Nécessaire aux FPS élevés.") \

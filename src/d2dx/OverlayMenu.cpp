@@ -507,6 +507,7 @@ void Overlay::DrawAdvancedTab()
 	ImGui::SeparatorText(Tr(TextId::Maintenance));
 
 	FlagBox(options, TextId::HitchLog, OptionsFlag::HitchLog, false, TextId::HitchLogHelp);
+	FlagBox(options, TextId::StallLog, OptionsFlag::StallLog, false, TextId::StallLogHelp);
 
 	if (ImGui::Button(Tr(TextId::ExportDiagnostic)))
 	{

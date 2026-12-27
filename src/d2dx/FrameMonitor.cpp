@@ -18,10 +18,12 @@
 #include "FrameMonitor.h"
 #include "Utils.h"
 #include "Options.h"
+#include "StallSampler.h"
 
 #include <intrin.h>
 #include <pdh.h>
 #include <psapi.h>
+#include <atomic>
 
 #pragma comment(lib, "pdh.lib")
 
@@ -93,7 +95,7 @@ namespace
 		SYSTEMTIME t;
 		GetLocalTime(&t);
 
-		char text[768];
+		char text[2304];
 		sprintf_s(text, "%04u-%02u-%02u %02u:%02u:%02u.%03u %s\n",
 			t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond, t.wMilliseconds, line);
 
@@ -102,6 +104,48 @@ namespace
 		{
 			free(copy);
 		}
+	}
+
+	/*
+		What the watchdog knows of the current frame: when it started, or 0 if it is not to be watched,
+		and which frame it is, so that a stalled one is sampled once.
+	*/
+	std::atomic<uint64_t> watchedSince{ 0 };
+	std::atomic<uint32_t> watchedFrame{ 0 };
+	HANDLE renderThread = nullptr;
+
+	DWORD WINAPI WatchdogThread(PVOID)
+	{
+		uint32_t sampledFrame = 0;
+		uint32_t samplesLeft = 200;
+
+		while (samplesLeft > 0)
+		{
+			Sleep(20);
+
+			const uint64_t since = watchedSince;
+			const uint32_t frame = watchedFrame;
+
+			if (!since || frame == sampledFrame || GetTickCount64() - since < FrameMonitor::StallMs)
+			{
+				continue;
+			}
+
+			sampledFrame = frame;
+			--samplesLeft;
+
+			const std::string where = StallSampler::Describe(renderThread);
+
+			/* The frame may have ended meanwhile: the sample would then be of another one. */
+			if (!where.empty() && frame == watchedFrame)
+			{
+				char line[2048];
+				_snprintf_s(line, _TRUNCATE, "STALL rendering thread at: %s", where.c_str());
+				Append(line);
+			}
+		}
+
+		return 0;
 	}
 
 	/* The older sessions are kept, so the file is only removed once it gets large. */
@@ -175,6 +219,7 @@ namespace
 		int32_t cpuMin;
 		int32_t filtering;
 		bool smaa;
+		GpuSummary gpu;
 	};
 
 	DWORD WINAPI SummaryWorkItem(PVOID context)
@@ -182,11 +227,12 @@ namespace
 		const Summary* summary = (const Summary*)context;
 		const PROCESS_MEMORY_COUNTERS_EX memory = GetMemoryCounters();
 
-		char line[384];
-		sprintf_s(line, "MINUTE frames in game=%u hitches=%u worst=%.1f | private=%u MB free address space=%u MB largest free block=%u MB cpu perf avg=%i%% min=%i%% filter=%s smaa=%i",
+		char line[512];
+		sprintf_s(line, "MINUTE frames in game=%u hitches=%u worst=%.1f | private=%u MB free address space=%u MB largest free block=%u MB cpu perf avg=%i%% min=%i%% filter=%s smaa=%i%s",
 			summary->frames, summary->hitches, summary->worstMs, (uint32_t)(memory.PrivateUsage >> 20),
 			GetFreeAddressSpaceMb(), GetLargestFreeBlockMb(), summary->cpuAverage, summary->cpuMin,
-			FrameMonitor::FilterName(summary->filtering), summary->smaa ? 1 : 0);
+			FrameMonitor::FilterName(summary->filtering), summary->smaa ? 1 : 0,
+			FrameMonitor::FormatGpu(summary->gpu).c_str());
 		Append(line);
 
 		delete summary;
@@ -236,6 +282,77 @@ std::string FrameMonitor::FormatFrame(
 }
 
 _Use_decl_annotations_
+void GpuSummary::Add(
+	const GpuFrame& frame)
+{
+	float totalMs = 0;
+
+	for (int32_t i = 0; i < GpuPartCount; ++i)
+	{
+		sumMs[i] += frame.partMs[i];
+		totalMs += frame.partMs[i];
+	}
+
+	worstMs = max(worstMs, totalMs);
+	++frames;
+}
+
+_Use_decl_annotations_
+GpuFrame FrameMonitor::GpuTimes(
+	const uint64_t* timestamps,
+	uint64_t frequency)
+{
+	GpuFrame frame;
+
+	for (int32_t i = 0; i < GpuPartCount; ++i)
+	{
+		if (frequency && timestamps[i + 1] > timestamps[i])
+		{
+			frame.partMs[i] = (float)((double)(timestamps[i + 1] - timestamps[i]) * 1000.0 / (double)frequency);
+		}
+	}
+
+	return frame;
+}
+
+_Use_decl_annotations_
+std::string FrameMonitor::FormatGpu(
+	const GpuSummary& summary)
+{
+	if (summary.frames == 0)
+	{
+		return {};
+	}
+
+	float averageMs[GpuPartCount];
+	float totalMs = 0;
+
+	for (int32_t i = 0; i < GpuPartCount; ++i)
+	{
+		averageMs[i] = summary.sumMs[i] / summary.frames;
+		totalMs += averageMs[i];
+	}
+
+	char text[128];
+	sprintf_s(text, " | gpu avg=%.2f (draw=%.2f aa=%.2f upscale=%.2f scale=%.2f) worst=%.2f",
+		totalMs, averageMs[(int32_t)GpuMark::Game], averageMs[(int32_t)GpuMark::AntiAliasing],
+		averageMs[(int32_t)GpuMark::Upscale], averageMs[(int32_t)GpuMark::Scale], summary.worstMs);
+
+	return text;
+}
+
+_Use_decl_annotations_
+void FrameMonitor::AddGpuFrame(
+	const GpuFrame& frame)
+{
+	/* Like the other figures, only those of a game count. */
+	if (_enabled && _wasInGame)
+	{
+		_gpu.Add(frame);
+	}
+}
+
+_Use_decl_annotations_
 void FrameMonitor::SetEnabled(
 	bool enabled)
 {
@@ -246,8 +363,10 @@ void FrameMonitor::SetEnabled(
 
 	/* The next frame starts over: the time spent disabled is not a slow frame. */
 	_enabled = enabled;
+	watchedSince = 0;
 	_frameStart = 0;
 	_sample = {};
+	_gpu = {};
 	_frames = 0;
 	_hitches = 0;
 	_worstMs = 0;
@@ -295,6 +414,9 @@ void FrameMonitor::EndFrame(
 	{
 		return;
 	}
+
+	/* The work done here is not watched. */
+	watchedSince = 0;
 
 	ULONG64 cycles = 0;
 	QueryThreadCycleTime(GetCurrentThread(), &cycles);
@@ -365,6 +487,42 @@ void FrameMonitor::EndFrame(
 	_lastReadBytes = io.ReadTransferCount;
 	_lastPageFaults = GetMemoryCounters().PageFaultCount;
 	_frameStart = TimeStart();
+
+	/* The option can be turned on while the game runs. */
+	if (_stallLog)
+	{
+		StartWatchdog();
+	}
+
+	++watchedFrame;
+	watchedSince = _stallLog && isInGame && hasFocus ? GetTickCount64() : 0;
+}
+
+void FrameMonitor::StartWatchdog()
+{
+	if (renderThread)
+	{
+		return;
+	}
+
+	/* The thread runs until the process ends, so the code it runs must never be unloaded. */
+	HMODULE module = nullptr;
+	if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_PIN,
+		(LPCWSTR)&WatchdogThread, &module))
+	{
+		return;
+	}
+
+	renderThread = OpenThread(THREAD_SUSPEND_RESUME | THREAD_GET_CONTEXT | THREAD_QUERY_INFORMATION, FALSE, GetCurrentThreadId());
+
+	if (renderThread)
+	{
+		const HANDLE watchdog = CreateThread(nullptr, 0, WatchdogThread, nullptr, 0, nullptr);
+		if (watchdog)
+		{
+			CloseHandle(watchdog);
+		}
+	}
 }
 
 _Use_decl_annotations_
@@ -391,13 +549,14 @@ void FrameMonitor::WriteSummary()
 {
 	/* Looking through the whole address space takes time: it is done away from the rendering thread. */
 	Summary* summary = new (std::nothrow) Summary{ _frames, _hitches, _worstMs,
-		_cpuSamples ? (int32_t)(_cpuSum / _cpuSamples) : -1, _cpuMin, _filtering, _smaa };
+		_cpuSamples ? (int32_t)(_cpuSum / _cpuSamples) : -1, _cpuMin, _filtering, _smaa, _gpu };
 
 	if (summary && !QueueUserWorkItem(SummaryWorkItem, summary, WT_EXECUTEDEFAULT))
 	{
 		delete summary;
 	}
 
+	_gpu = {};
 	_frames = 0;
 	_hitches = 0;
 	_worstMs = 0;

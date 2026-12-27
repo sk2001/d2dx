@@ -39,6 +39,9 @@ namespace d2dx
 			_In_reads_(valueCount) const uint32_t* values,
 			_In_ uint32_t valueCount) = 0;
 
+		/* Call before the draw calls of a frame, to measure the time the graphics card takes. */
+		virtual void BeginGpuFrame() = 0;
+
 		virtual uint32_t BulkWriteVertices(
 			_In_reads_(vertexCount) const Vertex* vertices,
 			_In_ uint32_t vertexCount) = 0;
