@@ -462,6 +462,16 @@ namespace d2dxtests
 			Assert::IsTrue(options.ToCfgText().find("transparentpanels=true") != std::string::npos);
 		}
 
+		TEST_METHOD(LoadFarRoomsIsOffUnlessTurnedOn)
+		{
+			Options options;
+			Assert::IsFalse(options.GetFlag(OptionsFlag::LoadFarRooms));
+
+			options.ApplyCfg("[game]\nloadfarrooms=true\n");
+			Assert::IsTrue(options.GetFlag(OptionsFlag::LoadFarRooms));
+			Assert::IsTrue(options.ToCfgText().find("loadfarrooms=true") != std::string::npos);
+		}
+
 		TEST_METHOD(TestApplyCommandLine)
 		{
 			Options options;

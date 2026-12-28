@@ -254,6 +254,7 @@ namespace
 		INT_OPTION("game", "contrast", o.GetContrast(), o.SetContrast(v)),
 		FLAG_OPTION("game", "hitchlog", OptionsFlag::HitchLog, nullptr, true),
 		FLAG_OPTION("game", "transparentpanels", OptionsFlag::TransparentPanels, nullptr, true),
+		FLAG_OPTION("game", "loadfarrooms", OptionsFlag::LoadFarRooms, nullptr, true),
 		FLAG_OPTION("game", "stalllog", OptionsFlag::StallLog, nullptr, true),
 
 		HOTKEY_OPTION("menu", HotkeyAction::Menu),

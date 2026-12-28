@@ -157,6 +157,8 @@
 	X(FpsFixHelp, "Evens out frames and the cursor. Needed for high FPS.", "Régularise les images et le curseur. Nécessaire aux FPS élevés.") \
 	X(ResMod, "Built-in resolution mod", "Mod de résolution intégré") \
 	X(ResModHelp, "Needed for widescreen.", "Nécessaire au format large.") \
+	X(LoadFarRooms, "Draw the map further", "Dessiner la carte plus loin") \
+	X(LoadFarRoomsHelp, "For game sizes taller than 600 lines: fills the black corners. Monsters still only appear near you. 1.14d only.", "Pour les tailles de jeu de plus de 600 lignes de haut : remplit les coins noirs. Les monstres n'apparaissent toujours que près de vous. 1.14d seulement.") \
 	X(TransparentPanels, "World visible around the panels", "Monde visible autour des panneaux") \
 	X(TransparentPanelsHelp, "Removes the stone background of the inventory, character and stash screens. 1.14d only.", "Retire le fond de pierre de l'inventaire, du personnage et du coffre. 1.14d seulement.") \
 	X(Widescreen, "Widescreen resolutions", "Résolutions larges") \
