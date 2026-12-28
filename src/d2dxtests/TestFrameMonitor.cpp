@@ -26,6 +26,13 @@ namespace d2dxtests
 			Assert::AreEqual(INVALID_FILE_ATTRIBUTES, GetFileAttributesA("logs\\d2dx_hitches.txt"));
 		}
 
+		TEST_METHOD(TestALowFrameRateLimitIsNotAHitch)
+		{
+			Assert::AreEqual(FrameMonitor::HitchMs, FrameMonitor::HitchThresholdMs(0), 0.001f);
+			Assert::AreEqual(FrameMonitor::HitchMs, FrameMonitor::HitchThresholdMs(120), 0.001f);
+			Assert::AreEqual(60.0f, FrameMonitor::HitchThresholdMs(25), 0.001f);
+		}
+
 		TEST_METHOD(TestGpuTimesAreTheGapsBetweenMarks)
 		{
 			const uint64_t timestamps[(int32_t)GpuMark::Count] = { 1000, 3000, 3500, 7500, 8000 };

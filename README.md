@@ -126,7 +126,7 @@ A profile file has the format of `d2dx-defaults.cfg`, which describes every sett
 | `transparentpanels` | `false` | The world shows around the inventory, character and stash panels, instead of the stone background. 1.14d only, needs the built-in resolution mod and a restart. It shows more of the world than the original game, so keep it off where that is not allowed. Advanced tab of the menu. |
 | `hitchlog` | `true` | Logs the slow frames of a game in `logs\d2dx_hitches.txt` (see below). Advanced tab of the menu. |
 | `stalllog` | `false` | Diagnostic, needs `hitchlog`: adds a `STALL` line that tells where the game is when a frame lasts over 100 ms. The thread of the game is suspended for a moment. |
-| `fpslimit` | `0` | Frame-rate cap. `0` means no limit. |
+| `fpslimit` | `25` | Frame-rate cap. `0` means no limit. 25 is the rate of the game logic: raise it, or remove the limit, for the smoother motion of the high FPS mod. |
 | `autofpslimit` | `false` | Caps the frame rate at the refresh rate of the monitor minus 3 (for example 117 on a 120 Hz screen), which keeps variable refresh rate engaged. Combined with `fpslimit` (the lower one applies). |
 | `backgroundfpslimit` | `30` | Frame-rate cap while the window is not focused, 30 to 240. `0` means no limit. Only the display is slowed down, not the game logic. |
 | `scaling` | `2` | `0` automatic, `1` integer scale with black bars, `2` proportional, `3` stretched to the window. |
@@ -195,7 +195,7 @@ In a real game at 1068x600 with smoothed textures, on the same laptop, ArtCNN ra
 
 | Goal | Settings |
 |---|---|
-| Good quality at 120 FPS | The defaults: `filtering=9`, `smoothtextures=true`. |
+| Good quality at 120 FPS | `fpslimit=120`, with the default `filtering=9` and `smoothtextures=true`. |
 | A cooler, quieter computer, or integrated graphics | `filtering=3`, `smoothtextures=false`, `fpslimit=60`. |
 | A heavier filter | `filtering=10` or `12`, with `fpslimit=60` if the frame rate is irregular. |
 
@@ -223,7 +223,7 @@ Command-line switches are applied after the cfg file.
 | `screenshots\` | The screenshot hotkey. |
 | `logs\d2dx_log.txt` | D2DX, at each start. |
 | `logs\d2dx-diagnostic.txt` | The menu, diagnostic export. |
-| `logs\d2dx_hitches.txt` | D2DX, unless `hitchlog` is `false`: each frame of a game slower than 33 ms, with where the time went, what was read from disk and the filter in use, and a memory and processor performance summary every minute (100% is the nominal frequency), with the time the graphics card took for a frame. With `stalllog`, a `STALL` line tells where the game was when a frame still ran after 100 ms. |
+| `logs\d2dx_hitches.txt` | D2DX, unless `hitchlog` is `false`: each frame of a game slower than 33 ms (or than one and a half frames of a lower `fpslimit`), with where the time went, what was read from disk and the filter in use, and a memory and processor performance summary every minute (100% is the nominal frequency), with the time the graphics card took for a frame. With `stalllog`, a `STALL` line tells where the game was when a frame still ran after 100 ms. |
 | `logs\d2dx-crash.txt` | D2DX, after a fatal error or an unhandled exception. |
 | `logs\d2dx-crash.dmp` | D2DX, after an unhandled exception: a minidump to open in Visual Studio or WinDbg, with the symbols of the release. It holds parts of the memory of the game, so only share it with someone you trust. |
 

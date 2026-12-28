@@ -236,7 +236,7 @@ namespace d2dx
 		Size _userSpecifiedGameSize{ 1068, 600 };
 		FilteringOption _filtering{ FilteringOption::Anime4k };
 		int32_t _monitor = 0;
-		int32_t _fpsLimit = 0;
+		int32_t _fpsLimit = 25;	/* the rate of the game logic */
 		ScalingMode _scaling = ScalingMode::Proportional;
 		int32_t _scanlines = 0;
 		int32_t _sharpness = 0;

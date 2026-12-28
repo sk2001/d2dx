@@ -34,7 +34,7 @@ namespace d2dxtests
 			Assert::AreEqual(-1, options.GetWindowPosition().y);
 			Assert::AreEqual(1068, options.GetUserSpecifiedGameSize().width);
 			Assert::AreEqual(0, options.GetMonitor());
-			Assert::AreEqual(0, options.GetFpsLimit());
+			Assert::AreEqual(25, options.GetFpsLimit());
 			Assert::AreEqual(9, options.GetBrightness());
 			Assert::AreEqual(120, options.GetContrast());
 			Assert::IsTrue(options.GetFiltering() == FilteringOption::Anime4k);

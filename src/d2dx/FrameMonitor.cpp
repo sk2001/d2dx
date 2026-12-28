@@ -460,7 +460,7 @@ void FrameMonitor::EndFrame(
 			++_frames;
 			_worstMs = max(_worstMs, _sample.totalMs);
 
-			if (_sample.totalMs > HitchMs)
+			if (_sample.totalMs > _hitchMs)
 			{
 				++_hitches;
 				WriteHitch(cycles - _lastCycles, tsc - _lastTsc);
