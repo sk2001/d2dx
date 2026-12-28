@@ -495,6 +495,7 @@ void D2DXContext::OnBufferSwap()
 	FrameMonitor& frameMonitor = FrameMonitor::Instance();
 	frameMonitor.SetEnabled(_options.GetFlag(OptionsFlag::HitchLog));
 	frameMonitor.SetStallLog(_options.GetFlag(OptionsFlag::StallLog));
+	frameMonitor.SetFrameLimit(_options.GetFpsLimit());
 	frameMonitor.SetImageSettings((int32_t)_options.GetFiltering(),
 		!_options.GetFlag(OptionsFlag::NoAntiAliasing));
 	frameMonitor.AddTime(FrameTimer::Swap, swapStart);
@@ -1292,7 +1293,7 @@ Size D2DXContext::GetSuggestedCustomResolution()
 
 			if (_suggestedGameSize.width < 0 || _suggestedGameSize.height < 0)
 			{
-				_suggestedGameSize = Metrics::GetSuggestedGameSize(desktopSize, !_options.GetFlag(OptionsFlag::NoWide));
+				_suggestedGameSize = Metrics::GetSuggestedGameSize(desktopSize);
 			}
 		}
 

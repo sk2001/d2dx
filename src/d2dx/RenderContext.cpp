@@ -73,8 +73,7 @@ RenderContext::RenderContext(
 	_windowSize = windowSize;
 	_renderRect = ComputeRenderRect(
 		gameSize,
-		_screenMode == ScreenMode::FullscreenDefault ? _desktopSize : _windowSize,
-		!_d2dxContext->GetOptions().GetFlag(OptionsFlag::NoWide));
+		_screenMode == ScreenMode::FullscreenDefault ? _desktopSize : _windowSize);
 
 #ifndef NDEBUG
 	ShowCursor_Real(TRUE);
@@ -743,8 +742,7 @@ void RenderContext::WriteToScreen(
 	{
 		_renderRect = ComputeRenderRect(
 			cinematicSize,
-			_screenMode == ScreenMode::FullscreenDefault ? _desktopSize : _windowSize,
-			!_d2dxContext->GetOptions().GetFlag(OptionsFlag::NoWide));
+			_screenMode == ScreenMode::FullscreenDefault ? _desktopSize : _windowSize);
 	}
 
 	Present();
@@ -1221,10 +1219,9 @@ void RenderContext::SetHasFocus(
 _Use_decl_annotations_
 Rect RenderContext::ComputeRenderRect(
 	Size gameSize,
-	Size displaySize,
-	bool wide) const
+	Size displaySize) const
 {
-	return Metrics::GetRenderRectForMode(gameSize, displaySize, _d2dxContext->GetOptions().GetScaling(), wide);
+	return Metrics::GetRenderRectForMode(gameSize, displaySize, _d2dxContext->GetOptions().GetScaling());
 }
 
 /* Moves the display to another monitor: the swap chain buffers must match the size of the new monitor. */

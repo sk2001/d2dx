@@ -308,8 +308,6 @@ void Overlay::DrawDisplayTab()
 	if (!_autoGameSize)
 	{
 		sizeChanged |= ImGui::InputInt2(Tr(TextId::WidthHeight), _gameSize);
-		FlagBox(options, TextId::Oversize, OptionsFlag::AllowOversize, false,
-			TextId::OversizeHelp, true);
 	}
 	if (sizeChanged)
 	{
@@ -425,13 +423,17 @@ void Overlay::DrawCounterTab()
 {
 	Options& options = _d2dxContext->GetMutableOptions();
 
-	FlagBox(options, TextId::ShowFps, OptionsFlag::ShowFps, false,
-		TextId::ShowFpsHelp);
-
-	if (options.GetFlag(OptionsFlag::ShowFps))
+	const char* counters[] = { Tr(TextId::CounterOff), Tr(TextId::CounterNumber), Tr(TextId::CounterGraph) };
+	int32_t counter = !options.GetFlag(OptionsFlag::ShowFps) ? 0 : (options.GetFlag(OptionsFlag::FpsGraph) ? 2 : 1);
+	if (ImGui::Combo(Tr(TextId::FpsCounter), &counter, counters, IM_ARRAYSIZE(counters)))
 	{
-		FlagBox(options, TextId::FpsGraph, OptionsFlag::FpsGraph, false, TextId::FpsGraphHelp);
+		options.SetFlag(OptionsFlag::ShowFps, counter > 0);
+		options.SetFlag(OptionsFlag::FpsGraph, counter == 2);
+	}
+	Help(Tr(TextId::CounterHelp));
 
+	if (counter > 0)
+	{
 		ImGui::TextDisabled(Tr(TextId::FpsDragHint));
 		if (ImGui::Button(Tr(TextId::FpsResetPosition)))
 		{
@@ -489,27 +491,16 @@ void Overlay::DrawAdvancedTab()
 {
 	Options& options = _d2dxContext->GetMutableOptions();
 
-	ImGui::SeparatorText(Tr(TextId::Fixes));
-
-	FlagBox(options, TextId::FpsFix, OptionsFlag::NoFpsFix, true, TextId::FpsFixHelp, true);
-	FlagBox(options, TextId::ResMod, OptionsFlag::NoResMod, true, TextId::ResModHelp, true);
 	if (!options.GetFlag(OptionsFlag::NoResMod))
 	{
-		FlagBox(options, TextId::Widescreen, OptionsFlag::NoWide, true, TextId::WidescreenHelp, true);
+		ImGui::SeparatorText(Tr(TextId::LargeScreen));
 		FlagBox(options, TextId::TransparentPanels, OptionsFlag::TransparentPanels, false, TextId::TransparentPanelsHelp, true);
 		FlagBox(options, TextId::LoadFarRooms, OptionsFlag::LoadFarRooms, false, TextId::LoadFarRoomsHelp, true);
-	}
-	FlagBox(options, TextId::CompatModeFix, OptionsFlag::NoCompatModeFix, true,
-		TextId::CompatModeFixHelp, true);
-	if (FlagBox(options, TextId::TitleChange, OptionsFlag::NoTitleChange, true, TextId::TitleChangeHelp))
-	{
-		_renderContext->RequestWindowUpdate(-1);
 	}
 
 	ImGui::SeparatorText(Tr(TextId::Maintenance));
 
 	FlagBox(options, TextId::HitchLog, OptionsFlag::HitchLog, false, TextId::HitchLogHelp);
-	FlagBox(options, TextId::StallLog, OptionsFlag::StallLog, false, TextId::StallLogHelp);
 
 	if (ImGui::Button(Tr(TextId::ExportDiagnostic)))
 	{
@@ -627,7 +618,7 @@ bool Overlay::RestartNeeded() const
 
 	const OptionsFlag restartFlags[] =
 	{
-		OptionsFlag::AllowOversize, OptionsFlag::NoFpsFix, OptionsFlag::NoResMod, OptionsFlag::NoWide,
+		OptionsFlag::AllowOversize, OptionsFlag::NoFpsFix, OptionsFlag::NoResMod,
 		OptionsFlag::NoCompatModeFix, OptionsFlag::SmoothTextures,
 	};
 

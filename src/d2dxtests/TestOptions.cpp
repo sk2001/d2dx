@@ -34,7 +34,7 @@ namespace d2dxtests
 			Assert::AreEqual(-1, options.GetWindowPosition().y);
 			Assert::AreEqual(1068, options.GetUserSpecifiedGameSize().width);
 			Assert::AreEqual(0, options.GetMonitor());
-			Assert::AreEqual(0, options.GetFpsLimit());
+			Assert::AreEqual(25, options.GetFpsLimit());
 			Assert::AreEqual(9, options.GetBrightness());
 			Assert::AreEqual(120, options.GetContrast());
 			Assert::IsTrue(options.GetFiltering() == FilteringOption::Anime4k);
@@ -337,7 +337,7 @@ namespace d2dxtests
 			{
 				OptionsFlag::Frameless, OptionsFlag::Windowed, OptionsFlag::Borderless, OptionsFlag::AlwaysOnTop,
 				OptionsFlag::RememberPosition, OptionsFlag::AllowOversize, OptionsFlag::ShowFps,
-				OptionsFlag::NoClipCursor, OptionsFlag::NoFpsFix, OptionsFlag::NoResMod, OptionsFlag::NoWide,
+				OptionsFlag::NoClipCursor, OptionsFlag::NoFpsFix, OptionsFlag::NoResMod,
 				OptionsFlag::NoVSync, OptionsFlag::NoAntiAliasing, OptionsFlag::NoCompatModeFix,
 				OptionsFlag::NoTitleChange, OptionsFlag::NoMotionPrediction, OptionsFlag::AutoFpsLimit,
 				OptionsFlag::FpsGraph,
@@ -374,7 +374,7 @@ namespace d2dxtests
 			Options defaults;
 			Options restored;
 			restored.SetWindowScale(3);
-			restored.SetFlag(OptionsFlag::NoWide, true);
+			restored.SetFlag(OptionsFlag::NoResMod, true);
 			restored.ApplyCfg(defaults.ToCfgText().c_str());
 			Assert::AreEqual(defaults.ToCfgText(), restored.ToCfgText());
 		}

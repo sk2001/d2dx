@@ -8,20 +8,17 @@ namespace d2dx
 	namespace Metrics
 	{
 		Size GetSuggestedGameSize(
-			_In_ Size desktopSize,
-			_In_ bool wide) noexcept;
+			_In_ Size desktopSize) noexcept;
 		
 		Rect GetRenderRect(
 			_In_ Size gameSize,
-			_In_ Size desktopSize,
-			_In_ bool wide) noexcept;
+			_In_ Size desktopSize) noexcept;
 		
 		/* Like GetRenderRect, but with an explicit scaling mode. */
 		Rect GetRenderRectForMode(
 			_In_ Size gameSize,
 			_In_ Size displaySize,
-			_In_ ScalingMode mode,
-			_In_ bool wide) noexcept;
+			_In_ ScalingMode mode) noexcept;
 
 		/* When the frame rate limiter lets the next frame go, in ticks of the clock. */
 		int64_t GetNextFrameTicks(

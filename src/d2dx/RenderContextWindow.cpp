@@ -66,8 +66,7 @@ void RenderContext::SetSizes(
 
 	_renderRect = ComputeRenderRect(
 		_gameSize,
-		displaySize,
-		!_d2dxContext->GetOptions().GetFlag(OptionsFlag::NoWide));
+		displaySize);
 
 	bool centerOnCurrentPosition = _hasAdjustedWindowPlacement;
 	_hasAdjustedWindowPlacement = true;
@@ -116,8 +115,7 @@ void RenderContext::SetSizes(
 
 		_renderRect = ComputeRenderRect(
 			_gameSize,
-			borderlessSize,
-			!_d2dxContext->GetOptions().GetFlag(OptionsFlag::NoWide));
+			borderlessSize);
 
 		SetWindowLongPtr(_hWnd, GWL_STYLE, WS_VISIBLE | WS_POPUP);
 		SetWindowPos_Real(_hWnd, zOrder, workArea.left, workArea.top, borderlessSize.width, borderlessSize.height, SWP_SHOWWINDOW | SWP_NOSENDCHANGING | SWP_FRAMECHANGED);
@@ -152,8 +150,7 @@ void RenderContext::SetSizes(
 
 			_renderRect = ComputeRenderRect(
 				_gameSize,
-				_windowSize,
-				!_d2dxContext->GetOptions().GetFlag(OptionsFlag::NoWide));
+				_windowSize);
 
 			windowRect = { 0, 0, _windowSize.width, _windowSize.height };
 			AdjustWindowRect(&windowRect, windowStyle, FALSE);

@@ -86,6 +86,20 @@ namespace d2dx
 	public:
 		static constexpr float HitchMs = 33.4f;
 
+		/* How long a frame must take to be a hitch: longer than HitchMs under a low frame rate limit. */
+		static float HitchThresholdMs(
+			_In_ int32_t fpsLimit)
+		{
+			const float limitedMs = fpsLimit > 0 ? 1500.0f / fpsLimit : 0.0f;
+			return limitedMs > HitchMs ? limitedMs : HitchMs;
+		}
+
+		void SetFrameLimit(
+			_In_ int32_t fpsLimit)
+		{
+			_hitchMs = HitchThresholdMs(fpsLimit);
+		}
+
 		/* A frame that still runs after this long is a stall: where the rendering thread is gets written. */
 		static constexpr uint32_t StallMs = 100;
 
@@ -184,6 +198,7 @@ namespace d2dx
 		uint32_t _linesLeft = 2000;
 		bool _wasInGame = false;
 		bool _enabled = true;
+		float _hitchMs = HitchMs;
 		bool _stallLog = false;
 		int32_t _filtering = -1;
 		bool _smaa = false;

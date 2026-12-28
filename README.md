@@ -67,7 +67,7 @@ Press **CTRL-F1** during the game to open the settings menu (ESC or the same sho
 
 The menu is available in English (the default) and French. Choose the language in the list at the right of the profile bar: it is a setting of the profile (`language`), so save the profile to keep it.
 
-The settings are grouped in tabs: **Display** (window, scaling, game size), **Image**, **Performance**, **Counter** (FPS counter and menu size), **Controls** (hotkeys, mouse) and **Advanced** (fixes, maintenance). Rest the mouse on a setting to read what it does. Settings that do not apply are hidden.
+The settings are grouped in tabs: **Display** (window, scaling, game size), **Image**, **Performance**, **Counter** (frame rate counter and menu size), **Controls** (hotkeys, mouse) and **Advanced** (large screen settings, maintenance). Rest the mouse on a setting to read what it does. Rarely needed settings (the `[optouts]` keys, `oversize`, `stalllog`) are only in the profile file or on the command line. Settings that do not apply are hidden.
 
 The menu also has:
   - **Save**: writes every setting to the profile in use (the previous file is kept as `<name>.cfg.bak`).
@@ -125,8 +125,8 @@ A profile file has the format of `d2dx-defaults.cfg`, which describes every sett
 | `loadfarrooms` | `false` | For game sizes taller than 600 lines: the parts of the map that the screen shows beyond those the game loads are drawn, which fills the black corners. Monsters still only appear near the player, as with a smaller screen. 1.14d only, needs the built-in resolution mod and a restart. Advanced tab of the menu. |
 | `transparentpanels` | `false` | The world shows around the inventory, character and stash panels, instead of the stone background. 1.14d only, needs the built-in resolution mod and a restart. It shows more of the world than the original game, so keep it off where that is not allowed. Advanced tab of the menu. |
 | `hitchlog` | `true` | Logs the slow frames of a game in `logs\d2dx_hitches.txt` (see below). Advanced tab of the menu. |
-| `stalllog` | `false` | Diagnostic, needs `hitchlog`: adds a `STALL` line that tells where the game is when a frame lasts over 100 ms. The thread of the game is suspended for a moment. Advanced tab of the menu. |
-| `fpslimit` | `0` | Frame-rate cap. `0` means no limit. |
+| `stalllog` | `false` | Diagnostic, needs `hitchlog`: adds a `STALL` line that tells where the game is when a frame lasts over 100 ms. The thread of the game is suspended for a moment. |
+| `fpslimit` | `25` | Frame-rate cap. `0` means no limit. 25 is the rate of the game logic: raise it, or remove the limit, for the smoother motion of the high FPS mod. |
 | `autofpslimit` | `false` | Caps the frame rate at the refresh rate of the monitor minus 3 (for example 117 on a 120 Hz screen), which keeps variable refresh rate engaged. Combined with `fpslimit` (the lower one applies). |
 | `backgroundfpslimit` | `30` | Frame-rate cap while the window is not focused, 30 to 240. `0` means no limit. Only the display is slowed down, not the game logic. |
 | `scaling` | `2` | `0` automatic, `1` integer scale with black bars, `2` proportional, `3` stretched to the window. |
@@ -154,7 +154,6 @@ A profile file has the format of `d2dx-defaults.cfg`, which describes every sett
 | `noclipcursor` | The mouse cursor is not confined to the game window. On by default; the other opt-outs are off. |
 | `nofpsfix` | No basic fps fix (precludes high fps support). |
 | `noresmod` | No built-in resolution mod (precludes widescreen support). |
-| `nowide` | No widescreen game size. |
 | `novsync` | No vertical sync. |
 | `noaa` | No anti-aliasing of jagged edges. |
 | `nocompatmodefix` | "Windows XP compatibility mode" is not blocked. |
@@ -196,7 +195,7 @@ In a real game at 1068x600 with smoothed textures, on the same laptop, ArtCNN ra
 
 | Goal | Settings |
 |---|---|
-| Good quality at 120 FPS | The defaults: `filtering=9`, `smoothtextures=true`. |
+| Good quality at 120 FPS | `fpslimit=120`, with the default `filtering=9` and `smoothtextures=true`. |
 | A cooler, quieter computer, or integrated graphics | `filtering=3`, `smoothtextures=false`, `fpslimit=60`. |
 | A heavier filter | `filtering=10` or `12`, with `fpslimit=60` if the frame rate is irregular. |
 
@@ -212,7 +211,7 @@ With `stalllog=true`, when a frame of a game still runs after 100 ms, a `STALL` 
 | `-dxwindowed`, `-dxborderless` | Same as `windowed=true`, `borderless=true`. |
 | `-dxscale2`, `-dxscale3` | Window scale 2 or 3. |
 | `-dxsmoothtextures` | Same as `smoothtextures=true`. |
-| `-dxnoclipcursor`, `-dxnofpsfix`, `-dxnoresmod`, `-dxnowide`, `-dxnovsync`, `-dxnoaa`, `-dxnocompatmodefix`, `-dxnotitlechange`, `-dxnomop` | Same as the matching `[optouts]` keys (`-dxnomop` is `nomotionprediction`). |
+| `-dxnoclipcursor`, `-dxnofpsfix`, `-dxnoresmod`, `-dxnovsync`, `-dxnoaa`, `-dxnocompatmodefix`, `-dxnotitlechange`, `-dxnomop` | Same as the matching `[optouts]` keys (`-dxnomop` is `nomotionprediction`). |
 
 Command-line switches are applied after the cfg file.
 
@@ -224,7 +223,7 @@ Command-line switches are applied after the cfg file.
 | `screenshots\` | The screenshot hotkey. |
 | `logs\d2dx_log.txt` | D2DX, at each start. |
 | `logs\d2dx-diagnostic.txt` | The menu, diagnostic export. |
-| `logs\d2dx_hitches.txt` | D2DX, unless `hitchlog` is `false`: each frame of a game slower than 33 ms, with where the time went, what was read from disk and the filter in use, and a memory and processor performance summary every minute (100% is the nominal frequency), with the time the graphics card took for a frame. With `stalllog`, a `STALL` line tells where the game was when a frame still ran after 100 ms. |
+| `logs\d2dx_hitches.txt` | D2DX, unless `hitchlog` is `false`: each frame of a game slower than 33 ms (or than one and a half frames of a lower `fpslimit`), with where the time went, what was read from disk and the filter in use, and a memory and processor performance summary every minute (100% is the nominal frequency), with the time the graphics card took for a frame. With `stalllog`, a `STALL` line tells where the game was when a frame still ran after 100 ms. |
 | `logs\d2dx-crash.txt` | D2DX, after a fatal error or an unhandled exception. |
 | `logs\d2dx-crash.dmp` | D2DX, after an unhandled exception: a minidump to open in Visual Studio or WinDbg, with the symbols of the release. It holds parts of the memory of the game, so only share it with someone you trust. |
 

@@ -270,7 +270,6 @@ namespace
 		FLAG_OPTION("optouts", "noclipcursor", OptionsFlag::NoClipCursor, "-dxnoclipcursor", true),
 		FLAG_OPTION("optouts", "nofpsfix", OptionsFlag::NoFpsFix, "-dxnofpsfix", true),
 		FLAG_OPTION("optouts", "noresmod", OptionsFlag::NoResMod, "-dxnoresmod", true),
-		FLAG_OPTION("optouts", "nowide", OptionsFlag::NoWide, "-dxnowide", true),
 		FLAG_OPTION("optouts", "novsync", OptionsFlag::NoVSync, "-dxnovsync", true),
 		FLAG_OPTION("optouts", "noaa", OptionsFlag::NoAntiAliasing, "-dxnoaa", true),
 		FLAG_OPTION("optouts", "nocompatmodefix", OptionsFlag::NoCompatModeFix, "-dxnocompatmodefix", true),
