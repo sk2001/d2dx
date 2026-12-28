@@ -87,8 +87,6 @@
 	X(GameSize, "Game size", "Taille du jeu") \
 	X(GameSizeAutoHelp, "D2DX chooses the size that suits your screen (recommended).", "D2DX choisit la taille adaptée à votre écran (recommandé).") \
 	X(WidthHeight, "Width, height", "Largeur, hauteur") \
-	X(Oversize, "Allow a size larger than the desktop", "Autoriser une taille supérieure au bureau") \
-	X(OversizeHelp, "Experimental: the image is scaled down on display.", "Expérimental : l'image est réduite à l'affichage.") \
 	/* Image */ \
 	X(FilteringSharp, "Sharp", "Net") \
 	X(FilteringBilinear, "Bilinear (blurry)", "Bilinéaire (flou)") \
@@ -121,10 +119,11 @@
 	X(Smoothness, "Smooth motion at high FPS", "Fluidité à FPS élevés") \
 	X(SmoothnessHelp, "Motion prediction: the game animates beyond 25 frames per second.", "Prédiction de mouvement : le jeu s'anime au-delà de 25 images par seconde.") \
 	/* Counter */ \
-	X(ShowFps, "Show FPS", "Afficher les FPS") \
-	X(ShowFpsHelp, "While this menu is open, the counter can be moved with the mouse.", "Tant que ce menu est ouvert, le compteur se déplace à la souris.") \
-	X(FpsGraph, "Graph", "Graphique") \
-	X(FpsGraphHelp, "Curve of the last 10 seconds, with the minimum and the maximum.", "Courbe des 10 dernières secondes, avec le minimum et le maximum.") \
+	X(FpsCounter, "Frame rate counter", "Compteur de FPS") \
+	X(CounterOff, "Off", "Désactivé") \
+	X(CounterNumber, "FPS", "FPS") \
+	X(CounterGraph, "FPS and graph", "FPS et graphique") \
+	X(CounterHelp, "While this menu is open, the counter can be moved with the mouse. The graph shows the last 10 seconds.", "Tant que ce menu est ouvert, le compteur se déplace à la souris. Le graphique montre les 10 dernières secondes.") \
 	X(FpsDragHint, "Drag the counter with the mouse to move it.", "Glissez le compteur à la souris pour le déplacer.") \
 	X(FpsResetPosition, "Move back to the top left", "Replacer en haut à gauche") \
 	X(Interface, "Interface", "Interface") \
@@ -150,23 +149,11 @@
 	/* Advanced */ \
 	X(HitchLog, "Log stutters", "Journal des saccades") \
 	X(HitchLogHelp, "Writes each slow frame of a game to logs\\d2dx_hitches.txt, with where the time went.", "Écrit chaque image lente d'une partie dans logs\\d2dx_hitches.txt, avec la répartition du temps.") \
-	X(StallLog, "Locate long pauses", "Localiser les longues pauses") \
-	X(StallLogHelp, "Diagnostic, needs the stutter log: notes where the game is when a frame lasts over 100 ms.", "Diagnostic, avec le journal des saccades : note où se trouve le jeu quand une image dure plus de 100 ms.") \
-	X(Fixes, "Fixes and compatibility", "Correctifs et compatibilité") \
-	X(FpsFix, "FPS fix", "Correctif FPS") \
-	X(FpsFixHelp, "Evens out frames and the cursor. Needed for high FPS.", "Régularise les images et le curseur. Nécessaire aux FPS élevés.") \
-	X(ResMod, "Built-in resolution mod", "Mod de résolution intégré") \
-	X(ResModHelp, "Needed for widescreen.", "Nécessaire au format large.") \
+	X(LargeScreen, "Large screen", "Grand écran") \
 	X(LoadFarRooms, "Draw the map further", "Dessiner la carte plus loin") \
 	X(LoadFarRoomsHelp, "For game sizes taller than 600 lines: fills the black corners. Monsters still only appear near you. 1.14d only.", "Pour les tailles de jeu de plus de 600 lignes de haut : remplit les coins noirs. Les monstres n'apparaissent toujours que près de vous. 1.14d seulement.") \
 	X(TransparentPanels, "World visible around the panels", "Monde visible autour des panneaux") \
 	X(TransparentPanelsHelp, "Removes the stone background of the inventory, character and stash screens. 1.14d only.", "Retire le fond de pierre de l'inventaire, du personnage et du coffre. 1.14d seulement.") \
-	X(Widescreen, "Widescreen resolutions", "Résolutions larges") \
-	X(WidescreenHelp, "Chooses a resolution with the shape of the screen.", "Choisit une résolution au format de l'écran.") \
-	X(CompatModeFix, "Block Windows XP compatibility", "Bloquer la compatibilité Windows XP") \
-	X(CompatModeFixHelp, "This Windows compatibility mode gets in the way of D2DX.", "Ce mode de compatibilité de Windows gêne D2DX.") \
-	X(TitleChange, "Change the window title", "Changer le titre de la fenêtre") \
-	X(TitleChangeHelp, "Shows D2DX in the title.", "Indique D2DX dans le titre.") \
 	X(Maintenance, "Maintenance", "Maintenance") \
 	X(ExportDiagnostic, "Export a diagnostic", "Exporter un diagnostic") \
 	X(DiagnosticWritten, "Diagnostic written to logs\\d2dx-diagnostic.txt.", "Diagnostic écrit dans logs\\d2dx-diagnostic.txt.") \

@@ -67,7 +67,7 @@ Press **CTRL-F1** during the game to open the settings menu (ESC or the same sho
 
 The menu is available in English (the default) and French. Choose the language in the list at the right of the profile bar: it is a setting of the profile (`language`), so save the profile to keep it.
 
-The settings are grouped in tabs: **Display** (window, scaling, game size), **Image**, **Performance**, **Counter** (FPS counter and menu size), **Controls** (hotkeys, mouse) and **Advanced** (fixes, maintenance). Rest the mouse on a setting to read what it does. Settings that do not apply are hidden.
+The settings are grouped in tabs: **Display** (window, scaling, game size), **Image**, **Performance**, **Counter** (frame rate counter and menu size), **Controls** (hotkeys, mouse) and **Advanced** (large screen settings, maintenance). Rest the mouse on a setting to read what it does. Rarely needed settings (the `[optouts]` keys, `oversize`, `stalllog`) are only in the profile file or on the command line. Settings that do not apply are hidden.
 
 The menu also has:
   - **Save**: writes every setting to the profile in use (the previous file is kept as `<name>.cfg.bak`).
@@ -125,7 +125,7 @@ A profile file has the format of `d2dx-defaults.cfg`, which describes every sett
 | `loadfarrooms` | `false` | For game sizes taller than 600 lines: the parts of the map that the screen shows beyond those the game loads are drawn, which fills the black corners. Monsters still only appear near the player, as with a smaller screen. 1.14d only, needs the built-in resolution mod and a restart. Advanced tab of the menu. |
 | `transparentpanels` | `false` | The world shows around the inventory, character and stash panels, instead of the stone background. 1.14d only, needs the built-in resolution mod and a restart. It shows more of the world than the original game, so keep it off where that is not allowed. Advanced tab of the menu. |
 | `hitchlog` | `true` | Logs the slow frames of a game in `logs\d2dx_hitches.txt` (see below). Advanced tab of the menu. |
-| `stalllog` | `false` | Diagnostic, needs `hitchlog`: adds a `STALL` line that tells where the game is when a frame lasts over 100 ms. The thread of the game is suspended for a moment. Advanced tab of the menu. |
+| `stalllog` | `false` | Diagnostic, needs `hitchlog`: adds a `STALL` line that tells where the game is when a frame lasts over 100 ms. The thread of the game is suspended for a moment. |
 | `fpslimit` | `0` | Frame-rate cap. `0` means no limit. |
 | `autofpslimit` | `false` | Caps the frame rate at the refresh rate of the monitor minus 3 (for example 117 on a 120 Hz screen), which keeps variable refresh rate engaged. Combined with `fpslimit` (the lower one applies). |
 | `backgroundfpslimit` | `30` | Frame-rate cap while the window is not focused, 30 to 240. `0` means no limit. Only the display is slowed down, not the game logic. |
@@ -154,7 +154,6 @@ A profile file has the format of `d2dx-defaults.cfg`, which describes every sett
 | `noclipcursor` | The mouse cursor is not confined to the game window. On by default; the other opt-outs are off. |
 | `nofpsfix` | No basic fps fix (precludes high fps support). |
 | `noresmod` | No built-in resolution mod (precludes widescreen support). |
-| `nowide` | No widescreen game size. |
 | `novsync` | No vertical sync. |
 | `noaa` | No anti-aliasing of jagged edges. |
 | `nocompatmodefix` | "Windows XP compatibility mode" is not blocked. |
@@ -212,7 +211,7 @@ With `stalllog=true`, when a frame of a game still runs after 100 ms, a `STALL` 
 | `-dxwindowed`, `-dxborderless` | Same as `windowed=true`, `borderless=true`. |
 | `-dxscale2`, `-dxscale3` | Window scale 2 or 3. |
 | `-dxsmoothtextures` | Same as `smoothtextures=true`. |
-| `-dxnoclipcursor`, `-dxnofpsfix`, `-dxnoresmod`, `-dxnowide`, `-dxnovsync`, `-dxnoaa`, `-dxnocompatmodefix`, `-dxnotitlechange`, `-dxnomop` | Same as the matching `[optouts]` keys (`-dxnomop` is `nomotionprediction`). |
+| `-dxnoclipcursor`, `-dxnofpsfix`, `-dxnoresmod`, `-dxnovsync`, `-dxnoaa`, `-dxnocompatmodefix`, `-dxnotitlechange`, `-dxnomop` | Same as the matching `[optouts]` keys (`-dxnomop` is `nomotionprediction`). |
 
 Command-line switches are applied after the cfg file.
 

@@ -8,154 +8,126 @@ struct MetricsTableEntry final
 {
 	Size desktopSize;
 	Size gameSize;
-	Size gameSizeWide;
 };
 
 static const struct MetricsTableEntry metricsTable[] =
 {
 	{
 		.desktopSize { 1280, 720 },
-		.gameSize { 960, 720 },
-		.gameSizeWide { 1280, 720 },
+		.gameSize { 1280, 720 },
 	},
 	{
 		.desktopSize { 1360, 768 },
-		.gameSize { 1024, 768 },
-		.gameSizeWide { 1360, 768 },
+		.gameSize { 1360, 768 },
 	},
 	{
 		.desktopSize { 1366, 768 },
-		.gameSize { 1024, 768 },
-		.gameSizeWide { 1366, 768 },
+		.gameSize { 1366, 768 },
 	},
 	{
 		.desktopSize { 1280, 800 },
-		.gameSize { 1066, 800 },
-		.gameSizeWide { 1280, 800 },
+		.gameSize { 1280, 800 },
 	},
 	{
 		.desktopSize { 1536, 864 },
-		.gameSize { 1152, 864 },
-		.gameSizeWide { 1536, 864 },
+		.gameSize { 1536, 864 },
 	},
 	{
 		.desktopSize { 1440, 900 },
-		.gameSize { 1200, 900 },
-		.gameSizeWide { 1440, 900 },
+		.gameSize { 1440, 900 },
 	},
 	{
 		.desktopSize { 1600, 900 },
-		.gameSize { 1200, 900 },
-		.gameSizeWide { 1600, 900 },
+		.gameSize { 1600, 900 },
 	},
 	{
 		.desktopSize { 1280, 1024 },
-		.gameSize { 640, 480 },
-		.gameSizeWide { 640, 512 },
+		.gameSize { 640, 512 },
 	},
 	{
 		.desktopSize { 1400, 1050 },
 		.gameSize { 700, 525 },
-		.gameSizeWide { 700, 525 },
 	},
 	{
 		.desktopSize { 1680, 1050 },
-		.gameSize { 700, 525 },
-		.gameSizeWide { 840, 525 },
+		.gameSize { 840, 525 },
 	},
 	{
 		.desktopSize { 1920, 1080 },
-		.gameSize { 720, 540 },
-		.gameSizeWide { 960, 540 },
+		.gameSize { 960, 540 },
 	},
 	{
 		.desktopSize { 2560, 1080 },
-		.gameSize { 720, 540 },
-		.gameSizeWide { 960, 540 }, /* note: doesn't cover entire monitor */
+		.gameSize { 960, 540 }, /* note: doesn't cover entire monitor */
 	},
 	{
 		.desktopSize { 2048, 1152 },
-		.gameSize { 768, 576 },
-		.gameSizeWide { 1024, 576 },
+		.gameSize { 1024, 576 },
 	},
 	{
 		.desktopSize { 1600, 1200 },
 		.gameSize { 800, 600 },
-		.gameSizeWide { 800, 600 },
 	},
 	{
 		.desktopSize { 1920, 1200 },
-		.gameSize { 800, 600 },
-		.gameSizeWide { 960, 600 },
+		.gameSize { 960, 600 },
 	},
 	{
 		.desktopSize { 2560, 1440 },
-		.gameSize { 960, 720 },
-		.gameSizeWide { 1280, 720 },
+		.gameSize { 1280, 720 },
 	},
 	{
 		.desktopSize { 3440, 1440 },
-		.gameSize { 960, 720 },
-		.gameSizeWide { 1280, 720 }, /* note: doesn't cover entire monitor */
+		.gameSize { 1280, 720 }, /* note: doesn't cover entire monitor */
 	},
 	{
 		.desktopSize { 2048, 1536 },
 		.gameSize { 1024, 768 },
-		.gameSizeWide { 1024, 768 },
 	},
 	{
 		.desktopSize { 2560, 1600 },
-		.gameSize { 710, 532 },
-		.gameSizeWide { 852, 532 },
+		.gameSize { 852, 532 },
 	},
 	{
 		.desktopSize { 2560, 2048 },
-		.gameSize { 852, 640 },
-		.gameSizeWide { 852, 682 },
+		.gameSize { 852, 682 },
 	},
 	{
 		.desktopSize { 3200, 2048 },
-		.gameSize { 852, 640 },
-		.gameSizeWide { 1066, 682 },
+		.gameSize { 1066, 682 },
 	},
 	{
 		.desktopSize { 3840, 2160 },
-		.gameSize { 960, 720 },
-		.gameSizeWide { 1280, 720 },
+		.gameSize { 1280, 720 },
 	},
 	{
 		.desktopSize { 4096, 2160 },
-		.gameSize { 960, 720 },
-		.gameSizeWide { 1364, 720 },
+		.gameSize { 1364, 720 },
 	},
 	{
 		.desktopSize { 4320, 2160 },
-		.gameSize { 960, 720 },
-		.gameSizeWide { 1440, 720 },
+		.gameSize { 1440, 720 },
 	},
 	{
 		.desktopSize { 3200, 2400 },
 		.gameSize { 800, 600 },
-		.gameSizeWide { 800, 600 },
 	},
 	{
 		.desktopSize { 3840, 2400 },
-		.gameSize { 800, 600 },
-		.gameSizeWide { 960, 600 },
+		.gameSize { 960, 600 },
 	},
 };
 
 _Use_decl_annotations_
 Size d2dx::Metrics::GetSuggestedGameSize(
-	Size desktopSize,
-	bool wide) noexcept
+	Size desktopSize) noexcept
 {
 	for (int32_t i = 0; i < ARRAYSIZE(metricsTable); ++i)
 	{
 		if (metricsTable[i].desktopSize.width == desktopSize.width &&
 			metricsTable[i].desktopSize.height == desktopSize.height)
 		{
-			return wide ? metricsTable[i].gameSizeWide : metricsTable[i].gameSize;
+			return metricsTable[i].gameSize;
 		}
 	}
 
@@ -183,8 +155,7 @@ Size d2dx::Metrics::GetSuggestedGameSize(
 _Use_decl_annotations_
 Rect d2dx::Metrics::GetRenderRect(
 	Size gameSize,
-	Size desktopSize,
-	bool wide) noexcept
+	Size desktopSize) noexcept
 {
 	int32_t scaleFactor = 1;
 
@@ -258,8 +229,7 @@ _Use_decl_annotations_
 Rect d2dx::Metrics::GetRenderRectForMode(
 	Size gameSize,
 	Size displaySize,
-	ScalingMode mode,
-	bool wide) noexcept
+	ScalingMode mode) noexcept
 {
 	if (mode == ScalingMode::Stretch)
 	{
@@ -301,7 +271,7 @@ Rect d2dx::Metrics::GetRenderRectForMode(
 		return { (displaySize.width - width) / 2, (displaySize.height - height) / 2, width, height };
 	}
 
-	return GetRenderRect(gameSize, displaySize, wide);
+	return GetRenderRect(gameSize, displaySize);
 }
 
 Buffer<Size> d2dx::Metrics::GetStandardDesktopSizes() noexcept

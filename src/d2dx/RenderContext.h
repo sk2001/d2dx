@@ -286,8 +286,7 @@ namespace d2dx
 
 		Rect ComputeRenderRect(
 			_In_ Size gameSize,
-			_In_ Size displaySize,
-			_In_ bool wide) const;
+			_In_ Size displaySize) const;
 
 		bool _hasFocus = true;
 		int32_t _autoFpsLimit = 0;

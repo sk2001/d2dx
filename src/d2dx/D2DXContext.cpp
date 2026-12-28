@@ -1292,7 +1292,7 @@ Size D2DXContext::GetSuggestedCustomResolution()
 
 			if (_suggestedGameSize.width < 0 || _suggestedGameSize.height < 0)
 			{
-				_suggestedGameSize = Metrics::GetSuggestedGameSize(desktopSize, !_options.GetFlag(OptionsFlag::NoWide));
+				_suggestedGameSize = Metrics::GetSuggestedGameSize(desktopSize);
 			}
 		}
 

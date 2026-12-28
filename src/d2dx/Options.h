@@ -29,7 +29,6 @@ namespace d2dx
 		NoClipCursor,
 		NoFpsFix,
 		NoResMod,
-		NoWide,
 		NoAntiAliasing,
 		NoCompatModeFix,
 		NoTitleChange,

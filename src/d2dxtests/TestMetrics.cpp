@@ -50,22 +50,22 @@ namespace d2dxtests
 
 		TEST_METHOD(TestGetGameSize)
 		{
-			auto suggestedGameSize = d2dx::Metrics::GetSuggestedGameSize({ 1920, 1080 }, false);
-			Assert::AreEqual(Size(720, 540), suggestedGameSize);
+			auto suggestedGameSize = d2dx::Metrics::GetSuggestedGameSize({ 1920, 1080 });
+			Assert::AreEqual(Size(960, 540), suggestedGameSize);
 
 			// Odd desktop size that isn't large enough to divide down.
-			suggestedGameSize = d2dx::Metrics::GetSuggestedGameSize({ 1000, 500 }, true);
+			suggestedGameSize = d2dx::Metrics::GetSuggestedGameSize({ 1000, 500 });
 			Assert::AreEqual(Size(1000, 500), suggestedGameSize);
 			
 			// Odd desktop size where a 2x integer scale would result in a too small game size.
-			suggestedGameSize = d2dx::Metrics::GetSuggestedGameSize({ 2001, 1003 }, true);
+			suggestedGameSize = d2dx::Metrics::GetSuggestedGameSize({ 2001, 1003 });
 			Assert::AreEqual(Size(1436, 720), suggestedGameSize);
 		}
 
-		void AssertThatGameSizeIsIntegerScale(Size desktopSize, bool wide, bool lenient)
+		void AssertThatGameSizeIsIntegerScale(Size desktopSize, bool lenient)
 		{
-			auto suggestedGameSize = d2dx::Metrics::GetSuggestedGameSize(desktopSize, wide);
-			auto renderRect = d2dx::Metrics::GetRenderRect(suggestedGameSize, desktopSize, wide);
+			auto suggestedGameSize = d2dx::Metrics::GetSuggestedGameSize(desktopSize);
+			auto renderRect = d2dx::Metrics::GetRenderRect(suggestedGameSize, desktopSize);
 			Assert::IsTrue(renderRect.offset.x >= 0);
 			Assert::IsTrue(renderRect.offset.y >= 0);
 			Assert::IsTrue(renderRect.size.width > 0);
@@ -101,8 +101,7 @@ namespace d2dxtests
 			auto standardDesktopSizes = d2dx::Metrics::GetStandardDesktopSizes();
 			for (uint32_t i = 0; i < standardDesktopSizes.capacity; ++i)
 			{
-				AssertThatGameSizeIsIntegerScale(standardDesktopSizes.items[i], false, false);
-				AssertThatGameSizeIsIntegerScale(standardDesktopSizes.items[i], true, false);
+				AssertThatGameSizeIsIntegerScale(standardDesktopSizes.items[i], false);
 			}
 		}
 
@@ -110,13 +109,11 @@ namespace d2dxtests
 		{
 			for (int32_t width = 50; width < 1600; ++width)
 			{
-				AssertThatGameSizeIsIntegerScale({ width, 503 }, false, true);
-				AssertThatGameSizeIsIntegerScale({ width, 503 }, true, true);
+				AssertThatGameSizeIsIntegerScale({ width, 503 }, true);
 			}
 			for (int32_t height = 50; height < 1600; ++height)
 			{
-				AssertThatGameSizeIsIntegerScale({ 614, height }, false, true);
-				AssertThatGameSizeIsIntegerScale({ 614, height }, true, true);
+				AssertThatGameSizeIsIntegerScale({ 614, height }, true);
 			}
 		}
 	};
@@ -126,7 +123,7 @@ namespace d2dxtests
 	public:
 		TEST_METHOD(TestStretchFillsTheDisplay)
 		{
-			auto rect = d2dx::Metrics::GetRenderRectForMode({ 640, 480 }, { 1920, 1040 }, ScalingMode::Stretch, true);
+			auto rect = d2dx::Metrics::GetRenderRectForMode({ 640, 480 }, { 1920, 1040 }, ScalingMode::Stretch);
 			Assert::AreEqual(0, rect.offset.x);
 			Assert::AreEqual(0, rect.offset.y);
 			Assert::AreEqual(1920, rect.size.width);
@@ -135,7 +132,7 @@ namespace d2dxtests
 
 		TEST_METHOD(TestIntegerUsesTheLargestIntegerFactor)
 		{
-			auto rect = d2dx::Metrics::GetRenderRectForMode({ 640, 480 }, { 1920, 1080 }, ScalingMode::Integer, true);
+			auto rect = d2dx::Metrics::GetRenderRectForMode({ 640, 480 }, { 1920, 1080 }, ScalingMode::Integer);
 			Assert::AreEqual(1280, rect.size.width);
 			Assert::AreEqual(960, rect.size.height);
 			Assert::AreEqual(320, rect.offset.x);
@@ -144,7 +141,7 @@ namespace d2dxtests
 
 		TEST_METHOD(TestIntegerFallsBackWhenTheGameIsLargerThanTheDisplay)
 		{
-			auto rect = d2dx::Metrics::GetRenderRectForMode({ 1920, 1080 }, { 1280, 720 }, ScalingMode::Integer, true);
+			auto rect = d2dx::Metrics::GetRenderRectForMode({ 1920, 1080 }, { 1280, 720 }, ScalingMode::Integer);
 			Assert::IsTrue(rect.size.width > 0 && rect.size.height > 0);
 			Assert::IsTrue(rect.offset.x >= 0 && rect.offset.y >= 0);
 			Assert::IsTrue(rect.offset.x + rect.size.width <= 1280);
@@ -153,7 +150,7 @@ namespace d2dxtests
 
 		TEST_METHOD(TestProportionalKeepsTheAspectRatio)
 		{
-			auto rect = d2dx::Metrics::GetRenderRectForMode({ 640, 480 }, { 1920, 1080 }, ScalingMode::Proportional, true);
+			auto rect = d2dx::Metrics::GetRenderRectForMode({ 640, 480 }, { 1920, 1080 }, ScalingMode::Proportional);
 			Assert::AreEqual(1440, rect.size.width);
 			Assert::AreEqual(1080, rect.size.height);
 			Assert::AreEqual(240, rect.offset.x);
@@ -171,7 +168,7 @@ namespace d2dxtests
 					{
 						for (int32_t m = 0; m < (int32_t)ScalingMode::Count; ++m)
 						{
-							auto rect = d2dx::Metrics::GetRenderRectForMode(game, { w, h }, (ScalingMode)m, true);
+							auto rect = d2dx::Metrics::GetRenderRectForMode(game, { w, h }, (ScalingMode)m);
 							Assert::IsTrue(rect.size.width > 0 && rect.size.height > 0);
 							Assert::IsTrue(rect.offset.x >= 0 && rect.offset.y >= 0);
 							Assert::IsTrue(rect.offset.x + rect.size.width <= w);
