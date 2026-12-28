@@ -51,6 +51,7 @@ namespace d2dx
 		FpsGraph,
 		HitchLog, /* d2dx_hitches.txt, see FrameMonitor */
 		TransparentPanels, /* the built-in resolution mod leaves the world visible around the panels */
+		LoadFarRooms, /* the built-in resolution mod draws the map that a large screen shows */
 		StallLog, /* its STALL lines, which suspend the game thread */
 
 		Count

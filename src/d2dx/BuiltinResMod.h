@@ -30,7 +30,8 @@ namespace d2dx
             _In_ HMODULE hModule,
             _In_ Size gameSize,
             _In_ const std::shared_ptr<IGameHelper>& gameHelper,
-            _In_ bool transparentPanels);
+            _In_ bool transparentPanels,
+            _In_ bool loadFarRooms);
         
         virtual ~BuiltinResMod() noexcept {}
 
@@ -48,7 +49,8 @@ namespace d2dx
 
         bool WriteConfig(
             _In_ Size gameSize,
-            _In_ bool transparentPanels);
+            _In_ bool transparentPanels,
+            _In_ bool loadFarRooms);
 
         bool _isActive = false;
     };

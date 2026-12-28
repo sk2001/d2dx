@@ -29,7 +29,8 @@ BuiltinResMod::BuiltinResMod(
     HMODULE hModule,
     Size gameSize,
     const std::shared_ptr<IGameHelper>& gameHelper,
-    bool transparentPanels)
+    bool transparentPanels,
+    bool loadFarRooms)
 {
     if (!hModule || !gameHelper)
     {
@@ -53,7 +54,7 @@ BuiltinResMod::BuiltinResMod(
             D2DX_LOG("Failed to write d2dx_sgd2freeres.dll");
         }
 
-        if (!WriteConfig(gameSize, transparentPanels))
+        if (!WriteConfig(gameSize, transparentPanels, loadFarRooms))
         {
             D2DX_LOG("Failed to write SGD2FreeRes configuration.");
         }
@@ -148,7 +149,8 @@ end:
 _Use_decl_annotations_
 bool BuiltinResMod::WriteConfig(
     _In_ Size gameSize,
-    _In_ bool transparentPanels)
+    _In_ bool transparentPanels,
+    _In_ bool loadFarRooms)
 {
     HANDLE file = nullptr;
     DWORD bytesWritten = 0;
@@ -189,13 +191,15 @@ bool BuiltinResMod::WriteConfig(
         "       \"Enable Screen Border Frame?\" : true,\r\n"
         "       \"Use Original Screen Border Frame?\" : false,\r\n"
         "       \"Use 800 Interface Bar?\" : true,\r\n"
+        "       \"Load Visible Rooms?\" : %s,\r\n"
         "       \"Transparent Screen Background?\" : %s\r\n"
         "   },\r\n"
         "   \"!!!Globals!!!\": {\r\n"
         "       \"Config Tab Width\": 4\r\n"
         "   }\r\n"
         "}\r\n",
-        gameSize.width, gameSize.height, transparentPanels ? "true" : "false");
+        gameSize.width, gameSize.height, loadFarRooms ? "true" : "false",
+        transparentPanels ? "true" : "false");
 
     if (!WriteFile(file, configStr, strlen(configStr), &bytesWritten, nullptr))
     {
