@@ -290,6 +290,13 @@ D2DX uses the following third party libraries:
 
 Releases from `v1.0` on are on the [releases page](https://github.com/sk2001/d2dx/releases) of this repository. The `0.99.x` entries below are from the original [bolrog/d2dx](https://github.com/bolrog/d2dx) project.
 
+### v1.4 (2026-12-27)
+
+  - Add the `loadfarrooms` setting, off by default: on 1.14d, with a game size taller than 600 lines, the parts of the map that the screen shows beyond those the game loads are drawn, which fills the black corners.
+  - Limit the frame rate to 25 by default, the rate of the game logic. Raise the limit, or remove it, for the smoother motion of the high FPS mod.
+  - Fewer settings: `nowide` is removed, and rarely needed settings are no longer in the menu. The frame rate counter and its graph are one choice.
+  - A low frame rate limit no longer fills the stutter log.
+
 ### v1.3 (2026-12-26)
 
   - Add the `transparentpanels` setting, off by default: on 1.14d, the game world shows around the inventory, character and stash panels.
